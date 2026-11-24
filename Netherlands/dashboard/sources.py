@@ -209,6 +209,16 @@ def buoys(variables: Iterable[str] = VARIABLES) -> xr.Dataset:
     return val.load_buoy_observations(PERIOD, obs.list_snapwave_buoy_sites(), variables=list(variables))
 
 
+def hurrywave() -> xr.Dataset:
+    """Paulina's HurryWave ERA5 hindcast in :data:`PERIOD` at the case buoys it has a station for (``buoy_<id>``)."""
+    from utils import hurrywave as hw
+
+    ds = hw.open_store()
+    match = hw.buoy_stations(ds)
+    out = ds[list(VARIABLES)].sel(time=PERIOD, station=match["station"].to_numpy()).load()
+    return out.rename(station="sites").assign_coords(sites=[f"buoy_{b}" for b in match.index])
+
+
 def wind_at_sites(sites: xr.Dataset) -> xr.Dataset:
     """ERA5 wind (``forcing.wind``) at the sites of *sites* and on its time axis: ``u10`` speed, ``u10dir`` (from)."""
     from bluemath_tk.waves.wind import wind_speed_direction

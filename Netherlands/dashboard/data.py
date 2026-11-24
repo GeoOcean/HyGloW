@@ -54,6 +54,10 @@ for _off in OFFSHORE:
         ESTIMATES[f"{_kind}_{_off}"] = {"label": f"{_off} · {_label}", "color": _color, "dash": _dash,
                                        "kind": _kind, "offshore": _off}
 #: The model estimates (everything but the buoys).
+#: Outside benchmark: Paulina's HurryWave ERA5 hindcast (preliminary), only at the buoys with a station within
+#: 1 km (``utils/hurrywave.py``); its ``dir`` is the peak direction.
+ESTIMATES["hurrywave"] = {"label": "HurryWave ERA5 (Paulina)", "color": "#e6ab02", "dash": "solid",
+                          "kind": "hurrywave", "offshore": ""}
 MODELS = [k for k in ESTIMATES if k != "buoy"]
 #: The dynamic runs (the estimates with grid maps).
 DYNAMIC = [k for k in ESTIMATES if ESTIMATES[k]["kind"] in DYNAMIC_KINDS]

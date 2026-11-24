@@ -232,7 +232,7 @@ def series(column: int, variable: str, keys: list[str], index: int | None = None
         else:
             fig.add_trace(go.Scattergl(x=t[sl], y=y, name=meta["label"], mode="lines",
                                        line=dict(color=meta["color"], dash=meta["dash"], width=1.4),
-                                       opacity=1.0 if meta["offshore"] == "WHACS_cal" else 0.55))
+                                       opacity=0.55 if meta["offshore"] == "WHACS" else 1.0))
     if index is not None:
         fig.add_vline(x=t[index], line=dict(color="black", width=1, dash="dot"))
     site = data.sites().iloc[column]

@@ -7,6 +7,7 @@ case through ``utils`` (:mod:`sources`) and writes ``store/`` (git-ignored):
 - ``cube.zarr``: ``{estimate}/{variable}`` on ``(time, site)`` (8760 x 5156), the
   estimates of :data:`data.ESTIMATES`, plus ``wind/u10``, ``wind/u10dir`` (ERA5 at each site),
   ``wind_only/`` (SnapWave without boundary waves, storm hours only: part ``wind_only``),
+  ``hurrywave/`` (Paulina's HurryWave ERA5 hindcast at the buoys it has a station for: part ``hurrywave``),
   ``dyn_*/dw, df, zs`` of the SnapWave runs (part ``breaking``) and ``goals_{source}/dw, qb``
   (each goal alone through SnapWave's breaking: part ``goal_breaking``);
 - ``breaking/``: SnapWave's breaking parameters, ``dw`` and ``zs`` of the training cases;
@@ -157,6 +158,16 @@ def build_breaking(sites: xr.Dataset) -> None:
     params = {kind: brk.read_params(Path(sim.templates_dir(kind, "snapwave")) / "snapwave.inp")
               for kind in ("metamodel", "dynamic")}
     if params["metamodel"] != params["dynamic"]:
+def build_hurrywave(sites: xr.Dataset) -> None:
+    """``cube.zarr`` ``hurrywave/``: Paulina's HurryWave ERA5 hindcast at the buoys it has a station for (NaN elsewhere)."""
+    ids = sites["sites"].values
+    ds = src.hurrywave().reindex(time=pd.DatetimeIndex(sites["time"].values), sites=ids).transpose("time", "sites")
+    group = zarr.open_group(STORE / "cube.zarr", mode="a").require_group("hurrywave")
+    for var in VARIABLES:
+        _write_array(group, var, ds[var].values)
+    logger.info("cube: hurrywave (%d buoys)", int(ds["hs"].notnull().any("time").sum()))
+
+
         raise ValueError(f"the SnapWave templates break differently: {params}")
     (out / "params.json").write_text(json.dumps(params["dynamic"], indent=2))
 
@@ -484,7 +495,7 @@ def build_numerical_tests() -> None:
     shutil.copy(folder / "README.md", out / "README.md")
 
 
-PARTS = {"sites": None, "offshore": None, "cube": None, "wind_only": None, "conditions": None, "maps": None,
+PARTS = {"sites": None, "offshore": None, "cube": None, "wind_only": None, "hurrywave": None, "conditions": None, "maps": None,
          "breaking": None, "goal_breaking": None, "wind_grid": build_wind_grid,
          "metamodel": build_metamodel, "calibration": build_calibration, "numerical_tests": build_numerical_tests}
 
@@ -498,7 +509,7 @@ def main() -> None:
     STORE.mkdir(exist_ok=True)
     manifest_path = STORE / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    sites = src.dynamic_sites() if {"sites", "cube", "wind_only", "maps", "breaking"} & set(parts) else None
+    sites = src.dynamic_sites() if {"sites", "cube", "wind_only", "hurrywave", "maps", "breaking"} & set(parts) else None
     offshore = None
     for part in parts:
         t0 = time.time()
@@ -519,6 +530,8 @@ def main() -> None:
         else:
             PARTS[part]()
         manifest[part] = {"built": pd.Timestamp.now().isoformat(timespec="seconds"), "seconds": round(time.time() - t0)}
+        elif part == "hurrywave":
+            build_hurrywave(sites)
         logger.info("%s done in %.0f s", part, time.time() - t0)
     manifest_path.write_text(json.dumps(manifest, indent=2))
 

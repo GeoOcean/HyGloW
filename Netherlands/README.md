@@ -51,6 +51,7 @@ buoys (`utils/buoy_archive.py`) hold bulk parameters only.
 | --- | --- |
 | `utils/buoy_archive.py` | Builds the processed buoys (Waterinfo, CMEMS and older Rijkswaterstaat exports) |
 | `utils/rijkswaterstaat.py` | Reads the older Rijkswaterstaat exports |
+| `utils/hurrywave.py` | Paulina's HurryWave ERA5 hindcast (1946-2025, 292 points, preliminary, git-ignored) -> `inputs/HurryWave/hurrywave_era5.zarr`, matched to the case buoys (`build_store()`) |
 | `reconstruct_buoys.py` | Fills the reconstruction cache of notebook 10 (every offshore source, 1979-2018) |
 
 The rest of `utils/` is the template's: `python -m hywaves update Netherlands/`
