@@ -18,7 +18,6 @@ up as well (`simulations.swan`).
 - Forcing of the reference runs: ERA5 wind and CODEC water level (CODEC ends
   in 2018). Optional: satellite-calibrated WHACS (`WHACS_cal`).
 - Results: the HyGloW results portal (`portal/`).
-- `TODO.md`: the open method work settled on this case (breaking near the coast).
 
 ## How to run it
 

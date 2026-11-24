@@ -7,6 +7,8 @@ case through ``utils`` (:mod:`sources`) and writes ``store/`` (git-ignored):
 - ``cube.zarr``: ``{estimate}/{variable}`` on ``(time, site)`` (8760 x 5156), the
   estimates of :data:`data.ESTIMATES`, plus ``wind/u10``, ``wind/u10dir`` (ERA5 at each site),
   ``wind_only/`` (SnapWave without boundary waves, storm hours only: part ``wind_only``),
+  ``sum_bulk_{source}/`` (the bulk linear sum before the depth cap, for the Breaking page; ``mm_*`` are capped,
+  as the reconstruction returns them),
   ``hurrywave/`` (Paulina's HurryWave ERA5 hindcast at the buoys it has a station for: part ``hurrywave``),
   ``dyn_*/dw, df, zs`` of the SnapWave runs (part ``breaking``) and ``goals_{source}/dw, qb``
   (each goal alone through SnapWave's breaking: part ``goal_breaking``);
@@ -99,6 +101,12 @@ def build_offshore() -> xr.Dataset:
     return offshore
 
 
+def depth_capped(plain: xr.Dataset) -> xr.Dataset:
+    """The linear sum capped as the reconstruction returns it (``mm.apply_depth_cap``, the forcing water level)."""
+    variables = {k: v for k, v in mm.RECONSTRUCTION["variables"].items() if k in plain}
+    return mm.apply_depth_cap(plain, wl="forcing", variables=variables)[0]
+
+
 def build_cube(sites: xr.Dataset, offshore: xr.Dataset) -> None:
     """``cube.zarr``: every estimate on the dynamic-run sites, and the ERA5 wind there."""
     ids = sites["sites"].values
@@ -122,7 +130,10 @@ def build_cube(sites: xr.Dataset, offshore: xr.Dataset) -> None:
         put(f"offshore_{off}", near)
         for spectral, key in ((False, "mm_bulk"), (True, "mm_spec")):
             parts = [src.metamodel(off, s, spectral) for s in ("isobaths", "buoys", "deenhaag")]
-            put(f"{key}_{off}", xr.concat([p[list(VARIABLES)] for p in parts], "sites"))
+            plain = xr.concat([p[list(VARIABLES)] for p in parts], "sites")
+            if not spectral:
+                put(f"sum_bulk_{off}", plain)
+            put(f"{key}_{off}", depth_capped(plain))
     for key in DYNAMIC:
         model, wind = DYNAMIC_KINDS[ESTIMATES[key]["kind"]]
         put(key, src.dynamic(ESTIMATES[key]["offshore"], wind, model, ids))
@@ -147,6 +158,16 @@ def build_wind_only(sites: xr.Dataset) -> None:
     logger.info("cube: wind_only (%d hours)", int(ds["hs"].notnull().any("sites").sum()))
 
 
+def build_hurrywave(sites: xr.Dataset) -> None:
+    """``cube.zarr`` ``hurrywave/``: Paulina's HurryWave ERA5 hindcast at the buoys it has a station for (NaN elsewhere)."""
+    ids = sites["sites"].values
+    ds = src.hurrywave().reindex(time=pd.DatetimeIndex(sites["time"].values), sites=ids).transpose("time", "sites")
+    group = zarr.open_group(STORE / "cube.zarr", mode="a").require_group("hurrywave")
+    for var in VARIABLES:
+        _write_array(group, var, ds[var].values)
+    logger.info("cube: hurrywave (%d buoys)", int(ds["hs"].notnull().any("time").sum()))
+
+
 def build_breaking(sites: xr.Dataset) -> None:
     """
     SnapWave's breaking: the parameters of the templates (``breaking/params.json``), ``dw``, ``df``, ``zs`` of every
@@ -158,16 +179,6 @@ def build_breaking(sites: xr.Dataset) -> None:
     params = {kind: brk.read_params(Path(sim.templates_dir(kind, "snapwave")) / "snapwave.inp")
               for kind in ("metamodel", "dynamic")}
     if params["metamodel"] != params["dynamic"]:
-def build_hurrywave(sites: xr.Dataset) -> None:
-    """``cube.zarr`` ``hurrywave/``: Paulina's HurryWave ERA5 hindcast at the buoys it has a station for (NaN elsewhere)."""
-    ids = sites["sites"].values
-    ds = src.hurrywave().reindex(time=pd.DatetimeIndex(sites["time"].values), sites=ids).transpose("time", "sites")
-    group = zarr.open_group(STORE / "cube.zarr", mode="a").require_group("hurrywave")
-    for var in VARIABLES:
-        _write_array(group, var, ds[var].values)
-    logger.info("cube: hurrywave (%d buoys)", int(ds["hs"].notnull().any("time").sum()))
-
-
         raise ValueError(f"the SnapWave templates break differently: {params}")
     (out / "params.json").write_text(json.dumps(params["dynamic"], indent=2))
 
@@ -519,6 +530,8 @@ def main() -> None:
             build_maps(sites)
         elif part == "wind_only":
             build_wind_only(sites)
+        elif part == "hurrywave":
+            build_hurrywave(sites)
         elif part == "breaking":
             build_breaking(sites)
         elif part == "offshore":
@@ -530,8 +543,6 @@ def main() -> None:
         else:
             PARTS[part]()
         manifest[part] = {"built": pd.Timestamp.now().isoformat(timespec="seconds"), "seconds": round(time.time() - t0)}
-        elif part == "hurrywave":
-            build_hurrywave(sites)
         logger.info("%s done in %.0f s", part, time.time() - t0)
     manifest_path.write_text(json.dumps(manifest, indent=2))
 

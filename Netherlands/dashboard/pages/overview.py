@@ -8,6 +8,7 @@ import dash
 import dash_bootstrap_components as dbc
 import numpy as np
 import plotly.graph_objects as go
+import pandas as pd
 from dash import Input, Output, callback, dcc, html
 
 import components as ui
@@ -15,6 +16,9 @@ import data
 import figures as fg
 
 dash.register_page(__name__, path="/", name="Overview", order=0)
+
+#: The estimates of the first skill table: offshore, the method, the full model; the rest is folded.
+MAIN = ("offshore_WHACS_cal", "mm_spec_WHACS_cal", "dyn_off_WHACS_cal", "dyn_on_WHACS_cal")
 
 
 @lru_cache(maxsize=1)
@@ -75,27 +79,28 @@ def layout(**_):
         dbc.Col(ui.kpi("Calibration, storm tail", f"{h['p999']['mm_spec_WHACS']:+.2f} → {h['p999']['mm_spec_WHACS_cal']:+.2f} m",
                        "p99.9 bias at the buoys, WHACS → WHACS_cal", "#2ca02c"), md=3),
     ], className="g-2 mb-3")
-    rows = []
-    for key in data.MODELS:
-        s = t[key]
-        rows.append({"estimate": data.label(key), "bias (m)": s["bias"], "RMSE (m)": s["rmse"], "R²": s["r2"]})
-    import pandas as pd
-    skill = pd.DataFrame(rows).set_index("estimate")
+    def skill_table(keys) -> dbc.Table:
+        rows = [{"estimate": data.label(k), "bias (m)": t[k]["bias"], "RMSE (m)": t[k]["rmse"], "R²": t[k]["r2"]}
+                for k in keys]
+        return ui.table(pd.DataFrame(rows).set_index("estimate"),
+                        {"bias (m)": "{:+.3f}", "RMSE (m)": "{:.3f}", "R²": "{:.2f}"})
+
     budget = pd.concat({off: b[off].drop(index="pairs")["all"] for off in data.OFFSHORE}, axis=1).rename_axis("part")
     return html.Div([
-        ui.header("Netherlands 2013: every estimate, every site, every hour",
-                  f"10 offshore goals, {n_iso:,} isobath sites (5, 10, 20 m), 141 DeenHaag mesh nodes and "
-                  f"{len(data.buoy_sites())} buoys with data. Estimates: the offshore hindcast (WHACS, and WHACS_cal "
-                  "calibrated against satellites), the HyWaves linear sum (MDA 600, CODEC water level; bulk and "
-                  "spectral) and the hourly SnapWave runs with and without ERA5 wind (SWAN too, for WHACS_cal). "
-                  "Metrics are estimate first: "
-                  "bias = estimate − reference."),
+        ui.header("Netherlands 2013",
+                  f"HyWaves turns the offshore hindcast into nearshore waves by adding up the waves of 10 offshore "
+                  f"goals, each run alone a few hundred times. Here it is checked for a whole year at {n_iso:,} "
+                  f"isobath sites (5, 10, 20 m) and {len(data.buoy_sites())} buoys, against SnapWave run every hour "
+                  "and against the buoys. Bias = estimate − reference."),
         kpis,
         dbc.Row([
             dbc.Col(ui.card("The case", dcc.Graph(figure=site_overview_map(), config={"scrollZoom": True})), lg=6),
             dbc.Col([
-                ui.card("Hs at the buoys, median over buoys", ui.table(skill, {"bias (m)": "{:+.3f}", "RMSE (m)": "{:.3f}",
-                                                                              "R²": "{:.2f}"})),
+                ui.card("Hs at the buoys, median over buoys (WHACS_cal)", [
+                    skill_table(MAIN),
+                    html.Details([html.Summary("Every estimate", className="note mt-2"),
+                                  skill_table(data.MODELS)]),
+                ]),
                 ui.card("Error budget at the buoys: mean Hs error of the spectral metamodel, split (m)",
                         ui.table(budget, {c: "{:+.3f}" for c in budget.columns})),
             ], lg=6),

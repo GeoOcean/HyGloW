@@ -85,26 +85,30 @@ class TestReconstructionHelpers(unittest.TestCase):
 class TestDepthCap(unittest.TestCase):
     def setUp(self) -> None:
         meta = META.assign_coords(site_mesh_depth=("sites", [4.0, 10.0, 20.0]))
+        # five Tp bands (< 7, 7-9, 9-11, 11-13, >= 13 s): 0.5 / 0.4 in the 9-11 s band, 0.2 in the others
+        rows = np.full((5, 3), 0.2)
+        rows[2] = [0.5, 0.4, 0.2]
+        rows[:, 2] = np.nan
+        ceiling = xr.DataArray(rows, dims=("tp_band", "sites"), coords={"sites": ["5m_0", "5m_1", "buoy_X"]})
         for patcher in (
             mock.patch("utils.metamodel.site_meta", side_effect=lambda ids=None: meta.sel(sites=list(ids))),
-            mock.patch("utils.metamodel.depth_ceiling",
-                       return_value=pd.Series([0.5, 0.4, np.nan], index=["5m_0", "5m_1", "buoy_X"])),
+            mock.patch("utils.metamodel.depth_ceiling", return_value=ceiling),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
         times = pd.date_range("2020-01-01", periods=2, freq="h")
         self.bulk = xr.Dataset(
-            {"hs": (("time", "sites"), [[3.0, 3.0, 9.0], [1.0, np.nan, 1.0]]),
-             "tp": (("time", "sites"), np.full((2, 3), 10.0))},
+            {"hs": (("time", "sites"), [[3.0, 3.0, 9.0], [1.5, np.nan, 1.0]]),
+             "tp": (("time", "sites"), [[10.0, 10.0, 10.0], [6.0, 6.0, 6.0]])},
             coords={"time": times, "sites": ["5m_0", "5m_1", "buoy_X"]},
         )
 
-    def test_cap_is_ceiling_times_depth(self) -> None:
+    def test_cap_is_ceiling_of_the_tp_band_times_depth(self) -> None:
         spectra = xr.Dataset({"efth": (("time", "sites", "freq"), np.ones((2, 3, 2)))})
         bulk, spec = mm.apply_depth_cap(self.bulk, wl=1.0, variables={"hs": "hs", "tp": "tp"}, spectra=spectra)
-        # caps: 0.5 x 5 m = 2.5 m, 0.4 x 11 m = 4.4 m, none at the buoy (no ceiling)
+        # 10 s: 0.5 x 5 m = 2.5 m, 0.4 x 11 m = 4.4 m; 6 s: 0.2 x 5 m = 1 m; none at the buoy (no ceiling)
         np.testing.assert_allclose(bulk["hs"], [[2.5, 3.0, 9.0], [1.0, np.nan, 1.0]])
-        np.testing.assert_allclose(bulk["tp"], 10.0)
+        np.testing.assert_allclose(bulk["tp"], self.bulk["tp"])
         np.testing.assert_allclose(spec["efth"].isel(time=0, freq=0), [(2.5 / 3.0) ** 2, 1.0, 1.0])
 
     def test_water_depth_from_forcing_is_the_goal_mean(self) -> None:

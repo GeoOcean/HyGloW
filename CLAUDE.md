@@ -30,7 +30,6 @@ and water level) validate the sum. No wind in the reconstruction.
 | `hywaves/WIND.md` | Wind: what was tried, the numbers, the options (the one doc with numbers) |
 | `hywaves/SWOT_VALIDATION_PLAN.md` | Plan (not built): SWOT KaRIn validation of the reconstruction; removed when built |
 | `<Case>/README.md` | One line per notebook, the JSON keys, case-only notes and how to resume runs |
-| `Netherlands/TODO.md` | The one open method item: a consistent breaking correction |
 | `*/numerical_tests/README.md` | Model-setup tests (Netherlands: templates, SnapWave vs SWAN; Samoa: linear sum vs dynamic) |
 | `Netherlands/dashboard/README.md` | The 2013 dashboard and the first-iteration conclusions |
 
@@ -166,8 +165,11 @@ cd GUI && python app.py                              # http://localhost:8050
   it). Judge it on the deep buoys (07b section 5), never on the passes; per goal is not judged
   yet (independent check with SWOT: plan step A). Use quantiles, not bins of observed Hs.
 - *ERA5 partition periods*: Tp / Tm-1,0 per case from hours with one dominant partition.
-- *Depth cap*: Hs <= ceiling x depth (ceiling = highest Hs/h of any training case, depth =
-  mesh depth + mean goal level); the store keeps the plain sum. Open: `Netherlands/TODO.md`.
+- *Depth cap*: Hs <= ceiling(Tp) x depth (ceiling = highest Hs/h of the training cases whose
+  boundary Tp is in the band of the summed sea's Tp, `depth_cap.TP_BANDS`; depth = mesh depth
+  + mean goal level); the store keeps the plain sum, `reconstruct` returns the capped one. Not from the dynamic runs: one year does
+  not reach every site's ceiling (leave-one-storm-out cut Xaver at 20 m). Not the mean of the
+  breaking cases: circular, and few training cases break at 10-20 m.
 - *Wind*: not in the reconstruction; dynamic-run forcing only (`_wind-on`/`_wind-off`/
   `_wind-only`). If added: a wind-only term damped by the sea already there (`hywaves/WIND.md`).
 - *SWOT KaRIn*: some quality-0 passes read 4-8 m in 2 m seas; screen each pass against the
@@ -196,15 +198,19 @@ sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case man
 {version, commit, branch, dirty}`, `notebooks`, `engine_files` (hashes of `utils/`). Cases
 carry no `tests/`.
 
-## Where we are (2026-11-23)
+## Where we are (2026-11-24)
 
-hywaves **0.17.0** on `main`; bluemath_tk on `feature/hywaves-depth-cap` (into `develop`).
+hywaves **0.18.0** on `main`; bluemath_tk on `feature/hywaves-depth-cap` (into `develop`).
 
 - All three paper cases have WHACS 1979 to 2026-01 from the archive and the per-goal
   `WHACS_cal` (07a/07b re-run 2026-11-23).
-- **Netherlands**: ready to re-run with the current setup: `tmp/run_chain.sh` (05 -> 06 || 08
-  -> 2013 reconstruction -> 08b-12), then rebuild the dashboard store, snapshot + publish.
-  Buoys have no `tm01`.
+- **Depth cap settled (2026-11-24)**: the training ceiling per Tp band (Settled decisions),
+  in the template and all three cases (`hywaves update`). No method item is open.
+- **Netherlands**: full re-run pending with the current setup (spreading clip, wind2, sector
+  360, ...): `tmp/run_chain.sh` (05 -> 06 || 08 -> 2013 reconstruction -> 08b-12). Then
+  `cd dashboard && python build_store.py` (every part: the 2013 cache it reads is from before
+  the re-run), snapshot + publish. Until then the dashboard store holds the previous 2013 runs,
+  migrated to the capped metamodel. Buoys have no `tm01`.
 - **Samoa**: re-run with the current setup finished 2026-11-16; check 08b-12, then publish.
 - **NewSouthWales**: ready, `tmp/run_chain.sh` (case README); dynamic year 2016.
 - **NorthCarolina**: parked (holdout sweep failed, 08 not run; case README).

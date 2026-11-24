@@ -1,4 +1,4 @@
-"""Breaking: four findings (SnapWave's depth ceiling, what the metamodel misses, where, a cap) and the details behind them."""
+"""Breaking: which ceiling for the depth cap (compared live), why the linear sum needs one, and the details behind it."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import warnings
 from functools import lru_cache
 
 import breaking as brk
+from bluemath_tk.waves.hywaves.depth_cap import TP_BANDS
 import components as ui
 import dash
 import dash_bootstrap_components as dbc
@@ -25,8 +26,16 @@ GROUP_COLORS = {"5 m": "#d7301f", "10 m": "#fc8d59", "20 m": "#4575b4", "buoys":
 THRESHOLDS = [1, 5, 10, 25, 50, 100]
 #: Dw (W/m²) above which a site "breaks" in the findings.
 BREAKS = 10.0
-#: Metamodel Hs: plain, hard cap (None) or smooth cap of power p.
-CAPS = {"linear sum": "none", "hard cap": None, "smooth p = 4": 4.0, "smooth p = 6": 6.0, "smooth p = 8": 8.0}
+#: "Which ceiling": the estimates compared (the plain sum, then :data:`data.CEILINGS`), their colours, the cap shape
+#: (hard, or smooth of power p) and the hours the bias is taken over (each site's own top hours).
+LINEAR_SUM = "none"
+CEIL_COLORS = {LINEAR_SUM: "#1f77b4", "tp": "#e7298a", "max": "#7b3294", "p99": "#1b9e77", "band": "#a6761d",
+               "dyn": "#555555"}
+SHAPES = {"hard": "hard: min(Hs, cap)", "smooth": "smooth: (Hs⁻⁶ + cap⁻⁶)^(−1/6)"}
+SHAPE_P = {"hard": None, "smooth": 6.0}
+OVER = {"top01": "each site's 0.1 % highest hours (~9 h)", "top1": "each site's 1 % highest hours (~88 h)",
+        "all": "all hours"}
+SCORE_GROUPS = ("5 m", "10 m", "20 m", "buoys")
 MAP_METRICS = {
     "miss": "% of hours the dynamic run breaks and the goals alone do not",
     "brk": "% of hours the dynamic run breaks (Dw > threshold)",
@@ -42,7 +51,7 @@ RATIO_WHAT = {"dyn_cap": "dynamic run Hs − cap (m)", "mm_cap": "metamodel Hs �
               "dyn": "dynamic run Hs / h", "mm": "metamodel Hs / h", "ceiling": "the ceiling (Hs / h, training cases)"}
 RATIO_STATS = {"mean": "mean", "median": "median", "std": "std", "p99": "p99", "max": "max"}
 PERIODS = {"year": "all of 2013", "storm": "one storm", "hour": "one hour of the storm"}
-COLORS = {"dyn": "#ff7f0e", "mm": "#1f77b4", "hard": "#7b3294", "smooth": "#1a9850", "ceiling": "#d7301f"}
+COLORS = {"dyn": "#ff7f0e", "mm": "#1f77b4", "ceiling": "#d7301f"}
 
 PHYSICS = r"""
 SnapWave solves the stationary energy balance per direction θ, with one dissipation rate for the
@@ -134,35 +143,73 @@ def layout(**_):
                                                  marks={i: str(i) for i in range(4, 17, 2)},
                                                  tooltip={"placement": "bottom"})), md=6),
     ], className="controls g-2")
-    findings = ui.card("What we found (2013, metamodel = bulk linear sum, MDA 600, against SnapWave every hour; "
-                       "both without wind)", [
+    choice = ui.card("The depth cap (2013, metamodel = bulk linear sum, MDA 600, against SnapWave every hour; both "
+                     "without wind)", [
+        html.P(["The reconstruction caps Hs at ", html.B("ceiling × h"), ": h = mesh depth + the forcing water level, "
+                "the ceiling = the highest Hs / h of the training cases at the site among those with the same wave "
+                "period as the hour (breaking lets long waves grow higher before they break). The bars are the Hs "
+                "bias left against the dynamic run (metamodel − dynamic; 0 = the cap does what breaking does)."],
+               className="mb-2"),
+        html.Details([
+            html.Summary("Compare other ceilings", className="note"),
+            dbc.Row([
+                dbc.Col(ui.labelled("Ceilings", dcc.Checklist(
+                    id="br-c-ceilings", value=["tp", "max"], className="small",
+                    options=[{"label": f" {v}", "value": k} for k, v in data.CEILINGS.items()])), md=4),
+                dbc.Col([ui.labelled("Factor on the ceiling", dcc.Slider(
+                             id="br-c-factor", min=0.7, max=1.1, step=0.05, value=1.0,
+                             marks={v: f"{v:g}" for v in (0.7, 0.8, 0.9, 1.0, 1.1)}, tooltip={"placement": "bottom"})),
+                         ui.labelled("Shape", dbc.RadioItems(id="br-c-shape", value="hard", className="small",
+                                                             options=[{"label": v, "value": k}
+                                                                      for k, v in SHAPES.items()]))], md=4),
+                dbc.Col(ui.labelled("Bias over", dbc.RadioItems(id="br-c-over", value="top01", className="small",
+                                                                options=[{"label": v, "value": k}
+                                                                         for k, v in OVER.items()])), md=4),
+            ], className="controls g-3"),
+        ], className="mb-2"),
+        dbc.Row([
+            dbc.Col([ui.graph(id="br-c-bars"), ui.loading(html.Div(id="br-c-table"))], lg=6),
+            dbc.Col([ui.dropdown("br-c-storm", storms, _xaver(), "Storm"), ui.graph(id="br-c-series")], lg=6),
+        ], className="g-3"),
+        dbc.Row([
+            dbc.Col([
+                ui.dropdown("br-c-map-est", [], "tp", "Map: estimate"),
+                ui.labelled("Map of", dbc.RadioItems(id="br-c-map-what", value="bias", className="small", options=[
+                    {"label": "its Hs bias in each site's 0.1 % highest hours", "value": "bias"},
+                    {"label": "its ceiling (Hs / h; Tp ceiling: median over the hours)", "value": "ceiling"}])),
+                html.Div(id="br-c-notes", className="note"),
+            ], lg=4),
+            dbc.Col(ui.graph(id="br-c-map", config={"scrollZoom": True}), lg=8),
+        ], className="g-3 mt-1"),
+    ])
+    findings = ui.card("Why the linear sum needs a cap", [
         _finding(1, "SnapWave caps the waves by depth", [
             html.P(["In shallow water, breaking (Baldock) grows exponentially with the wave height, so at each site "
-                    "Hs / h stops growing at a ceiling. We take it from the training cases: per site, the highest "
-                    "Hs / h of any case of any goal (offshore Hs up to 10 m). Its median is ",
+                    "Hs / h stops growing at a ceiling. From the training cases (the highest Hs / h of any case of "
+                    "any goal at the site, offshore Hs up to 10 m) its median is ",
                     html.B(f"{ceiling['5 m']:.2f} at 5 m, {ceiling['10 m']:.2f} at 10 m, {ceiling['20 m']:.2f} at 20 m"),
                     f", well below the formula's breaker index γ = {params['gamma']:g}."]),
             html.Div(id="br-f1"),
             html.P(["Map: cap = ceiling × h. ", html.B("Hs − cap"), " below 0: room left before the ceiling; above 0: "
-                    "over it. The dynamic run should stay at or below 0; what the metamodel has above 0 is what a "
-                    "hard cap removes. Over the year the mean and median are calm hours: max, p99, a storm or one "
-                    "hour show the breaking."], className="note"),
-            dbc.Row([
-                dbc.Col(ui.dropdown("br-r-what", [{"label": v, "value": k} for k, v in RATIO_WHAT.items()],
-                                    "dyn_cap", "Map of"), md=7),
-                dbc.Col(ui.dropdown("br-r-stat", [{"label": v, "value": k} for k, v in RATIO_STATS.items()], "max",
-                                    "Statistic over the hours"), md=5),
-            ], className="g-2"),
-            dbc.Row([
-                dbc.Col(ui.dropdown("br-r-period", [{"label": v, "value": k} for k, v in PERIODS.items()], "year",
-                                    "Period"), md=5),
-                dbc.Col(ui.dropdown("br-r-storm", storms, _xaver(), "Storm"), md=7),
-            ], className="g-2"),
-            ui.labelled("Hour of the storm (opens at the peak)",
-                        dcc.Slider(id="br-r-hour", min=0, max=1, step=1, value=0, tooltip={"placement": "bottom"})),
-            dcc.Checklist(id="br-r-opts", value=["isobaths"], className="small", options=[
-                {"label": " isobaths of the mesh (2, 5, 10, 20 m)", "value": "isobaths"},
-                {"label": " mesh depth (grey, 0-30 m)", "value": "depth"}]),
+                    "over it."], className="note"),
+            ui.dropdown("br-r-what", [{"label": v, "value": k} for k, v in RATIO_WHAT.items()], "dyn_cap", "Map of"),
+            html.Details([
+                html.Summary("More map options", className="note"),
+                html.P("Over the year the mean and median are calm hours: max, p99, a storm or one hour show the "
+                       "breaking.", className="note"),
+                dbc.Row([
+                    dbc.Col(ui.dropdown("br-r-stat", [{"label": v, "value": k} for k, v in RATIO_STATS.items()], "max",
+                                        "Statistic over the hours"), md=5),
+                    dbc.Col(ui.dropdown("br-r-period", [{"label": v, "value": k} for k, v in PERIODS.items()], "year",
+                                        "Period"), md=7),
+                ], className="g-2"),
+                ui.dropdown("br-r-storm", storms, _xaver(), "Storm"),
+                ui.labelled("Hour of the storm (opens at the peak)",
+                            dcc.Slider(id="br-r-hour", min=0, max=1, step=1, value=0, tooltip={"placement": "bottom"})),
+                dcc.Checklist(id="br-r-opts", value=["isobaths"], className="small", options=[
+                    {"label": " isobaths of the mesh (2, 5, 10, 20 m)", "value": "isobaths"},
+                    {"label": " mesh depth (grey, 0-30 m)", "value": "depth"}]),
+            ]),
         ], [ui.graph(id="br-r-map", config={"scrollZoom": True}),
             html.Div("h = mesh depth + the dynamic run's water level, the same for the dynamic run and the metamodel "
                      "(a reconstruction would use the forcing level). Hours with h ≤ 0.5 m or no dynamic value are "
@@ -172,21 +219,6 @@ def layout(**_):
                   html.Div("Hs bias, metamodel − dynamic run, against the dynamic run's Hs / h (h = mesh depth + water "
                            "level), every hour of 2013; line = mean, band = 10-90 %. Dotted: the ceiling of each group "
                            "(finding 1).", className="note")]),
-        _finding(3, "The error is at the shallow sites, in storms", [
-            html.Div(id="br-f3"),
-            ui.labelled("Map: Hs of", dbc.RadioItems(
-                id="br-f3-cap", value="linear sum", className="small",
-                options=[{"label": "the metamodel (linear sum)", "value": "linear sum"},
-                         {"label": "the metamodel with the hard cap", "value": "hard cap"},
-                         {"label": "the metamodel with the smooth cap, p = 6", "value": "smooth p = 6"}])),
-            ui.labelled("Layers", dcc.Checklist(
-                id="br-f3-layers", value=["isobaths", "depth"], className="small",
-                options=[{"label": " isobaths of the mesh (2, 5, 10, 20 m)", "value": "isobaths"},
-                         {"label": " mesh depth (grey, darker = deeper, 0-30 m)", "value": "depth"}])),
-            ui.labelled("Mean over the sites (m), same 0.1 % highest hours", ui.loading(html.Div(id="br-f3-means"))),
-        ], ui.graph(id="br-f3-map", config={"scrollZoom": True})),
-        _finding(4, "Capping Hs at the ceiling removes most of the shallow overshoot", html.Div(id="br-f4"),
-                 [ui.dropdown("br-f4-storm", storms, _xaver(), "Storm"), ui.graph(id="br-f4-series")]),
     ])
 
     details = dbc.Accordion([
@@ -240,21 +272,16 @@ def layout(**_):
             html.Div("Zoom or pan one map and the other two follow.", className="note"),
             dcc.Markdown(HOUR_GUIDE, className="markdown note mt-2"),
         ], title="A storm hour by hour: Dw of the dynamic run, of the goals alone, and the Hs bias"),
-        dbc.AccordionItem([
-            html.P(["Hs capped at (highest Hs / h of any training case at the site) × (mesh depth + the mean CODEC "
-                    "level at the goals). Smooth: (Hs⁻ᵖ + cap⁻ᵖ)^(−1/p), which also lowers seas just under the "
-                    "ceiling; ", html.B("p is chosen on the same 2013 hours it is scored on"),
-                    ". Top 1 % / 0.1 %: hours where the dynamic Hs is above the group's p99 / p99.9."], className="note"),
-            ui.loading(html.Div(id="br-cap")),
-        ], title="Every cap variant, every site group"),
     ], start_collapsed=True, always_open=True)
 
     return html.Div([
         ui.header("Breaking", "The metamodel adds up the energy of goals run one at a time, but breaking is not "
-                  "linear: goals that each stay under the breaking limit can add up to a sea above it. Four "
-                  "findings, each next to the figure that shows it; the details are folded below."),
+                  "linear: goals that each stay under the breaking limit can add up to a sea above it, so the sum "
+                  "is too high in the biggest seas at the shallow sites. The reconstruction caps it by depth: "
+                  "first what the cap does, then why it is needed; details folded at the end."),
         dbc.Row(dbc.Col(ui.dropdown("br-source", list(data.OFFSHORE), "WHACS_cal", "Offshore source"), md=2),
                 className="controls"),
+        choice,
         findings,
         html.H5("Details", className="mt-3"),
         details,
@@ -277,7 +304,7 @@ def _pairs(source: str) -> dict[str, np.ndarray]:
     ``(time, site)`` arrays, metamodel against the dynamic run without wind: Hs of both (``hm``, ``hd``), the dynamic
     run's depth ``h``, and Dw of the dynamic run (``dwd``) and of the goals alone (``dwg``), both by the formula.
     """
-    dyn, mm, goals = f"dyn_off_{source}", f"mm_bulk_{source}", f"goals_{source}"
+    dyn, mm, goals = f"dyn_off_{source}", data.plain_sum(source), f"goals_{source}"
     hd, hm = data.field(dyn, "hs"), data.field(mm, "hs")
     p = data.breaking_params()
     h = data.run_depth(dyn)
@@ -310,27 +337,6 @@ def _site_metric(source: str, metric: str, thr: float) -> np.ndarray:
         hd = np.where(ok, d["hd"], np.nan)
         top = hd > np.nanquantile(hd, 0.999, 0)
         return np.nanmean(np.where(top, d["hm"] - d["hd"], np.nan), 0)
-
-
-@lru_cache(maxsize=2)
-def _cap_table(source: str) -> pd.DataFrame:
-    """Metamodel Hs (plain and capped) against the dynamic run per site group, on all hours and the top 1 / 0.1 %."""
-    d = _pairs(source)
-    rows = []
-    for group in ("5 m", "10 m", "20 m", "buoys"):
-        cols = _group(group)
-        ok = d["ok"][:, cols]
-        ref = d["hd"][:, cols][ok]
-        q99, q999 = np.quantile(ref, [0.99, 0.999])
-        for name, p in CAPS.items():
-            est = d["hm"] if p == "none" else data.capped(f"mm_bulk_{source}", p)
-            diff = est[:, cols][ok] - ref
-            rows.append({"sites": group, "estimate": name, "bias all": diff.mean(), "RMSE all": np.sqrt((diff**2).mean()),
-                         "bias top 1 %": diff[ref > q99].mean(), "RMSE top 1 %": np.sqrt((diff[ref > q99] ** 2).mean()),
-                         "bias top 0.1 %": diff[ref > q999].mean(),
-                         "RMSE top 0.1 %": np.sqrt((diff[ref > q999] ** 2).mean()),
-                         "% hours lowered > 1 cm": 100 * np.mean((d["hm"][:, cols][ok] - est[:, cols][ok]) > 0.01)})
-    return pd.DataFrame(rows)
 
 
 @lru_cache(maxsize=2)
@@ -485,12 +491,170 @@ def _over_ceiling(source: str) -> dict[str, dict[str, float]]:
 
 
 # ---------------------------------------------------------------------------
-# Findings 2-4
+# Which ceiling
 # ---------------------------------------------------------------------------
 
 
-@callback(Output("br-f1", "children"), Output("br-f2", "children"), Output("br-f3", "children"),
-          Output("br-f4", "children"), Input("br-source", "value"))
+def _estimate_label(key: str) -> str:
+    return "linear sum (no cap)" if key == LINEAR_SUM else data.CEILINGS[key]
+
+
+@lru_cache(maxsize=2)
+def _top_hours(source: str) -> dict[str, np.ndarray]:
+    """``(time, site)`` masks of each site's top 1 % and 0.1 % dynamic hours, and all valid hours."""
+    d = _pairs(source)
+    hd = np.where(d["ok"], d["hd"], np.nan)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        q99, q999 = np.nanquantile(hd, [0.99, 0.999], axis=0)
+    with np.errstate(invalid="ignore"):
+        return {"all": d["ok"], "top1": hd > q99, "top01": hd > q999}
+
+
+@lru_cache(maxsize=48)
+def _scores(source: str, name: str, factor: float, shape: str) -> tuple[pd.DataFrame, np.ndarray]:
+    """
+    Hs of the metamodel, plain (:data:`LINEAR_SUM`) or capped at ceiling *name*, against the dynamic run without wind:
+    per site group and :data:`OVER` hours, bias, RMSE and % of hours the cap lowers by > 1 cm; and per site the bias in
+    its top 0.1 % hours.
+    """
+    d = _pairs(source)
+    est = d["hm"] if name == LINEAR_SUM else data.capped(source, name, factor, SHAPE_P[shape])
+    diff = est - d["hd"]
+    lowered = (d["hm"] - est) > 0.01
+    masks = _top_hours(source)
+    rows = []
+    for group in SCORE_GROUPS:
+        cols = _group(group)
+        for over, mask in masks.items():
+            m = mask[:, cols]
+            x = diff[:, cols][m]
+            rows.append({"sites": group, "over": over, "bias": float(x.mean()), "rmse": float(np.sqrt((x**2).mean())),
+                         "lowered": 100 * float(lowered[:, cols][m].mean())})
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        site = np.nanmean(np.where(masks["top01"], diff, np.nan), axis=0)
+    return pd.DataFrame(rows), site
+
+
+def _chosen(ceilings: list[str] | None) -> list[str]:
+    """The plain sum, then the ticked ceilings in :data:`data.CEILINGS` order."""
+    return [LINEAR_SUM, *(k for k in data.CEILINGS if k in (ceilings or []))]
+
+
+@callback(Output("br-c-map-est", "options"), Output("br-c-map-est", "value"), Input("br-c-ceilings", "value"),
+          State("br-c-map-est", "value"))
+def map_estimates(ceilings, current):
+    keys = _chosen(ceilings)
+    value = current if current in keys else (keys[1] if len(keys) > 1 else LINEAR_SUM)
+    return [{"label": _estimate_label(k), "value": k} for k in keys], value
+
+
+@callback(Output("br-c-bars", "figure"), Output("br-c-table", "children"), Input("br-source", "value"),
+          Input("br-c-ceilings", "value"), Input("br-c-factor", "value"), Input("br-c-shape", "value"),
+          Input("br-c-over", "value"))
+def ceiling_bars(source, ceilings, factor, shape, over):
+    factor = round(float(factor), 2)
+    fig = go.Figure()
+    rows = []
+    for key in _chosen(ceilings):
+        table = _scores(source, key, factor, shape)[0]
+        t = table[table["over"] == over].set_index("sites").loc[list(SCORE_GROUPS)]
+        fig.add_trace(go.Bar(x=list(SCORE_GROUPS), y=t["bias"], name=_estimate_label(key),
+                             marker_color=CEIL_COLORS[key], text=[f"{v:+.2f}" for v in t["bias"]],
+                             textposition="outside", cliponaxis=False,
+                             hovertemplate="%{x}: bias %{y:+.3f} m<extra>" + _estimate_label(key) + "</extra>"))
+        rows.append({"estimate": _estimate_label(key),
+                     **{f"bias {g}": t.loc[g, "bias"] for g in SCORE_GROUPS},
+                     **{f"RMSE {g}": t.loc[g, "rmse"] for g in ("5 m", "10 m")},
+                     "% hours lowered, 5 m": t.loc["5 m", "lowered"]})
+    fig.add_hline(y=0, line=dict(color="black", width=1))
+    fig.update_layout(barmode="group", yaxis_title="Hs bias, metamodel − dynamic (m)",
+                      legend=dict(orientation="h", y=-0.15, x=0))
+    cap = "" if factor == 1.0 else f"{factor:g} × "
+    fig = fg.base_layout(fig, 420, f"{source}: bias left over {OVER[over]} ({cap}ceiling, {shape} cap)")
+    fig.update_layout(margin=dict(b=90))
+    fmt = {c: ("{:+.2f}" if c.startswith("bias") else "{:.2f}") for c in rows[0] if c != "estimate"}
+    fmt["% hours lowered, 5 m"] = "{:.1f}"
+    return fig, ui.table(pd.DataFrame(rows), fmt, index=False)
+
+
+def _capped_column(source: str, key: str, factor: float, shape: str, col: int, a: int, b: int) -> np.ndarray:
+    """Hours ``a:b`` of the metamodel's Hs at one column, plain or capped (:func:`data.capped`, on one column)."""
+    hm = _pairs(source)["hm"][a:b, col]
+    if key == LINEAR_SUM:
+        return hm
+    c = data.ceiling(key, source)
+    c = c[a:b, col] if c.ndim == 2 else c[col]
+    return data.smooth_cap(hm, factor * c * data.forcing_depth(source)[a:b, col], SHAPE_P[shape])
+
+
+@callback(Output("br-c-series", "figure"), Input("br-source", "value"), Input("br-c-ceilings", "value"),
+          Input("br-c-factor", "value"), Input("br-c-shape", "value"), Input("br-c-storm", "value"))
+def ceiling_series(source, ceilings, factor, shape, storm):
+    """The 5 m site where the plain sum is highest above the dynamic run at the storm peak, through the storm."""
+    s = data.storms().iloc[storm]
+    a, b, peak = data.time_index(s["start"]), data.time_index(s["end"]) + 1, data.time_index(s["peak"])
+    d = _pairs(source)
+    cols = np.flatnonzero(_group("5 m"))
+    over = np.where(d["ok"][peak, cols], d["hm"][peak, cols] - d["hd"][peak, cols], -np.inf)
+    col = int(cols[np.argmax(over)])
+    t = data.times()[a:b]
+    site = data.sites().iloc[col]
+    fig = go.Figure(go.Scatter(x=t, y=d["hd"][a:b, col], name="dynamic run (all goals together)",
+                               line=dict(color=COLORS["dyn"], width=2.4)))
+    for key in _chosen(ceilings):
+        y = _capped_column(source, key, round(float(factor), 2), shape, col, a, b)
+        fig.add_trace(go.Scatter(x=t, y=y, name=_estimate_label(key),
+                                 line=dict(color=CEIL_COLORS[key], width=1.8, dash="solid" if key == LINEAR_SUM else "dash")))
+    fig.add_vline(x=s["peak"], line=dict(color="black", width=1, dash="dot"))
+    fig.update_layout(yaxis_title="Hs (m)", hovermode="x unified", legend=dict(orientation="h", y=-0.15, x=0))
+    fig = fg.base_layout(fig, 400, f"{s['event']}: {site['site']} (mesh depth {site['depth']:.1f} m), the 5 m site "
+                                   "where the plain sum is highest above the dynamic run at the peak")
+    fig.update_layout(margin=dict(b=90))
+    return fig
+
+
+@callback(Output("br-c-map", "figure"), Output("br-c-notes", "children"), Input("br-source", "value"),
+          Input("br-c-map-est", "value"), Input("br-c-map-what", "value"), Input("br-c-factor", "value"),
+          Input("br-c-shape", "value"))
+def ceiling_map(source, key, what, factor, shape):
+    factor = round(float(factor), 2)
+    key = key or LINEAR_SUM
+    if what == "ceiling" and key != LINEAR_SUM:
+        c = data.ceiling(key, source)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            values = factor * (np.nanmedian(c, axis=0) if c.ndim == 2 else c)
+        ref = data.saturation()
+        kw = dict(colorscale="YlOrRd", zmin=0.0, zmax=float(np.nanquantile(ref, 0.99)), colorbar="Hs / h")
+        title = f"ceiling: {_estimate_label(key)}" + ("" if factor == 1.0 else f" × {factor:g}")
+    else:
+        values = _scores(source, key, factor, shape)[1]
+        lim = float(np.nanquantile(np.abs(_scores(source, LINEAR_SUM, 1.0, "hard")[1]), 0.98))  # the plain sum's scale
+        kw = dict(colorscale=fg.DIVERGING, zmin=-lim, zmax=lim, colorbar="m")
+        title = f"{source}, {_estimate_label(key)}: Hs − dynamic in each site's 0.1 % highest hours"
+    fig = fg.site_map(values, np.arange(len(values)), height=520, uirevision="br-c", title=title,
+                      under=fg.isobath_traces(), **kw)
+    notes = [
+        html.P([html.B("Training cases"), ": every SnapWave case of every goal (all cases, not only the MDA ones); "
+                "h = mesh depth + the case's water level, cases with h ≤ 0.5 m left out."]),
+        html.P([html.B("Same Tp"), ": the highest Hs / h among the cases whose boundary Tp is in the band of the "
+                "metamodel's Tp of the hour (bands at " + ", ".join(f"{x:g}" for x in TP_BANDS) + " s; the reconstruction's cap). ",
+                html.B("Depth band"), ": the median of the site ceilings over mesh depths "
+                + ", ".join(f"{x:g}" for x in data.DEPTH_BANDS[1:-1]) + " m."]),
+        html.P([html.B("2013 dynamic run"), " and any factor other than 1 are taken from the same hours they are "
+                "scored on: they show what is possible, not what a ceiling from the training cases alone gives."]),
+    ]
+    return fig, notes
+
+
+# ---------------------------------------------------------------------------
+# Findings 1-2
+# ---------------------------------------------------------------------------
+
+
+@callback(Output("br-f1", "children"), Output("br-f2", "children"), Input("br-source", "value"))
 def findings_text(source):
     over = _over_ceiling(source)
     f1 = html.P(["The dynamic run (all goals together) stays under it: its highest Hs of 2013 is above the cap at ",
@@ -508,39 +672,7 @@ def findings_text(source):
                 "its ceiling: at 5 m the bias is ", html.B(f"{m['near']:+.2f} m when Hs / h ≥ 0.35"),
                 f" and {m['below']:+.2f} m below 0.3."]),
     ]
-    cap = _cap_table(source).set_index(["sites", "estimate"])
-    top = {g: _site_metric(source, "top", BREAKS)[_group(g)] for g in ("5 m", "10 m", "20 m")}
-    n = len(data.times())
-    deep = float(np.nanmedian(_ratio_stat(source, "dyn", "max", 0, n)[_group("20 m")]))
-    f3 = [
-        html.P(["Over all hours the metamodel matches the dynamic run (bias "
-                f"{cap.loc[('5 m', 'linear sum'), 'bias all']:+.2f} m at 5 m). In each site's 0.1 % highest hours "
-                "(~9 hours of 2013) it is too high, by ", html.B(f"{np.nanmean(top['5 m']):+.2f} m at 5 m"),
-                f", {np.nanmean(top['10 m']):+.2f} m at 10 m and {np.nanmean(top['20 m']):+.2f} m at 20 m "
-                "(mean over the sites)."]),
-        html.P(f"The map shows that bias per site; pick a capped metamodel to see what the cap leaves. At 20 m the "
-               f"highest Hs / h of the year is {deep:.2f} (median over the sites), far from the ceiling: the bias "
-               "left there is not breaking.", className="note"),
-    ]
-    rows = [{"sites": g, "estimate": e, "bias top 0.1 % (m)": cap.loc[(g, e), "bias top 0.1 %"],
-             "bias top 1 % (m)": cap.loc[(g, e), "bias top 1 %"], "bias all (m)": cap.loc[(g, e), "bias all"]}
-            for g in ("5 m", "10 m", "20 m") for e in ("linear sum", "hard cap", "smooth p = 6")]
-    f4 = [
-        html.P(["Cap the metamodel's Hs at each site at ceiling × h (finding 1), with h = mesh depth + the forcing "
-                "water level. It needs only the training cases: nothing is fitted on the dynamic runs."]),
-        html.P([html.B("Hard cap"), ", min(Hs, cap): changes only the hours above the cap, so the 20 m sites barely "
-                "move; it leaves part of the 5 m overshoot, because SnapWave already bends below the ceiling. ",
-                html.B("Smooth cap"), " (p = 6): also lowers seas just under the cap, as Baldock does, which removes "
-                "more at 5 m but also lowers the 20 m storm hours, where nothing breaks."]),
-        ui.table(pd.DataFrame(rows), {c: "{:+.2f}" for c in ("bias top 0.1 % (m)", "bias top 1 % (m)", "bias all (m)")},
-                 index=False),
-        html.P(["Bias = metamodel − dynamic run. Top 0.1 % / 1 %: hours above the group's p99.9 / p99 of the dynamic "
-                "Hs. ", html.B("p = 6 was picked on these same hours"), "; the hard cap has nothing to pick. ",
-                "The reconstruction now applies the hard cap (metamodel.reconstruction.depth_cap); the other "
-                "pages of this dashboard show the plain linear sum."],
-               className="note mt-2"),
-    ]
-    return f1, f2, f3, f4
+    return f1, f2
 
 
 @callback(Output("br-relative", "figure"), Input("br-source", "value"))
@@ -577,74 +709,6 @@ def relative(source):
     fig.update_layout(xaxis_title="Hs / h of the dynamic run", yaxis_title="Hs bias, metamodel − dynamic (m)",
                       legend=dict(orientation="h", y=-0.2, x=0))
     fig = fg.base_layout(fig, 440, f"{source}: the error grows as the dynamic run nears its ceiling")
-    fig.update_layout(margin=dict(b=70))
-    return fig
-
-
-@lru_cache(maxsize=8)
-def _top_bias(source: str, estimate: str) -> np.ndarray:
-    """Per site: mean Hs bias against the dynamic run over the site's 0.1 % highest dynamic hours (:data:`CAPS` name)."""
-    d = _pairs(source)
-    p = CAPS[estimate]
-    hm = d["hm"] if p == "none" else data.capped(f"mm_bulk_{source}", p)
-    hd = np.where(d["ok"], d["hd"], np.nan)
-    with np.errstate(invalid="ignore"):
-        top = hd > np.nanquantile(hd, 0.999, 0)
-        return np.nanmean(np.where(top, hm - d["hd"], np.nan), 0)
-
-
-@callback(Output("br-f3-means", "children"), Input("br-source", "value"))
-def top_means(source):
-    """Mean of the per-site top-0.1 % bias, per isobath and for the NE corner, for every estimate of the map."""
-    table = data.sites()
-    groups = {g: (table["group"] == GROUPS[g]).to_numpy() for g in ("5 m", "10 m", "20 m")}
-    groups["5 m, NE (east of 6° E)"] = groups["5 m"] & (table["lon"] > 6.0).to_numpy()
-    rows = [{"Hs of": e, **{g: float(np.nanmean(_top_bias(source, e)[m])) for g, m in groups.items()}}
-            for e in ("linear sum", "hard cap", "smooth p = 6")]
-    return ui.table(pd.DataFrame(rows), {g: "{:+.2f}" for g in groups}, index=False)
-
-
-@callback(Output("br-f3-map", "figure"), Input("br-source", "value"), Input("br-f3-cap", "value"),
-          Input("br-f3-layers", "value"))
-def top_map(source, estimate, layers):
-    values = _top_bias(source, estimate)
-    plain = _top_bias(source, "linear sum")
-    lim = float(np.nanquantile(np.abs(plain), 0.98))  # the uncapped scale, so the three maps compare
-    fig = fg.site_map(values, np.arange(len(values)), colorscale=fg.DIVERGING, zmin=-lim, zmax=lim, colorbar="m",
-                      height=600, uirevision="br-f3",
-                      title=f"{source}, {estimate}: Hs − dynamic in each site's 0.1 % highest hours",
-                      under=fg.isobath_traces() if "isobaths" in layers else None,
-                      layers=[fg.depth_layer()] if "depth" in layers else None)
-    fig.update_layout(legend=dict(orientation="h", y=0.01, x=0.01, bgcolor="rgba(255,255,255,0.8)",
-                                  font=dict(size=10)))
-    return fig
-
-
-@callback(Output("br-f4-series", "figure"), Input("br-f4-storm", "value"), Input("br-source", "value"))
-def cap_series(storm, source):
-    """The 5 m site where the metamodel is highest above the dynamic run at the storm peak, through the storm."""
-    s = data.storms().iloc[storm]
-    a, b, peak = data.time_index(s["start"]), data.time_index(s["end"]) + 1, data.time_index(s["peak"])
-    d = _pairs(source)
-    cols = np.flatnonzero(_group("5 m"))
-    over = np.where(d["ok"][peak, cols], d["hm"][peak, cols] - d["hd"][peak, cols], -np.inf)
-    col = int(cols[np.argmax(over)])
-    t = data.times()[a:b]
-    cap = data.saturation()[col] * data.forcing_depth(source)[a:b, col]
-    site = data.sites().iloc[col]
-    fig = go.Figure()
-    for name, y, color, dash_ in (
-        ("dynamic run (all goals together)", d["hd"][a:b, col], COLORS["dyn"], "solid"),
-        ("metamodel (sum of the goals)", d["hm"][a:b, col], COLORS["mm"], "solid"),
-        ("metamodel, hard cap", data.capped(f"mm_bulk_{source}", None)[a:b, col], COLORS["hard"], "dash"),
-        ("metamodel, smooth cap p = 6", data.capped(f"mm_bulk_{source}", 6.0)[a:b, col], COLORS["smooth"], "dash"),
-        ("ceiling × depth", cap, COLORS["ceiling"], "dot"),
-    ):
-        fig.add_trace(go.Scatter(x=t, y=y, name=name, line=dict(color=color, dash=dash_, width=1.8 if dash_ != "dot" else 1.2)))
-    fig.add_vline(x=s["peak"], line=dict(color="black", width=1, dash="dot"))
-    fig.update_layout(yaxis_title="Hs (m)", hovermode="x unified", legend=dict(orientation="h", y=-0.15, x=0))
-    fig = fg.base_layout(fig, 440, f"{site['site']} (mesh depth {site['depth']:.1f} m): the 5 m site where the "
-                                   f"metamodel is highest above the dynamic run at the peak")
     fig.update_layout(margin=dict(b=70))
     return fig
 
@@ -785,11 +849,3 @@ def sync_view(*relayouts):
         p["layout"]["map"]["zoom"] = zoom
         patches.append(p)
     return {"center": center, "zoom": zoom}, *patches
-
-
-@callback(Output("br-cap", "children"), Input("br-source", "value"))
-def cap(source):
-    table = _cap_table(source)
-    fmt = {c: ("{:+.3f}" if c.startswith("bias") else "{:.3f}") for c in table.columns if c not in ("sites", "estimate")}
-    fmt["% hours lowered > 1 cm"] = "{:.1f}"
-    return ui.table(table, fmt, index=False)

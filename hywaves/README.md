@@ -76,12 +76,17 @@ so the sum of single-goal runs equals a run with every goal forced.
   under a ceiling. The goals added as energy do not break together: in the
   biggest seas the sum goes above that ceiling at the shallow sites, where a
   run with every goal breaks. The reconstruction caps it: Hs at most
-  *ceiling x h*, with the ceiling the highest Hs / h of any training case of
-  any goal at the site and h the mesh depth plus the water level of the hour
-  (the mean of the goals, the one level of a dynamic run). The summed
+  *ceiling x h*, with h the mesh depth plus the water level of the hour (the
+  mean of the goals, the one level of a dynamic run) and the ceiling the
+  highest Hs / h at the site of the training cases of any goal whose Tp is in
+  the band of the hour's Tp (2 s bands). The period matters because breaking
+  dissipation goes as 1 / Tp: long waves reach a higher Hs / h, so the
+  highest case of all sits above what a shorter storm reaches. The summed
   spectrum is scaled by the same energy factor, so Tp, direction and
-  spreading are kept. It needs only the training cases; it touches only the
-  hours above the ceiling, and the dynamic runs stay under it. The effect on
+  spreading are kept. It needs only the training cases (nothing fitted on
+  the dynamic runs) and touches only the hours above the ceiling. At 5 m the
+  training cases show a real ceiling; at 20 m Hs / h keeps growing with the
+  offshore sea, so the cap barely acts there, as nothing breaks. The effect on
   2013: the Breaking page of the Netherlands dashboard.
 - *Non-linear processes* (strong breaking, wave-current interaction, time lag
   across a large domain) are what the **dynamic runs** check: the model run
