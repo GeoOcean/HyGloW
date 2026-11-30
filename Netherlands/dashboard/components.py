@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import dash_bootstrap_components as dbc
-from dash import dcc, html
+from dash import Input, Output, Patch, callback, ctx, dcc, html, no_update
 
 import data
 
@@ -115,3 +115,27 @@ def filter_inputs(prefix: str, offshore: bool = True) -> list:
 def mask_from_filters(source: str, months, u10, u10dir, hsoff=None, diroff=None, selected=None) -> np.ndarray:
     return data.hours_mask(source, months=months or None, u10=tuple(u10) if u10 else None, u10dir=u10dir,
                            hs_off=tuple(hsoff) if hsoff else None, dir_off=diroff, selected=selected)
+
+
+def sync_maps(maps: tuple[str, ...], store: str) -> None:
+    """
+    Zoom or pan on one of the *maps* moves the others; the view is kept in the ``dcc.Store`` *store*, so the
+    callbacks that redraw the maps can open them there (``State(store, "data")``).
+    """
+    @callback(Output(store, "data"), *(Output(m, "figure", allow_duplicate=True) for m in maps),
+              *(Input(m, "relayoutData") for m in maps), prevent_initial_call=True)
+    def _sync(*relayouts):
+        moved = relayouts[maps.index(ctx.triggered_id)] or {}
+        center, zoom = moved.get("map.center"), moved.get("map.zoom")
+        if center is None or zoom is None:
+            return no_update, *(no_update for _ in maps)
+        patches = []
+        for m in maps:
+            if m == ctx.triggered_id:
+                patches.append(no_update)
+                continue
+            p = Patch()
+            p["layout"]["map"]["center"] = center
+            p["layout"]["map"]["zoom"] = zoom
+            patches.append(p)
+        return {"center": center, "zoom": zoom}, *patches

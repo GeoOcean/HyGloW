@@ -15,7 +15,7 @@ import figures as fg
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from dash import Input, Output, Patch, State, callback, ctx, dcc, html, no_update
+from dash import Input, Output, State, callback, dcc, html
 from plotly.subplots import make_subplots
 
 dash.register_page(__name__, path="/breaking", name="Breaking", order=6)
@@ -474,12 +474,9 @@ def ratio_map(source, what, stat, period, storm, hour, opts):
         ref = ceiling if what == "ceiling" else values_of("dyn_cap" if what.endswith("_cap") else "dyn")
         kw = dict(colorscale="YlOrRd", zmin=0.0, zmax=float(np.nanquantile(ref, 0.99)) if np.isfinite(ref).any() else 1.0,
                   colorbar="m" if what.endswith("_cap") else "Hs / h")
-    fig = fg.site_map(values, np.arange(len(values)), height=600, uirevision="br-r", title=title,
-                      under=fg.isobath_traces() if "isobaths" in opts else None,
-                      layers=[fg.depth_layer()] if "depth" in opts else None, **kw)
-    fig.update_layout(legend=dict(orientation="h", y=0.01, x=0.01, bgcolor="rgba(255,255,255,0.8)",
-                                  font=dict(size=10)))
-    return fig
+    return fg.site_map(values, np.arange(len(values)), height=600, uirevision="br-r", title=title,
+                       under=fg.isobath_traces() if "isobaths" in opts else None,
+                       layers=[fg.depth_layer()] if "depth" in opts else None, **kw)
 
 
 @lru_cache(maxsize=2)
@@ -831,21 +828,4 @@ def hour_maps(k, storm, source, view):
     return *figs, label
 
 
-@callback(Output("br-view", "data"), *(Output(m, "figure", allow_duplicate=True) for m in HOUR_MAPS),
-          *(Input(m, "relayoutData") for m in HOUR_MAPS), prevent_initial_call=True)
-def sync_view(*relayouts):
-    """Zoom or pan on one hour map moves the other two (and the next hours open there)."""
-    moved = relayouts[HOUR_MAPS.index(ctx.triggered_id)] or {}
-    center, zoom = moved.get("map.center"), moved.get("map.zoom")
-    if center is None or zoom is None:
-        return no_update, *(no_update for _ in HOUR_MAPS)
-    patches = []
-    for m in HOUR_MAPS:
-        if m == ctx.triggered_id:
-            patches.append(no_update)
-            continue
-        p = Patch()
-        p["layout"]["map"]["center"] = center
-        p["layout"]["map"]["zoom"] = zoom
-        patches.append(p)
-    return {"center": center, "zoom": zoom}, *patches
+ui.sync_maps(HOUR_MAPS, "br-view")  # zoom or pan on one hour map moves the other two
