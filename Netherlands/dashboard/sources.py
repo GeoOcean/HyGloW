@@ -219,6 +219,26 @@ def hurrywave() -> xr.Dataset:
     return out.rename(station="sites").assign_coords(sites=[f"buoy_{b}" for b in match.index])
 
 
+#: The local wind sea (the GreenWaves fetch method, ERA5 wind, no boundary sea), 2013, delivered in
+#: ``inputs/FetchyWaves/`` at the case output sites; ``nodos_mar`` counts, of the four 2 km grid nodes
+#: around a site, the ones that are sea (below 4 the local sea is low).
+FETCHYWAVES_FILE = "inputs/FetchyWaves/series_2013.nc"
+
+
+def fetchywaves(sites: Iterable[str] | None = None) -> xr.Dataset:
+    """
+    Local wind sea of :data:`PERIOD` at *sites* (default every one of the file): ``hs`` (m), ``tp`` (s),
+    ``dir`` (deg, from) and ``nodos_mar``. No boundary sea, no directional spreading.
+    """
+    from utils.config import resolve
+
+    path = resolve(FETCHYWAVES_FILE)
+    with xr.open_dataset(path) as ds:
+        out = ds[["hs", "tp", "dir", "nodos_mar"]].sel(time=PERIOD)
+        out = out.sel(sitio=list(sites)) if sites is not None else out
+    return out.rename(sitio="sites").load()
+
+
 def wind_at_sites(sites: xr.Dataset) -> xr.Dataset:
     """ERA5 wind (``forcing.wind``) at the sites of *sites* and on its time axis: ``u10`` speed, ``u10dir`` (from)."""
     from bluemath_tk.waves.wind import wind_speed_direction

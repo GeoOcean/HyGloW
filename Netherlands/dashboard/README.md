@@ -3,7 +3,8 @@
 Every result of the Netherlands case for 2013 in one web app: buoys, offshore hindcasts
 (WHACS, WHACS_cal), the HyWaves linear sum (MDA 600, CODEC water level; bulk and spectral),
 the hourly SnapWave runs with and without ERA5 wind (SWAN too, for WHACS_cal) and their grid
-maps, the metamodel training cases, the satellite calibration and the numerical tests.
+maps, the local wind sea (FetchyWaves) and the metamodel plus it, the
+metamodel training cases, the satellite calibration and the numerical tests.
 Case-only; the public results explorer is `GUI/` (it reads only `portal/`).
 
 ```bash
@@ -13,11 +14,11 @@ python app.py --port 8050          # forward the port, open http://localhost:805
 ```
 
 `build_store.py --only cube conditions maps` rebuilds parts (`sites`, `offshore`, `cube`,
-`wind_only`, `hurrywave`, `conditions`, `maps`, `breaking`, `goal_breaking`, `wind_grid`, `metamodel`, `calibration`, `numerical_tests`; `maps` reads
+`wind_only`, `hurrywave`, `fetchywave`, `metamodel_fetchy`, `conditions`, `maps`, `breaking`, `goal_breaking`, `wind_grid`, `metamodel`, `calibration`, `numerical_tests`; `maps` reads
 the cube); the metamodel estimates (`mm_*`) are the depth-capped sum, as `reconstruct` returns it, and
 `sum_bulk_*` the plain bulk sum (Breaking page only). Rebuild after re-running notebooks 06-08 or the 2013 reconstruction
 (`tmp/reconstruct_2013.py`). The wind-only part needs `python wind_only_storms.py build | slurm | postprocess`
-first (SnapWave with no boundary waves on the storm hours of `store/storms.csv`). `hurrywave` reads Paulina's HurryWave ERA5 hindcast (`../utils/hurrywave.py`, preliminary) at the buoys with a station within 1 km; it is an estimate like the others, NaN at every other site. `breaking` reads `point_dw`,
+first (SnapWave with no boundary waves on the storm hours of `store/storms.csv`). `hurrywave` reads Paulina's HurryWave ERA5 hindcast (`../utils/hurrywave.py`, preliminary) at the buoys with a station within 1 km; it is an estimate like the others, NaN at every other site. `fetchywave` reads the local wind sea (the GreenWaves fetch method, ERA5 wind, no boundary sea) of `inputs/FetchyWaves/series_2013.nc` (delivered 2026-12, README there) at every case site; `metamodel_fetchy` (after it) adds it, in energy, to the metamodel (bulk or spectral, no wind) — the `mm_{bulk,spec}_fetchy_*` estimates, Hs only, as there is no validated rule for a total Tp or direction. The plain energy sum overshoots, so `mm_{bulk,spec}_fetchy_d_*` add it damped x0.65 in Hs (`FETCHY_DAMP`, the best constant on the 2013 buoys: a fit, not physics). How it compares with other joins, and how it would enter the reconstruction: `hywaves/WIND.md` (FetchyWaves section). In the cube, `fetchywave/nodos_mar` counts the sea nodes of the four 2 km grid nodes around each site; below 4 the local sea is low (the Explorer shows it for a site). `breaking` reads `point_dw`,
 `point_df`, `point_zs` from every SnapWave dynamic and training case folder (the postprocessing drops them);
 `goal_breaking` (after it) recomputes every goal's 2013 contribution (bulk, ~5 min per source on the 48-core node). The dynamic runs are read by model (`sources.py`), whatever
 `simulations.model` the case JSON is on. The app reads only

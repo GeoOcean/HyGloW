@@ -35,6 +35,10 @@ _KINDS = {
     "offshore": ("offshore (closest goal)", "#8c8c8c", "dot"),
     "mm_bulk": ("metamodel bulk", "#1f77b4", "dash"),  # depth-capped, as the reconstruction (plain: sum_bulk_*)
     "mm_spec": ("metamodel spectral", "#2ca02c", "solid"),
+    "mm_bulk_fetchy": ("metamodel bulk + FetchyWaves", "#00b359", "solid"),  # + the local wind sea, in energy (Hs only)
+    "mm_bulk_fetchy_d": ("metamodel bulk + damped FetchyWaves", "#008837", "solid"),  # damped x0.65 in Hs (FETCHY_DAMP)
+    "mm_spec_fetchy": ("metamodel spectral + FetchyWaves", "#8fd14f", "solid"),
+    "mm_spec_fetchy_d": ("metamodel spectral + damped FetchyWaves", "#6aa84f", "solid"),
     "dyn_off": ("SnapWave no wind", "#ff7f0e", "dash"),
     "dyn_on": ("SnapWave wind", "#d62728", "solid"),
     "swan_off": ("SWAN no wind", "#c497d6", "dash"),
@@ -48,8 +52,8 @@ SWAN_OFFSHORE = ("WHACS_cal",)
 #: Every estimate of the cube: key -> label, colour, line dash, kind, offshore source.
 ESTIMATES: dict[str, dict[str, str]] = {"buoy": {"label": "Buoy", "color": "#111111", "dash": "solid",
                                                  "kind": "buoy", "offshore": ""}}
-for _off in OFFSHORE:
-    for _kind, (_label, _color, _dash) in _KINDS.items():
+for _kind, (_label, _color, _dash) in _KINDS.items():
+    for _off in OFFSHORE:
         if _kind.startswith("swan") and _off not in SWAN_OFFSHORE:
             continue
         ESTIMATES[f"{_kind}_{_off}"] = {"label": f"{_off} · {_label}", "color": _color, "dash": _dash,
@@ -58,6 +62,12 @@ for _off in OFFSHORE:
 #: 1 km (``utils/hurrywave.py``); its ``dir`` is the peak direction.
 ESTIMATES["hurrywave"] = {"label": "HurryWave ERA5 (Paulina)", "color": "#e6ab02", "dash": "solid",
                           "kind": "hurrywave", "offshore": ""}
+#: Local wind sea from the GreenWaves fetch method (ERA5 wind, no boundary sea), 2013, at every case site
+#: (``inputs/FetchyWaves``); no directional spreading, so ``spr`` is NaN. The ``mm_*_fetchy_*`` estimates add it,
+#: in energy, to the metamodel (bulk or spectral, no wind); the ``mm_*_fetchy_d_*`` add it damped x0.65 in Hs
+#: (``build_store.FETCHY_DAMP``, fitted on the buoys). Hs only: no validated rule for a total Tp or direction.
+ESTIMATES["fetchywave"] = {"label": "FetchyWaves local sea", "color": "#008080", "dash": "dashdot",
+                           "kind": "fetchywave", "offshore": ""}
 #: The model estimates (everything but the buoys).
 MODELS = [k for k in ESTIMATES if k != "buoy"]
 #: The dynamic runs (the estimates with grid maps).
@@ -159,6 +169,19 @@ def _load(key: str) -> np.ndarray:
 
 def wind_only_available() -> bool:
     return "wind_only" in _cube()
+
+
+def fetchywave_available() -> bool:
+    return "fetchywave/hs" in _cube()
+
+
+@lru_cache(maxsize=1)
+def fetchywave_nodos_mar() -> np.ndarray:
+    """
+    Of the four 2 km grid nodes around each site, the ones that are sea (per site column); below 4 the local
+    wind sea (``fetchywave`` and the ``mm_*_fetchy_*`` it feeds) is low.
+    """
+    return _cube()["fetchywave/nodos_mar"][:]
 
 
 #: Bins of the share of the sea already there, E_off / (E_off + E_wind-only), for the damping curve.

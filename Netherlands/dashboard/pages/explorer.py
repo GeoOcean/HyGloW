@@ -75,7 +75,10 @@ def layout(t: str | None = None, a: str | None = None, b: str | None = None, v: 
                                                                  inline=True)), width="auto"),
                     dbc.Col(ui.labelled("Estimates", dcc.Dropdown(id="ex-keys", options=data.estimate_options(),
                                                                   value=["buoy", "offshore_WHACS_cal", "mm_spec_WHACS_cal",
-                                                                         "mm_bulk_WHACS_cal", "dyn_off_WHACS_cal",
+                                                                         "mm_bulk_WHACS_cal", "mm_bulk_fetchy_WHACS_cal",
+                                                                         "mm_bulk_fetchy_d_WHACS_cal",
+                                                                         "mm_spec_fetchy_d_WHACS_cal",
+                                                                         "dyn_off_WHACS_cal",
                                                                          "dyn_on_WHACS_cal", "swan_on_WHACS_cal"],
                                                                   multi=True)), width=True),
                 ], className="controls"),
@@ -187,5 +190,10 @@ def series(column, var, window, keys, index):
         r, e = data.field(reference, var)[:, column], data.field(key, var)[:, column]
         rows[data.label(key)] = data.pooled_metrics(r, e, var)
     table = pd.DataFrame(rows).T.rename_axis("estimate")
-    return fig, html.Div([html.Div(f"reference: {data.label(reference)}", className="note mb-1"),
+    note = f"reference: {data.label(reference)}"
+    if data.fetchywave_available():
+        nodos = int(data.fetchywave_nodos_mar()[column])
+        if nodos < 4:
+            note += f" · local wind sea low here ({nodos}/4 of the grid nodes are sea)"
+    return fig, html.Div([html.Div(note, className="note mb-1"),
                           ui.table(table, {"n": "{:,.0f}", "bias": "{:+.3f}", "rmse": "{:.3f}", "r2": "{:.2f}"})])

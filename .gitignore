@@ -216,6 +216,7 @@ NewSouthWales/tmp
 Netherlands/inputs/Hindcasts/
 Netherlands/inputs/Observations/raw/
 Netherlands/inputs/HurryWave/
+Netherlands/inputs/FetchyWaves/
 
 # Portal bundles (`python -m hywaves publish`): commit {Case}/portal/, but
 # the built book is deployed by hand, and the .tmp/.old dirs are transient.
