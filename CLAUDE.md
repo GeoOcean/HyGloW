@@ -14,7 +14,7 @@ and water level) validate the sum. No wind in the reconstruction.
 | Repo / path | Role |
 | --- | --- |
 | `hywaves/` | One module per command (`start`, `validate` = the case rules, `publish`, `snapshot`, `update`), `common.py`, `cli.py`, the case `template/` (canonical) |
-| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: parked |
+| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: parked. `Tyndall/`: planned (README only) |
 | `GUI/` | Dash results explorer, reads only `{Case}/portal/` |
 | `deck/` | Slide deck (GitHub Pages) built from the `portal/` bundles |
 | `~/BlueMath_tk` | **bluemath_tk**: all generic code (`waves/hywaves/`, `waves/{altimetry,calibration}`, wrappers `wrappers/{snapwave,swan}/` = `_wrapper/_utils/_plots.py`) |
@@ -41,8 +41,10 @@ and water level) validate the sum. No wind in the reconstruction.
   tasks and 20000 job records (bigger runs in `OFFSET` blocks). SWAN: one serial `swan.exe` per
   task (module `swan/4151`; MPI misplaces `BOUNDSPEC ... VARIABLE PAR` on unstructured grids).
   SnapWave: module `snapwave/b663c81-wind2` (boundary spectra centred on each point's
-  direction; the default since 2026-11-16), loaded by name in the case JSON. Draft upstream
-  issue: `/lustre/geocean/WORK/users/javiert/software/snapwave/upstream_issue.md`.
+  direction; the default since 2026-11-16), loaded by name in the case JSON. Upstream
+  (danoroelvink/SnapWave), in `/lustre/geocean/WORK/users/javiert/software/snapwave/`: the
+  PR `upstream/` branch `perpoint-boundary-direction` (text `pr_perpoint_direction.md`, tests
+  `pr_tests/`) and the follow-up issue `upstream_issue.md`.
 - `/lustre/geocean/WORK` has two pools; if writes fail with a full disk, check `lfs df` and
   `lfs getstripe -d` (NorthCarolina README).
 - Heavy data (`*.nc`, `*.zarr`, `*.tiff`, `*_CASES_*`, `outputs/`, `logs/`, `tmp/`) is
@@ -224,25 +226,26 @@ carry no `tests/`.
 hywaves **0.19.0** on `feature/swot-validation`; bluemath_tk on `feature/hywaves-swot` (from
 `feature/hywaves-depth-cap`, into `develop`).
 
-- **SWOT validation built (2026-12-02)**, template and all three cases (07b section 6, 10b,
-  `swot` block). To run: 07b section 6 per case (minutes); 10b per case (reconstruction
-  2023-07 to 2026-01 at every node of `swot.sets` in a kept cell, bulk `wl=0`: the user
-  launches it). Then publish.
-
-- All three paper cases have WHACS 1979 to 2026-01 from the archive and the per-goal
-  `WHACS_cal` (07a/07b re-run 2026-11-23).
-- **Depth cap settled (2026-11-24)**: the training ceiling per Tp band (Settled decisions),
-  in the template and all three cases (`hywaves update`). No method item is open.
-- **Netherlands**: full re-run pending with the current setup (spreading clip, wind2, sector
-  360, ...): `tmp/run_chain.sh` (05 -> 06 || 08 -> 2013 reconstruction -> 08b-12). Then
-  `cd dashboard && python build_store.py` (every part: the 2013 cache it reads is from before
-  the re-run), snapshot + publish. Until then the dashboard store holds the previous 2013 runs,
-  migrated to the capped metamodel. Buoys have no `tm01`.
-- **Breaking ceiling under study (2026-12-02, Netherlands only)**: `09a_Breaking` fits per site a formula of the local
-  steepness (`depth_cap.CEILING_FORMULAS`: `tanh` = Battjes and Stive 1985, `constant`) to the envelope of the training
-  cases with SnapWave `dw > 1 W/m²`, + lift, s clipped to the site's range; the cap is still the Tp band. `dw` is now in
-  the joined case files (`POINT_VARS`). Netherlands notebooks renamed `09` -> `09b`, `10` -> `10a` (template and other
-  cases keep the old names until the method is settled).
+- **Netherlands re-run running** (launched 2026-12-02 20:25, `tmp/run_chain.sh`, log
+  `logs/chain.log`): current setup (wind2, sector 360, spreading clip) and new training bounds
+  (`max_steepness` 0.08, Hs 0.05-10.5 m, Tp 1-20 s). Then `cd dashboard && python build_store.py`
+  (every part), snapshot + publish. Until then the dashboard store holds the previous 2013 runs.
+  Buoys have no `tm01`.
+- **Breaking ceiling under study (Netherlands only)**: `09a_Breaking` fits per site a formula of
+  the local steepness (`depth_cap.CEILING_FORMULAS`: `tanh` = Battjes and Stive 1985,
+  `constant`) to the envelope of the training cases with SnapWave `dw > 1 W/m²`, + lift, s
+  clipped to the site's range; the cap is still the Tp band. Look at it on the new cases, then
+  decide. `dw` is in the joined case files (`POINT_VARS`). Netherlands notebooks renamed `09` ->
+  `09b`, `10` -> `10a` (template and other cases keep the old names until the method is settled).
+- **SnapWave upstream PR prepared** (per-point boundary direction + strict sector check; text
+  and tests above): to push from the user's fork. Found on the way: with `upwindref = 1` the
+  directional grid is not periodic at `sector = 360` (seam at the mean direction + 180°), which
+  leaves the Samoa sum above the all-goals run on its own (issue point 1). Weigh it in the
+  Samoa sum-vs-dynamic results.
+- **SWOT validation built**, template and all three cases (07b section 6, 10b, `swot` block):
+  run 07b section 6 and 10b per case (the user launches 10b), then publish.
+- All three paper cases have WHACS 1979 to 2026-01 and the per-goal `WHACS_cal` (2026-11-23).
+  Depth cap settled 2026-11-24 (Tp band, Settled decisions).
 - **Samoa**: re-run with the current setup finished 2026-11-16; check 08b-12, then publish.
 - **NewSouthWales**: ready, `tmp/run_chain.sh` (case README); dynamic year 2016.
 - **NorthCarolina**: parked (holdout sweep failed, 08 not run; case README).

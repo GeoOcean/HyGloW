@@ -19,10 +19,10 @@ sea states with a Latin hypercube: significant height Hs, peak period Tp,
 direction, directional spreading and water level. Hs and Tp are sampled
 independently, so the design also holds seas that do not occur (a 9 m sea at
 4 s): samples steeper than `simulations.max_steepness` (Hs / L0, with the
-deep-water wavelength L0 = g Tp² / 2π; 0.06, beyond which waves break by
-whitecapping) are dropped, not resampled, so a goal keeps fewer cases than
-sampled. The limit is a minimum period per height (at 0.06: 3.3 s for 1 m,
-7.3 s for 5 m, 10.3 s for 10 m). Each run gives Hs, Tp, direction and
+deep-water wavelength L0 = g Tp² / 2π; 0.06 in the template, around which waves
+break by whitecapping; a case raises it when its offshore record, calibrated
+storms included, is steeper) are dropped, not resampled, so a goal keeps fewer
+cases than sampled. The limit is a minimum period per height. Each run gives Hs, Tp, direction and
 spreading at the output sites (isobaths, buoys, mesh areas), which are chosen
 inside the model mesh and always wet.
 
@@ -65,11 +65,8 @@ so the sum of single-goal runs equals a run with every goal forced.
   whose ratio map(Hs)/Hs multiplies the bulk and every
   partition, so the sea/swell shares of the first step are kept. The
   altimeter only sees bulk Hs: how the tail correction is shared among the
-  partitions is a choice, not data. In the Netherlands WHACS record
-  (1979-2023) it hardly matters: swell holds at most 0.6 % of the energy in
-  hours above 4 m, and putting the extra energy in the wind sea alone would
-  change swell Hs by less than 3 cm (p90). Check it again where storms can
-  be swell. Deep buoys near the goals and SWOT KaRIn at each goal node,
+  partitions is a choice, not data; it matters little where storms are wind
+  sea (Netherlands), more where storms can be swell. Deep buoys near the goals and SWOT KaRIn at each goal node,
   never used in the fit, are the independent checks.
 - *Validation nearshore with SWOT* (notebook 10b). SWOT KaRIn measures Hs in
   2 km pixels up to ~2 km from the coast. The area is cut into fixed 2 km cells;
@@ -93,7 +90,10 @@ so the sum of single-goal runs equals a run with every goal forced.
   the dynamic runs) and touches only the hours above the ceiling. At 5 m the
   training cases show a real ceiling; at 20 m Hs / h keeps growing with the
   offshore sea, so the cap barely acts there, as nothing breaks. The effect on
-  2013: the Breaking page of the Netherlands dashboard.
+  2013: the Breaking page of the Netherlands dashboard. Under study
+  (Netherlands, `09a_Breaking`): a ceiling per site as a function of the local
+  steepness (Battjes and Stive 1985), fitted to the training cases that break
+  in SnapWave.
 - *Non-linear processes* (strong breaking, wave-current interaction, time lag
   across a large domain) are what the **dynamic runs** check: the model run
   hour by hour with every goal, wind and water level, against which the

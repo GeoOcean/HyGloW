@@ -24,11 +24,14 @@ up as well (`simulations.swan`).
 As any case: fill in `Netherlands.json`, run the notebooks from this folder in
 order, `python -m hywaves validate Netherlands/` to see what is missing.
 
-Re-run with the current setup (07a/07b done 2026-11-23): `tmp/run_chain.sh`, launched with an
-empty SLURM queue (`setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`);
-it keeps the first iteration as `*_sector180` / `outputs_sector180/`, then runs 05 -> 06 || 08
-(2013, `WHACS_cal`, wind off and on) -> the 2013 reconstruction -> 08b, 09a, 09b, 10a, 12. Afterwards
-rebuild the dashboard store (`dashboard/build_store.py`).
+Re-run with the current setup: `tmp/run_chain.sh`, launched with an empty SLURM queue
+(`setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`; last launched
+2026-12-02). It keeps the first iteration as `*_sector180` / `outputs_sector180/`, then runs
+05 -> 06 || 08 (2013, `WHACS_cal`, wind off and on) -> the 2013 reconstruction -> 08b, 09a, 09b,
+10a, 12, executing the notebooks in place. Afterwards rebuild the dashboard store
+(`dashboard/build_store.py`). 05 and 08 have `RUN_CASES = False`: run by hand they only load the
+cases already built (05: the table `tmp/run_05_cases.csv`) and postprocess what is missing; set it to `True` to build
+and submit new cases.
 
 | | Notebook | Does |
 | --- | --- | --- |

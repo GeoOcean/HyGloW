@@ -29,15 +29,13 @@ forced with CODEC water level.
 
 ## Where it stands and what to do next
 
-**Status (2026-11-16, 22:30).** Migrated to hywaves 0.17 (template `utils/`, notebooks 03
-and 05-12, current JSON keys). Done: 03 (sites), 07a, 07b, the CODEC part of 07c. Nothing
-has been submitted: `tmp/after_northcarolina.sh`, which was to start the run after North
-Carolina, was stopped by hand when `/lustre/geocean/WORK` filled up (its log:
-`logs/after_northcarolina.log`).
+**Status (2026-12-02).** On the current template `utils/` and JSON keys. Done: 03 (sites),
+07a and 07b (WHACS 1979 to 2026-01 and `WHACS_cal`, 2026-11-23), the CODEC part of 07c.
+Nothing has been submitted.
 
-1. **Wait for North Carolina** to finish its run (its README) and for an empty SLURM
-   queue: `tmp/run_chain.sh` waits on every job of the user, and the two cases would
-   compete for the same slots.
+1. **Wait for an empty SLURM queue** (the Netherlands re-run, launched 2026-12-02):
+   `tmp/run_chain.sh` waits on every job of the user, and two cases would compete for the
+   same slots.
 2. **Make space** on `/lustre/geocean/WORK` (`lfs df -h /lustre/geocean/WORK`): the
    18,226 training cases will take about 34 GB, as North Carolina's did on a similar mesh.
    Where the space is: `/lustre/geocean/WORK` reports free space overall, but our folders
