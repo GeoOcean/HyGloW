@@ -18,6 +18,12 @@ analogs of the ERA5 wind field or its own MDA -> PCA -> GP on `u10, u10dir, wl` 
 learned from wind-on / wind-off / wind-only runs over more than storms (calm and offshore winds
 untested). It can only reproduce SnapWave's wind, which is high with S-SW wind.
 
+**Update 2026-12-02.** A candidate for E_wo arrived from outside: FetchyWaves, the local wind sea of
+the GreenWaves fetch method (Kapi), Netherlands 2013 at every output site. Added to the
+metamodel it is the best Hs at the buoys so far, but how it is damped decides storms vs calm hours:
+the damping curve learned from the SnapWave pairs keeps the storms, a curve fitted on the buoys
+does not (last section). Not built into `reconstruct` yet: proposal and open points there.
+
 ## Why the wind is separate
 
 Each metamodel case is one goal's share of the boundary. With wind, every
@@ -234,3 +240,129 @@ hour, not from analogs or a metamodel; calm and offshore-wind hours untested; th
 when the wind-only sea dominates (the wind adds more to a small sea than to calm water) is not
 explained (growth from a seed, or SnapWave's one period per node).
 
+
+
+## FetchyWaves: an outside local wind sea (2026-12-02)
+
+**What it is.** Kapi's GreenWaves metamodel (fetch rays to windward, ERA5 wind) run on
+the HyGloW Netherlands mesh: the sea the wind grows **inside the domain only**. The mesh outline
+counts as land, so the local sea starts at zero on the open boundary and nothing that enters
+through it (swell, wind sea grown outside) is in it. Delivered 2026-12-01 in
+`Netherlands/inputs/FetchyWaves/` (git-ignored; its README, in Spanish, has the method, the
+conventions and his validation): `series_2013.nc`, hourly 2013, `hs`, `tp`, `dir` at the 5163
+output sites and the buoys, and `nodos_mar` (how many of the four 2 km grid nodes around a site
+are sea; below 4, land nodes count as Hs = 0 and the value is low: 1000 of the 5156 dashboard
+sites, mostly the 5 and 10 m isobaths, and two buoys, Amelander31 and CadzandBoei). His own
+validation is against SWAN wind-only on 120 km square domains (Hs error 6-7 %, bias +2 %); this
+domain (318 km, elongated) is not validated, and he reports the local sea alone above the buoy by
+more than 10 % in 10-22 % of the windy hours at 10 of 25 buoys, unexplained.
+
+It is the E_wo of option 2, for every hour and site, without our own wind-only runs or metamodel.
+In the Netherlands dashboard (parts `fetchywave`, `metamodel_fetchy`): the local sea alone, the
+metamodel ⊕ it in energy, and the same damped by a constant x0.65 in Hs.
+
+**Join checked.** Site ids and positions match the dashboard sites exactly (his ids come from
+`output_sites_swan.csv`, identical to the SnapWave one), times are the same UTC hours, no NaN.
+
+**Against SnapWave wind-only** (the six 2013 storms, sites with `nodos_mar` = 4, hours with
+wind-only Hs > 1 m, reference SnapWave): FetchyWaves is ~15 % higher in Hs (median ratio 1.15-1.16
+at 10 m, 20 m, DeenHaag and the buoy sites; 1.07 at 5 m) and agrees poorly hour by hour (R²
+0.17-0.28). One of the two wind seas is off; not known which.
+
+### How to join it: what was tested
+
+Hs = sqrt(E_mm + f · E_local), E_mm the metamodel's energy (spectral, WHACS_cal, MDA 600, `buoys`
+set, CODEC level, depth-capped as `reconstruct` returns it; the 2013 store from before the
+Netherlands re-run), E_local the FetchyWaves energy, f an energy factor. **Share** = E_mm /
+(E_mm + E_local), the part of the sea the metamodel already has. 27 buoys, 2013 (192 472
+pairs, 703 with buoy Hs > 4 m). Every f fitted on the buoys was fitted on 26 buoys and scored on
+the one left out (leave one buoy out), choosing per class the f in 0-1.2 with the lowest Hs RMSE.
+
+| f | Hs RMSE | R² | bias, buoy Hs > 4 m | RMSE, buoy Hs > 4 m | bias, Xaver (5-6 Dec) | bias, buoy Hs < 1 m |
+| --- | --- | --- | --- | --- | --- | --- |
+| none (metamodel alone) | 0.34 | 0.75 | −0.77 | 0.97 | −0.48 | −0.02 |
+| 1 (plain energy sum) | 0.36 | 0.73 | | | | |
+| constant, 0.65² (dashboard `_fetchy_d`) | 0.24 | 0.87 | −0.30 | 0.60 | −0.13 | +0.09 |
+| by share (5 classes), fitted on the buoys | **0.22** | **0.90** | −0.54 | 0.73 | −0.35 | +0.07 |
+| by share x local Hs (5 x 6), fitted on the buoys | 0.22 | 0.90 | −0.42 | 0.67 | −0.27 | +0.07 |
+| **by share, SnapWave curve** | 0.27 | 0.84 | **−0.16** | **0.59** | **−0.05** | +0.14 |
+| SnapWave dynamic with wind (for reference) | 0.28 | 0.83 | −0.45 | 0.72 | −0.24 | +0.13 |
+
+- The constant 0.65 (in Hs) is the best single value at the buoys and stable in time (0.65 on
+  Jan-Jun, 0.60 on Jul-Dec), but the best value per buoy ranges from 0.20 to 0.85. It is a fit:
+  read as "the metamodel already carries 1 − 0.65² ≈ 58 % of the local sea" it is not a
+  measurement.
+- **SnapWave curve**: f per share fifth = median of (Hs_on² − Hs_off²) / Hs_local² over the
+  2013 dynamic pairs at the buoy sites (WHACS_cal, all hours, local Hs > 0.3 m): 1.02, 0.85, 0.71,
+  0.34, 0.04. It comes from the physics of the model, not from the buoys, and has the shape of
+  the wind-only damping above.
+- **Buoy-fitted share curve**: 0.8, 0.65, 0.6, 0.45, 0.3, 0.15, then 0 above a share of 0.6
+  (10 classes). It wins the year because it trims the calm hours, but it drops the local sea when
+  a big swell is already there: in storms that is the wrong way (−0.54 m above 4 m).
+- Adding the angle between the two seas (metamodel mean direction vs local direction, 30°
+  classes, with or without the share) does not improve anything.
+- The calm-hour excess of the SnapWave curve (+0.14 m below 1 m) is the same as SnapWave with
+  wind's (+0.13 m; also "What we know"): it comes from the wind growth itself, in both models,
+  more than from the join.
+
+### Example hours (Hs, m; WHACS_cal, spectral)
+
+| | L91, Xaver peak, 12-05 22h | EurogeulE13, Xaver, 12-05 13h | Europlatform, offshore wind, 01-19 07h | Q1, calm, 01-06 05h | Goeree, calm swell, 11-28 22h |
+| --- | --- | --- | --- | --- | --- |
+| share | 0.80 | 0.43 | 0.02 | 0.71 | 0.82 |
+| **buoy** | **8.53** | **4.92** | **1.64** | **0.90** | **1.05** |
+| metamodel | 6.84 | 2.98 | 0.24 | 1.14 | 1.12 |
+| FetchyWaves alone | 3.42 | 3.45 | 1.50 | 0.72 | 0.52 |
+| plain energy sum | 7.65 | 4.56 | 1.52 | 1.35 | 1.24 |
+| constant x0.65 | 7.19 | 3.73 | 1.00 | 1.23 | 1.17 |
+| share, fitted on the buoys | 6.84 | 3.45 | 1.28 | 1.14 | 1.12 |
+| share, SnapWave curve | 6.88 | 4.16 | 1.53 | 1.21 | 1.13 |
+| SnapWave with wind | 6.94 | 4.22 | 2.05 | 1.17 | 1.10 |
+
+- **Local sea dominant** (Europlatform, offshore wind): the metamodel is blind (0.24 m); any
+  join that lets the local sea through fixes it, the constant still misses by 0.6 m.
+- **Storm, boundary and local sea mixed** (EurogeulE13): the SnapWave curve is the closest.
+- **Storm, big swell** (L91): the share is high, so every share-based join adds almost nothing.
+  The miss is the boundary sea, not the wind: SnapWave with wind is also at 6.9 m. The constant
+  gets closer only by using the local sea to make up a boundary error.
+- **Calm** (Q1, Goeree): the metamodel is already a little high; any addition makes it worse by
+  0.1-0.2 m at most.
+
+### Tp and direction
+
+With the local sea as one more partition (damped energy; SnapWave curve), total Tp = Tp of the
+partition with the most energy, direction = energy-weighted vector mean:
+
+| | Tp, metamodel → with local sea | buoy Tp | Dir, metamodel → with local sea | buoy Dir |
+| --- | --- | --- | --- | --- |
+| Europlatform | 6.3 → 5.3 s | 5.7 s | 39° → 78° | 64° |
+| EurogeulE13 | 7.4 → 7.4 s (two partitions almost equal) | 8.7 s | 261° → 255° | – |
+| Q1 | 4.2 → 4.2 s | 4.4 s | 310° → 303° | 289° |
+
+They only move where the local sea dominates, toward the buoy. Four hours are not a test: the
+rule needs the year-long check Hs had. Wavespectra stats of a summed spectrum (as `reconstruct`
+does for the goals) would need a spectral shape for the local sea (JONSWAP from its Hs, Tp, dir,
+with an assumed spreading: FetchyWaves has none).
+
+### Proposal for the reconstruction (not built)
+
+1. `reconstruct(..., wind=None | "<local sea source>")`: read the local sea at the store's sites,
+   add it as one more partition with energy f(share) · E_local, f a table per share bin (and per
+   site group if 5 m differs) learned from the SnapWave dynamic pairs (wind-on / wind-off /
+   local sea), not from the buoys. The table and the join go to bluemath_tk next to `depth_cap`.
+2. The store keeps the plain sum of the goals; the wind term is applied on return, like the depth
+   cap, and **before** the cap, so the cap limits the total sea.
+3. Comparisons: the buoys judge it; the dynamic run with wind is not the referee (it carries the
+   same calm-hour excess).
+
+Open before building:
+
+- **Source of the local sea** for 1979-2026 and the other cases: Kapi's method over the full
+  period (his code: `GreenWaves/gw_cluster`, `gw/hyglow.py`), or our own wind-only metamodel
+  (option 2).
+- **FetchyWaves ~15 % above SnapWave wind-only**: the SnapWave curve assumes they agree; if
+  FetchyWaves is high, f absorbs it and the curve does not transfer to another source.
+- **Calm-hour excess** (+0.14 m): f could also depend on the wind speed or the local sea's
+  age (Tp), learned from the same pairs.
+- One year, one case; the SnapWave curve comes from the buoy sites only (check 5, 10, 20 m).
+- Big-swell storms (L91 at Xaver): the remaining error is the boundary sea, not the wind.

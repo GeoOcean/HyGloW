@@ -279,18 +279,22 @@ class TestValidateCase(unittest.TestCase):
         self.assertFalse(any("hs_ratio_max" in m for m in messages))
 
     def test_engine_checks_depth_cap(self) -> None:
-        def messages(recon: dict, inputs: list[str]) -> list[str]:
-            metamodel = {"mda_inputs": inputs, "reconstruction": {"variables": {"hs": "hs"}, "save_spectra": False,
+        def messages(recon: dict, inputs: list[str], variables: dict | None = None) -> list[str]:
+            variables = variables or {"hs": "hs", "tp": "tp"}
+            metamodel = {"mda_inputs": inputs, "reconstruction": {"variables": variables, "save_spectra": False,
                                                                   **recon}}
             self._write_config(_minimal_config(metamodel=metamodel))
             return [f.message for f in _errors(validate_case(self.case_dir))
                     if f.code == "engine.reconstruction" and "depth_cap" in f.message]
 
-        self.assertTrue(any("is required" in m for m in messages({}, ["hs", "wl"])))
-        self.assertTrue(any("must be a bool" in m for m in messages({"depth_cap": "yes"}, ["hs", "wl"])))
-        self.assertTrue(any("needs 'wl'" in m for m in messages({"depth_cap": True}, ["hs", "tp"])))
-        self.assertEqual(messages({"depth_cap": True}, ["hs", "wl"]), [])
-        self.assertEqual(messages({"depth_cap": False}, ["hs", "tp"]), [])
+        full = ["hs", "tp", "wl"]
+        self.assertTrue(any("is required" in m for m in messages({}, full)))
+        self.assertTrue(any("must be a bool" in m for m in messages({"depth_cap": "yes"}, full)))
+        self.assertTrue(any("['wl']" in m for m in messages({"depth_cap": True}, ["hs", "tp"])))
+        self.assertTrue(any("['tp']" in m for m in messages({"depth_cap": True}, ["hs", "wl"])))
+        self.assertTrue(any("'tp' stat" in m for m in messages({"depth_cap": True}, full, {"hs": "hs"})))
+        self.assertEqual(messages({"depth_cap": True}, full), [])
+        self.assertEqual(messages({"depth_cap": False}, ["hs", "tp"], {"hs": "hs"}), [])
 
     def test_engine_checks_reconstruction_stats_as_metrics(self) -> None:
         def messages(metrics: list[str], recon_vars: dict) -> list[str]:

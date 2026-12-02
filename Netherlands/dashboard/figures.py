@@ -88,7 +88,10 @@ def site_map(values: np.ndarray, columns: np.ndarray, *, title: str = "", colors
                                     hovertemplate="%{text}<br>value %{customdata[0]:.3f}<extra></extra>"))
     fig = go.Figure((under or []) + traces + (extra or []))
     fig.update_layout(map=dict(style="carto-positron", center=MAP_CENTER, zoom=MAP_ZOOM, layers=layers or []),
-                      uirevision=uirevision, clickmode="event")
+                      uirevision=uirevision, clickmode="event",
+                      # top left inside the map: Plotly's default (top right) sits on the colorbar
+                      legend=dict(x=0.01, y=0.99, xanchor="left", yanchor="top", bgcolor="rgba(255,255,255,0.8)",
+                                  font=dict(size=10)))
     return base_layout(fig, height, title)
 
 
@@ -232,7 +235,7 @@ def series(column: int, variable: str, keys: list[str], index: int | None = None
         else:
             fig.add_trace(go.Scattergl(x=t[sl], y=y, name=meta["label"], mode="lines",
                                        line=dict(color=meta["color"], dash=meta["dash"], width=1.4),
-                                       opacity=1.0 if meta["offshore"] == "WHACS_cal" else 0.55))
+                                       opacity=0.55 if meta["offshore"] == "WHACS" else 1.0))
     if index is not None:
         fig.add_vline(x=t[index], line=dict(color="black", width=1, dash="dot"))
     site = data.sites().iloc[column]

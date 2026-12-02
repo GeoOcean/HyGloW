@@ -559,11 +559,18 @@ def _check_engine(case_dir: Path, config: dict, report: _Report) -> None:
             report.error("engine.reconstruction", "reconstruction.depth_cap is required")
         elif not isinstance(recon["depth_cap"], bool):
             report.error("engine.reconstruction", "reconstruction.depth_cap must be a bool")
-        elif recon["depth_cap"] and "wl" not in (inputs if isinstance(inputs, list) else []):
-            report.error(
-                "engine.reconstruction",
-                "reconstruction.depth_cap needs 'wl' in metamodel.mda_inputs (the cases' water level)",
-            )
+        elif recon["depth_cap"]:
+            missing = [n for n in ("wl", "tp") if n not in (inputs if isinstance(inputs, list) else [])]
+            if missing:
+                report.error(
+                    "engine.reconstruction",
+                    f"reconstruction.depth_cap needs {missing} in metamodel.mda_inputs (the cases' water level and period)",
+                )
+            if "tp" not in (var_map.values() if isinstance(var_map, dict) else []):
+                report.error(
+                    "engine.reconstruction",
+                    "reconstruction.depth_cap needs the 'tp' stat in reconstruction.variables (it picks the ceiling)",
+                )
 
     paths = mm.get("paths", {})
     for key in ("pca_dir", "gp_dir"):

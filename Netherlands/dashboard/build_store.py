@@ -7,6 +7,13 @@ case through ``utils`` (:mod:`sources`) and writes ``store/`` (git-ignored):
 - ``cube.zarr``: ``{estimate}/{variable}`` on ``(time, site)`` (8760 x 5156), the
   estimates of :data:`data.ESTIMATES`, plus ``wind/u10``, ``wind/u10dir`` (ERA5 at each site),
   ``wind_only/`` (SnapWave without boundary waves, storm hours only: part ``wind_only``),
+  ``sum_bulk_{source}/`` (the bulk linear sum before the depth cap, for the Breaking page; ``mm_*`` are capped,
+  as the reconstruction returns them),
+  ``hurrywave/`` (Paulina's HurryWave ERA5 hindcast at the buoys it has a station for: part ``hurrywave``),
+  ``fetchywave/`` (the local wind sea, the GreenWaves fetch method, at the case sites, with ``nodos_mar``:
+  part ``fetchywave``) and ``mm_{bulk,spec}_fetchy_{source}/`` (the metamodel, bulk or spectral, no wind, plus it,
+  summed in energy; Hs only: part ``metamodel_fetchy``) with the local sea damped by ``FETCHY_DAMP`` in
+  ``mm_{bulk,spec}_fetchy_d_{source}/``,
   ``dyn_*/dw, df, zs`` of the SnapWave runs (part ``breaking``) and ``goals_{source}/dw, qb``
   (each goal alone through SnapWave's breaking: part ``goal_breaking``);
 - ``breaking/``: SnapWave's breaking parameters, ``dw`` and ``zs`` of the training cases;
@@ -51,6 +58,9 @@ from data import COAST_REGIONS, DYNAMIC, DYNAMIC_KINDS, ESTIMATES, OFFSHORE, STO
 
 logger = logging.getLogger("hywaves.dashboard")
 CHUNK_TIME = 744
+#: Damping of the local wind sea in the ``mm_*_fetchy_d_*`` estimates (in Hs): the constant with the lowest Hs RMSE
+#: at the 2013 buoys (a fit; a damping on the share of the sea already there: ``hywaves/WIND.md``).
+FETCHY_DAMP = 0.65
 
 
 def _write_array(group: zarr.Group, name: str, values: np.ndarray) -> None:
@@ -98,6 +108,12 @@ def build_offshore() -> xr.Dataset:
     return offshore
 
 
+def depth_capped(plain: xr.Dataset) -> xr.Dataset:
+    """The linear sum capped as the reconstruction returns it (``mm.apply_depth_cap``, the forcing water level)."""
+    variables = {k: v for k, v in mm.RECONSTRUCTION["variables"].items() if k in plain}
+    return mm.apply_depth_cap(plain, wl="forcing", variables=variables)[0]
+
+
 def build_cube(sites: xr.Dataset, offshore: xr.Dataset) -> None:
     """``cube.zarr``: every estimate on the dynamic-run sites, and the ERA5 wind there."""
     ids = sites["sites"].values
@@ -121,7 +137,10 @@ def build_cube(sites: xr.Dataset, offshore: xr.Dataset) -> None:
         put(f"offshore_{off}", near)
         for spectral, key in ((False, "mm_bulk"), (True, "mm_spec")):
             parts = [src.metamodel(off, s, spectral) for s in ("isobaths", "buoys", "deenhaag")]
-            put(f"{key}_{off}", xr.concat([p[list(VARIABLES)] for p in parts], "sites"))
+            plain = xr.concat([p[list(VARIABLES)] for p in parts], "sites")
+            if not spectral:
+                put(f"sum_bulk_{off}", plain)
+            put(f"{key}_{off}", depth_capped(plain))
     for key in DYNAMIC:
         model, wind = DYNAMIC_KINDS[ESTIMATES[key]["kind"]]
         put(key, src.dynamic(ESTIMATES[key]["offshore"], wind, model, ids))
@@ -144,6 +163,60 @@ def build_wind_only(sites: xr.Dataset) -> None:
     for var in VARIABLES:
         _write_array(group, var, ds[var].values)
     logger.info("cube: wind_only (%d hours)", int(ds["hs"].notnull().any("sites").sum()))
+
+
+def build_hurrywave(sites: xr.Dataset) -> None:
+    """``cube.zarr`` ``hurrywave/``: Paulina's HurryWave ERA5 hindcast at the buoys it has a station for (NaN elsewhere)."""
+    ids = sites["sites"].values
+    ds = src.hurrywave().reindex(time=pd.DatetimeIndex(sites["time"].values), sites=ids).transpose("time", "sites")
+    group = zarr.open_group(STORE / "cube.zarr", mode="a").require_group("hurrywave")
+    for var in VARIABLES:
+        _write_array(group, var, ds[var].values)
+    logger.info("cube: hurrywave (%d buoys)", int(ds["hs"].notnull().any("time").sum()))
+
+
+def build_fetchywaves(sites: xr.Dataset) -> None:
+    """
+    ``cube.zarr`` ``fetchywave/``: the local wind sea (GreenWaves fetch method, ERA5 wind, no boundary sea)
+    at the case sites; ``spr`` is NaN (no directional spread) and ``fetchywave/nodos_mar`` (per site) counts the
+    sea nodes of the four 2 km grid nodes around the site (below 4 the value is low).
+    """
+    ids = sites["sites"].values
+    ds = src.fetchywaves(list(ids))
+    nodos = ds["nodos_mar"].to_numpy().astype("int16")
+    ds = ds.drop_vars("nodos_mar")
+    ds = ds.assign(spr=xr.Variable(("time", "sites"), np.full((ds.sizes["time"], ds.sizes["sites"]), np.nan, dtype="float32")))
+    ds = ds.reindex(time=pd.DatetimeIndex(sites["time"].values), sites=ids).transpose("time", "sites")
+    group = zarr.open_group(STORE / "cube.zarr", mode="a").require_group("fetchywave")
+    for var in VARIABLES:
+        _write_array(group, var, ds[var].values)
+    group.create_array("nodos_mar", data=nodos)
+    logger.info("cube: fetchywave (%d sites, %d with nodos_mar<4)", len(ids), int((nodos < 4).sum()))
+
+
+def build_metamodel_fetchy() -> None:
+    """
+    ``cube.zarr`` ``mm_{bulk,spec}_fetchy_{source}/``: the metamodel (bulk or spectral, no wind) plus the local
+    wind sea, summed in energy (``Hs = sqrt(mm² + fetchywave²)``); ``mm_{bulk,spec}_fetchy_d_{source}/``: the
+    same with the local wind sea damped by ``FETCHY_DAMP`` in Hs (the plain sum overshoots). Hs only: no validated rule for a total Tp or direction.
+
+    Needs the ``cube`` (``mm_bulk``/``mm_spec``) and ``fetchywave`` parts.
+    """
+    root = zarr.open_group(STORE / "cube.zarr", mode="r")
+    if "fetchywave/hs" not in root or any(f"mm_{base}_{off}/hs" not in root for base in ("bulk", "spec") for off in OFFSHORE):
+        raise SystemExit("metamodel_fetchy needs the 'cube' and 'fetchywave' parts built first")
+    local = root["fetchywave/hs"][:]
+    for off in OFFSHORE:
+        for base in ("bulk", "spec"):
+            mm = root[f"mm_{base}_{off}/hs"][:]
+            for suffix, damp in (("", 1.0), ("_d", FETCHY_DAMP)):
+                with np.errstate(invalid="ignore"):
+                    hs = np.sqrt(mm ** 2 + (damp * local) ** 2)
+                group = zarr.open_group(STORE / "cube.zarr", mode="a").require_group(f"mm_{base}_fetchy{suffix}_{off}")
+                _write_array(group, "hs", hs)
+                for var in ("tp", "dir", "spr"):
+                    _write_array(group, var, np.full_like(hs, np.nan))
+                logger.info("cube: mm_%s_fetchy%s_%s", base, suffix, off)
 
 
 def build_breaking(sites: xr.Dataset) -> None:
@@ -484,7 +557,8 @@ def build_numerical_tests() -> None:
     shutil.copy(folder / "README.md", out / "README.md")
 
 
-PARTS = {"sites": None, "offshore": None, "cube": None, "wind_only": None, "conditions": None, "maps": None,
+PARTS = {"sites": None, "offshore": None, "cube": None, "wind_only": None, "hurrywave": None, "fetchywave": None,
+         "metamodel_fetchy": None, "conditions": None, "maps": None,
          "breaking": None, "goal_breaking": None, "wind_grid": build_wind_grid,
          "metamodel": build_metamodel, "calibration": build_calibration, "numerical_tests": build_numerical_tests}
 
@@ -498,7 +572,7 @@ def main() -> None:
     STORE.mkdir(exist_ok=True)
     manifest_path = STORE / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    sites = src.dynamic_sites() if {"sites", "cube", "wind_only", "maps", "breaking"} & set(parts) else None
+    sites = src.dynamic_sites() if {"sites", "cube", "wind_only", "hurrywave", "fetchywave", "maps", "breaking"} & set(parts) else None
     offshore = None
     for part in parts:
         t0 = time.time()
@@ -508,6 +582,12 @@ def main() -> None:
             build_maps(sites)
         elif part == "wind_only":
             build_wind_only(sites)
+        elif part == "hurrywave":
+            build_hurrywave(sites)
+        elif part == "fetchywave":
+            build_fetchywaves(sites)
+        elif part == "metamodel_fetchy":
+            build_metamodel_fetchy()
         elif part == "breaking":
             build_breaking(sites)
         elif part == "offshore":

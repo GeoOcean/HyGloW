@@ -7,7 +7,7 @@ import dash_bootstrap_components as dbc
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from dash import Input, Output, callback, dcc, html
+from dash import Input, Output, State, callback, dcc, html
 
 import components as ui
 import data
@@ -16,6 +16,10 @@ import figures as fg
 dash.register_page(__name__, path="/wind", name="Wind", order=4)
 
 SCALES = {"u10": 2.0, "u10dir": 22.5, "hs20": 0.4}
+
+
+#: The four analog maps (without wind, with wind, added, buoys), zoomed and panned together.
+ANALOG_MAPS = ("wd-a-off", "wd-a-on", "wd-a-add", "wd-a-buoy")
 
 
 def layout(**_):
@@ -64,8 +68,8 @@ def layout(**_):
         ], className="g-2"),
         ui.card("Analogs: the closest hours of 2013 to a situation (ERA5 wind over the domain, Hs at 20 m without wind)", [
             analog, html.Div(id="wd-a-summary", className="fw-semibold my-1"),
-            dbc.Row([dbc.Col(ui.graph(id=f"wd-a-{k}", config={"scrollZoom": True}), lg=3) for k in ("off", "on", "add", "buoy")],
-                    className="g-1"),
+            dbc.Row([dbc.Col(ui.graph(id=m, config={"scrollZoom": True}), lg=3) for m in ANALOG_MAPS], className="g-1"),
+            dcc.Store(id="wd-a-view", data={"center": fg.MAP_CENTER, "zoom": fg.MAP_ZOOM}),
             html.Div(id="wd-a-hours", className="note")]),
         _wind_only_card(),
         ui.card("Hours where the run with wind did not converge (NaN in the files)", ui.graph(id="wd-nonconv")),
@@ -271,8 +275,8 @@ def sector_map(source, quantity, speed, sector):
 @callback(Output("wd-a-summary", "children"), Output("wd-a-off", "figure"), Output("wd-a-on", "figure"),
           Output("wd-a-add", "figure"), Output("wd-a-buoy", "figure"), Output("wd-a-hours", "children"),
           Input("wd-source", "value"), Input("wd-a-u10", "value"), Input("wd-a-dir", "value"), Input("wd-a-hs", "value"),
-          Input("wd-a-k", "value"))
-def analogs(source, u10, wdir, hs20, k):
+          Input("wd-a-k", "value"), State("wd-a-view", "data"))
+def analogs(source, u10, wdir, hs20, k, view):
     c = data.conditions_of(source)
     c = c[c["wind_converged"]]
     d2 = ((c["u10"] - u10) / SCALES["u10"]) ** 2 + ((((c["u10dir"] - wdir) + 180) % 360 - 180) / SCALES["u10dir"]) ** 2 \
@@ -305,7 +309,12 @@ def analogs(source, u10, wdir, hs20, k):
     links = [html.Span("Open in the Explorer: ")] + [
         dcc.Link(f"{t:%d %b %H:%M}  ", href=f"/explorer?t={t:%Y-%m-%dT%H:%M}&a=dyn_on_{source}&b=dyn_off_{source}")
         for t in pick["time"].sort_values()]
+    for fig in (f0, f1, fa, fb):  # open where the user last left the four maps
+        fig.update_layout(map=dict(center=view["center"], zoom=view["zoom"]))
     return summary, f0, f1, fa, fb, links
+
+
+ui.sync_maps(ANALOG_MAPS, "wd-a-view")  # zoom or pan on one analog map moves the other three
 
 
 @callback(Output("wd-nonconv", "figure"), Input("wd-source", "value"))

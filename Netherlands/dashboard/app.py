@@ -23,16 +23,20 @@ app = Dash(__name__, use_pages=True, external_stylesheets=[dbc.themes.FLATLY], s
            title="HyGloW · Netherlands")
 server = app.server
 
-NAV = [("Overview", "/"), ("Explorer", "/explorer"), ("Compare", "/compare"), ("Maps", "/maps"), ("Wind", "/wind"),
-       ("Storms", "/storms"), ("Breaking", "/breaking"), ("Calibration", "/calibration"), ("Metamodel", "/metamodel"),
-       ("Error budget", "/budget"), ("Numerical tests", "/numerical-tests"), ("Findings", "/findings")]
+#: The pages to show first (the story of the case); the diagnostics are under "More".
+NAV = [("Overview", "/"), ("Findings", "/findings"), ("Explorer", "/explorer"), ("Compare", "/compare"),
+       ("Storms", "/storms"), ("Breaking", "/breaking"), ("Wind", "/wind")]
+MORE = [("Maps", "/maps"), ("Calibration", "/calibration"), ("Metamodel", "/metamodel"), ("Error budget", "/budget"),
+        ("Numerical tests", "/numerical-tests")]
 
 app.layout = html.Div([
     dbc.Navbar(dbc.Container([
         dbc.NavbarBrand([html.Span("HyGloW", className="brand-main"), html.Span(" · Netherlands 2013", className="brand-sub")],
                         href="/"),
-        dbc.Nav([dbc.NavItem(dbc.NavLink(name, href=path, active="exact")) for name, path in NAV], navbar=True,
-                className="ms-auto flex-wrap"),
+        dbc.Nav([*(dbc.NavItem(dbc.NavLink(name, href=path, active="exact")) for name, path in NAV),
+                 dbc.DropdownMenu([dbc.DropdownMenuItem(name, href=path) for name, path in MORE], label="More",
+                                  nav=True, align_end=True)],
+                navbar=True, className="ms-auto flex-wrap"),
     ], fluid=True), color="dark", dark=True, className="mb-3 py-1"),
     dbc.Container(dcc.Loading(dash.page_container, target_components={"_pages_content": "children"}, type="circle",
                               color="#18bc9c", delay_show=300, overlay_style={"visibility": "visible", "opacity": 0.4}),

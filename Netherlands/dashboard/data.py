@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import threading
+import warnings
 from functools import lru_cache
 from pathlib import Path
 
@@ -32,8 +33,12 @@ GROUPS = {"all sites": None, "5 m": "5m", "10 m": "10m", "20 m": "20m", "buoys":
 
 _KINDS = {
     "offshore": ("offshore (closest goal)", "#8c8c8c", "dot"),
-    "mm_bulk": ("metamodel bulk", "#1f77b4", "dash"),
+    "mm_bulk": ("metamodel bulk", "#1f77b4", "dash"),  # depth-capped, as the reconstruction (plain: sum_bulk_*)
     "mm_spec": ("metamodel spectral", "#2ca02c", "solid"),
+    "mm_bulk_fetchy": ("metamodel bulk + FetchyWaves", "#00b359", "solid"),  # + the local wind sea, in energy (Hs only)
+    "mm_bulk_fetchy_d": ("metamodel bulk + damped FetchyWaves", "#008837", "solid"),  # damped x0.65 in Hs (FETCHY_DAMP)
+    "mm_spec_fetchy": ("metamodel spectral + FetchyWaves", "#8fd14f", "solid"),
+    "mm_spec_fetchy_d": ("metamodel spectral + damped FetchyWaves", "#6aa84f", "solid"),
     "dyn_off": ("SnapWave no wind", "#ff7f0e", "dash"),
     "dyn_on": ("SnapWave wind", "#d62728", "solid"),
     "swan_off": ("SWAN no wind", "#c497d6", "dash"),
@@ -47,12 +52,22 @@ SWAN_OFFSHORE = ("WHACS_cal",)
 #: Every estimate of the cube: key -> label, colour, line dash, kind, offshore source.
 ESTIMATES: dict[str, dict[str, str]] = {"buoy": {"label": "Buoy", "color": "#111111", "dash": "solid",
                                                  "kind": "buoy", "offshore": ""}}
-for _off in OFFSHORE:
-    for _kind, (_label, _color, _dash) in _KINDS.items():
+for _kind, (_label, _color, _dash) in _KINDS.items():
+    for _off in OFFSHORE:
         if _kind.startswith("swan") and _off not in SWAN_OFFSHORE:
             continue
         ESTIMATES[f"{_kind}_{_off}"] = {"label": f"{_off} · {_label}", "color": _color, "dash": _dash,
                                        "kind": _kind, "offshore": _off}
+#: Outside benchmark: Paulina's HurryWave ERA5 hindcast (preliminary), only at the buoys with a station within
+#: 1 km (``utils/hurrywave.py``); its ``dir`` is the peak direction.
+ESTIMATES["hurrywave"] = {"label": "HurryWave ERA5 (Paulina)", "color": "#e6ab02", "dash": "solid",
+                          "kind": "hurrywave", "offshore": ""}
+#: Local wind sea from the GreenWaves fetch method (ERA5 wind, no boundary sea), 2013, at every case site
+#: (``inputs/FetchyWaves``); no directional spreading, so ``spr`` is NaN. The ``mm_*_fetchy_*`` estimates add it,
+#: in energy, to the metamodel (bulk or spectral, no wind); the ``mm_*_fetchy_d_*`` add it damped x0.65 in Hs
+#: (``build_store.FETCHY_DAMP``, fitted on the buoys). Hs only: no validated rule for a total Tp or direction.
+ESTIMATES["fetchywave"] = {"label": "FetchyWaves local sea", "color": "#008080", "dash": "dashdot",
+                           "kind": "fetchywave", "offshore": ""}
 #: The model estimates (everything but the buoys).
 MODELS = [k for k in ESTIMATES if k != "buoy"]
 #: The dynamic runs (the estimates with grid maps).
@@ -154,6 +169,19 @@ def _load(key: str) -> np.ndarray:
 
 def wind_only_available() -> bool:
     return "wind_only" in _cube()
+
+
+def fetchywave_available() -> bool:
+    return "fetchywave/hs" in _cube()
+
+
+@lru_cache(maxsize=1)
+def fetchywave_nodos_mar() -> np.ndarray:
+    """
+    Of the four 2 km grid nodes around each site, the ones that are sea (per site column); below 4 the local
+    wind sea (``fetchywave`` and the ``mm_*_fetchy_*`` it feeds) is low.
+    """
+    return _cube()["fetchywave/nodos_mar"][:]
 
 
 #: Bins of the share of the sea already there, E_off / (E_off + E_wind-only), for the damping curve.
@@ -552,11 +580,89 @@ def smooth_cap(hs: np.ndarray, cap: np.ndarray, p: float | None) -> np.ndarray:
         return (np.asarray(hs, float) ** -p + np.asarray(cap, float) ** -p) ** (-1 / p)
 
 
+#: Ceilings (Hs / h) a depth cap can use: key -> label. All come from the training cases but ``dyn``, the 2013
+#: dynamic run itself (it is scored on the hours it is taken from: a reference, not a prediction).
+CEILINGS = {
+    "tp": "highest of the training cases with the same Tp (the reconstruction's cap)",
+    "max": "highest of the training cases",
+    "p99": "99th percentile of the training cases",
+    "band": "one per depth band (median of the highest)",
+    "dyn": "highest of the 2013 dynamic run (reference)",
+}
+#: Mesh-depth bands (m) of the ``band`` ceiling (the ``tp`` bands are bluemath_tk's ``depth_cap.TP_BANDS``).
+DEPTH_BANDS = np.array([-np.inf, 3.0, 7.5, 15.0, 30.0, np.inf])
+
+
+@lru_cache(maxsize=1)
+def _training_ratios() -> tuple[np.ndarray, np.ndarray]:
+    """
+    Hs / h of every training case at every cube column (``(case, site)``, NaN where the case does not reach the site
+    or h <= 0.5 m) and each case's boundary Tp (SnapWave uses one Tp for the whole domain).
+    """
+    table = sites()
+    position = pd.Series(np.arange(len(table)), index=table["site"])
+    depth = table.set_index("site")["depth"]
+    inputs = cases()
+    group = zarr.open_group(STORE / "breaking" / "cases.zarr", mode="r")
+    ratios, tps = [], []
+    for goal in group.group_keys():
+        hs, ids, _ = case_fields(int(goal), "hs")
+        case_num = np.asarray(group[goal].attrs["case_num"])
+        tps.append(inputs[inputs["goal"].astype(str) == goal].set_index("case_num").loc[case_num, "tp"].to_numpy())
+        h = depth.loc[ids].to_numpy()[None, :] + group[goal]["zs"][:][:, None]
+        full = np.full((len(case_num), len(table)), np.nan, dtype="float32")
+        with np.errstate(invalid="ignore", divide="ignore"):
+            full[:, position.loc[ids].to_numpy()] = np.where(h > 0.5, hs / h, np.nan)
+        ratios.append(full)
+    return np.concatenate(ratios), np.concatenate(tps)
+
+
 @lru_cache(maxsize=8)
-def capped(estimate: str, p: float | None) -> np.ndarray:
-    """``(time, site)`` Hs of *estimate* capped at the training saturation times the forcing depth (:func:`smooth_cap`)."""
-    cap = saturation()[None, :] * forcing_depth(ESTIMATES[estimate]["offshore"])
-    return smooth_cap(field(estimate, "hs"), cap, p).astype("float32")
+def ceiling(name: str, offshore: str) -> np.ndarray:
+    """
+    Ceiling *name* (:data:`CEILINGS`) per cube column ``(site,)``, or ``(time, site)`` for ``tp`` (the band of the
+    metamodel's Tp of the hour; the site's highest where that band has no case). *offshore* picks the source of the
+    hourly parts (``tp``, ``dyn``).
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN sites
+        if name == "max":
+            return saturation()
+        if name == "p99":
+            return np.nanquantile(_training_ratios()[0], 0.99, axis=0)
+        if name == "band":
+            band = np.digitize(sites()["depth"].to_numpy(), DEPTH_BANDS)
+            highest = saturation()
+            return np.array([np.nanmedian(highest[band == b]) for b in band])
+        if name == "dyn":
+            run = f"dyn_off_{offshore}"
+            h = run_depth(run)
+            return np.nanmax(np.where(h > 0.5, field(run, "hs") / h, np.nan), axis=0)
+        if name == "tp":  # as the reconstruction (bluemath_tk.waves.hywaves.depth_cap)
+            from bluemath_tk.waves.hywaves import depth_cap as hwc
+            ratio, tp = _training_ratios()
+            per_band = xr.DataArray(hwc.depth_ceiling(ratio, np.ones_like(ratio), tp), dims=("tp_band", "sites"),
+                                    coords={"sites": np.arange(ratio.shape[1])})
+            hour_tp = xr.DataArray(field(plain_sum(offshore), "tp"), dims=("time", "sites"),
+                                   coords={"time": times(), "sites": np.arange(ratio.shape[1])})
+            return hwc.select_ceiling(per_band, hour_tp).values.astype("float32")
+    raise ValueError(f"unknown ceiling {name!r}: {list(CEILINGS)}")
+
+
+def plain_sum(offshore: str) -> str:
+    """Cube key of the bulk linear sum before the depth cap (the ``mm_*`` estimates are capped)."""
+    return f"sum_bulk_{offshore}"
+
+
+def capped(offshore: str, name: str, factor: float = 1.0, p: float | None = None) -> np.ndarray:
+    """
+    ``(time, site)`` Hs of the plain bulk sum (:func:`plain_sum`) capped at ``factor x`` :func:`ceiling` ``x`` the
+    forcing depth (mesh depth + the mean CODEC level at the goals, as a reconstruction), hard (``p`` None) or smooth
+    (:func:`smooth_cap`).
+    """
+    c = ceiling(name, offshore)
+    cap = factor * (c if c.ndim == 2 else c[None, :]) * forcing_depth(offshore)
+    return smooth_cap(field(plain_sum(offshore), "hs"), cap, p).astype("float32")
 
 
 # ---------------------------------------------------------------------------

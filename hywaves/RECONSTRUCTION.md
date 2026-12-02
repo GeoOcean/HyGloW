@@ -26,7 +26,7 @@ you want and pass them to `mm.reconstruct(..., resources=res)`.
    `save_spectra=True`), then the request is read back.
 7. **Depth cap** (`metamodel.reconstruction.depth_cap`). The store keeps the
    plain linear sum; what `reconstruct` and `load_reconstruction_spectra`
-   return is capped (`mm.apply_depth_cap`). The ceiling (`mm.depth_ceiling`)
+   return is capped (`mm.apply_depth_cap`). The ceiling (`mm.depth_ceiling`, per site and Tp band)
    reads every goal's case file, ~10 s once per session; the cap is then a
    multiplication, so switching it never rebuilds a store.
 
