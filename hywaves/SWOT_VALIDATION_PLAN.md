@@ -1,9 +1,9 @@
 # SWOT validation plan
 
-Plan (2026-11-23, not started) to validate the reconstruction at the output sites against
-SWOT KaRIn, automatically, for every case. Like `WIND.md`, it keeps the numbers that
-motivated it; when it is built, the method moves to docstrings, the notebook and
-`CLAUDE.md`, and this file goes.
+Plan (2026-11-23, Step B revised 2026-12-02; not started) to validate the reconstruction
+at the output sites against SWOT KaRIn on a 2 km grid, automatically, for every case. Like
+`WIND.md`, it keeps the numbers that motivated it; when it is built, the method moves to
+docstrings, the notebook and `CLAUDE.md`, and this file goes.
 
 ## Data
 
@@ -46,7 +46,13 @@ against `WHACS` and `WHACS_cal` at each goal node, the same metrics and tail qua
 section 5. Cheap (minutes). Questions it answers: the per-goal tail (Samoa goal 8 overshoots
 at p99.9 on the Aunu'u buoys) and NSW, where calibration makes the Eden buoy worse.
 
-## Step B: validation at the output sites
+## Step B: validation on a 2 km grid over the output sites
+
+Changed 2026-12-02: instead of a footprint around each site (thinned isobaths, 5 km radius,
+depth-ratio filter), the domain is cut into fixed 2 x 2 km cells, the size of a KaRIn pixel.
+Each cell is compared with all the ok nodes inside it, per set. Simpler, no thinning, no
+pixels shared between sites, one method for isobaths, polygons and buoys, and at 2 km the
+depth inside a cell varies little.
 
 ### Configuration (`validation.swot` in the case JSON, checked in `validate.py`)
 
@@ -54,56 +60,80 @@ at p99.9 on the Aunu'u buoys) and NSW, where calibration makes the Eden buoy wor
 "swot": {"data_path": "https://geoocean.unican.es/zarr/SWOT/swot_karin_windwave.zarr",
          "nadir_path": "https://geoocean.unican.es/zarr/IMOS/imos_altimeter_dm00.zarr",
          "period": ["2023-07-01", "2026-01-31"], "sets": ["isobaths", "buoys"],
-         "offshore": ["WHACS_cal", "WHACS"], "spacing_km": 2.5, "radius_km": 5,
-         "depth_ratio": [0.5, 2.0], "min_pixels": 3, "min_dist2coast_km": 2,
+         "offshore": ["WHACS_cal", "WHACS"], "cell_km": 2.0,
+         "node_statistic": "median", "min_dist2coast_km": 2,
          "min_passes": 20, "hs_min": 1.0}
 ```
 
-### Per site (any set)
+### Grid
 
-1. Footprint: KaRIn pixels with centre within `radius_km`, qual 0, `dist2coast` >=
-   `min_dist2coast_km`, Hs > 0, and pixel depth within `depth_ratio` x site depth (a 5 km
-   circle around a 10 m site otherwise measures mostly deeper water).
-2. One KaRIn value per pass: median of those pixels, kept with >= `min_pixels` and if the
-   pass passes the artefact check; pixel count and spread saved.
-3. Estimate at the pass time: hourly reconstruction at the site interpolated linearly, per
-   offshore source; baseline = offshore hindcast at the nearest goal (no propagation).
-4. Metrics (reference = SWOT, `bluemath_tk.core.metrics`): n, bias, rmse, si, r, slope, on
-   all passes and on SWOT Hs >= `hs_min`; only sites with >= `min_passes`.
-5. Groups: per isobath depth, per nearest goal, per set.
+- Regular square grid of `cell_km` in a local metric projection (UTM zone of the case
+  centre), anchored on the case area. Fixed in space: KaRIn pixel centres move between
+  passes (ascending/descending, position in the swath), so the swath grid is not reusable.
+- Only cells holding at least one ok node of a configured set are kept: strips of cells
+  along each isobath, patches over each polygon, one cell per buoy (close buoys share one).
+- `cells.csv`: cell id, centre, polygon, mean mesh depth, nodes per set.
 
-### Per kind of site
+### SWOT per cell and pass (independent of model, MDA and set; built once, cached)
 
-- Isobaths: ok sites thinned to one every `spacing_km` along each isobath (neighbours do
-  not share pixels). Maps of bias and RMSE along 10/20/50 m. The 5 m isobath will be almost
-  empty (coast mask + depth match; worst on the steep NSW coast): shown as missing coverage.
-- Buoys: three series on the same passes: SWOT vs buoy says how far SWOT can be trusted at
-  that spot; reconstruction vs SWOT and vs buoy. Where SWOT agrees with a buoy, the SWOT map
-  around it is credible. Useful mostly for buoys >= 10-15 m and a few km offshore.
-- Polygon mesh nodes (e.g. Netherlands `deenhaag`): thinned to the same spacing; coverage
-  map (passes per node) first, few nodes will score.
+1. Read the KaRIn pixels of the case area over the period (one read), qual 0,
+   `dist2coast` >= `min_dist2coast_km`, Hs > 0.
+2. Artefact check per pass (nadir screen above) before any binning; a flagged pass is
+   dropped for every cell.
+3. Bin each pass: a cell takes the pixels whose centre falls inside it (0, 1, rarely 2;
+   median if more than one); empty cells have no value for that pass. Keep pixel count.
+4. Cache `tmp/swot/{case}_cells_{cell_km}km.zarr` (cell x pass time); rebuilt only when the
+   grid, the period or the screen changes.
+
+### Estimate per cell, set and pass
+
+- `reconstruct` at every ok node of the set that lies in a kept cell, interpolated linearly
+  to the pass time; the cell value is the `node_statistic` (mean or median) of its nodes,
+  with the node count and spread kept.
+- Baseline: offshore hindcast at the nearest goal (no propagation).
+- One value per set: sets have their own metamodels, so they are scored against the same
+  SWOT value and ranked on the cells and passes they share.
+
+### Metrics (reference = SWOT, `bluemath_tk.core.metrics`)
+
+- n, bias, rmse, si, r, slope, on all passes and on SWOT Hs >= `hs_min`.
+- Per cell (cells with >= `min_passes`): bias is meaningful, RMSE carries the single-pixel
+  KaRIn noise (and its +0.2-0.3 m bias below 1 m Hs). Read RMSE mostly pooled:
+- Groups: per isobath, per polygon, per nearest goal, per set, per offshore source.
+- Buoys: on the buoy's cell, three series on the same passes: SWOT vs buoy (how far SWOT can
+  be trusted there), reconstruction vs SWOT, reconstruction vs buoy. Where SWOT agrees with
+  a buoy, the neighbouring cells are credible.
+- Coverage: passes per cell; the first ~2 km from the coast are masked, so the 5 m isobath
+  and buoys close to shore will be nearly empty (worst on the steep NSW coast): shown as
+  missing coverage, not as a score.
 
 ### Reconstruction
 
-`reconstruct` over the SWOT months on the thinned sites, bulk, `wl=0` (CODEC ends in 2018:
-the tide is missing, it matters at 5 m in the Netherlands; flag it), best MDA, depth cap as
-configured, one `reconstruction_resources` cell first. Cost from the measured rate (~1 s per
-site-year in bulk on the 48-core node): ~30-60 min per offshore source per case. The user
-launches it. The same 2023-2026 store also serves notebook 10 for buoys with recent data only
-(Samoa `King_Poloa`, the Belgian buoys).
+`reconstruct` over the SWOT months at every ok node in a kept cell (all sets configured,
+polygons included), bulk, `wl=0` (CODEC ends in 2018: the tide is missing, it matters at 5 m
+in the Netherlands; flag it), best MDA, depth cap as configured, one
+`reconstruction_resources` cell first. Count the nodes per case before sizing it (~1 s per
+site-year in bulk on the 48-core node; polygons dominate); if too heavy, subsample nodes
+inside a cell. The user launches it. The same 2023-2026 store also serves notebook 10 for
+buoys with recent data only (Samoa `King_Poloa`, the Belgian buoys).
 
 ### Outputs, notebook, portal
 
-- `outputs/swot_validation/<set>/`: `pairs.csv` (site, time, swot_hs, n_pixels, spread,
-  nadir, flags, each estimate, baseline), `metrics_sites.csv`, `metrics_groups.csv`,
-  `coverage.csv` (passes per site or why dropped).
-- Template notebook `10b_Validate_SWOT`: config, resources, pairs, reconstruction, metrics,
-  coverage and metric maps, depth summaries, scatter; save cell.
-- `publish.py` -> `portal/swot_validation/`; GUI map layer. `validate.py`, `publish.py`,
-  `hywaves/tests/` and the `CLAUDE.md` reference change together (rule 3).
+- `outputs/swot_validation/`: `cells.csv`, `coverage.csv` (passes per cell or why dropped),
+  and per set `<set>/pairs.csv` (cell, time, swot_hs, n_pixels, n_nodes, node spread, nadir,
+  flags, each estimate, baseline), `metrics_cells.csv`, `metrics_groups.csv`.
+- Template notebook `10b_Validate_SWOT`: config, grid, SWOT cell table, resources,
+  reconstruction, metrics, coverage and bias/RMSE maps per set, set ranking, depth
+  summaries, scatter; save cell.
+- Generic parts in bluemath_tk (`waves.altimetry`: bin swath pixels on a fixed grid per
+  pass); HyGloW keeps the grid from the case, node assignment and the JSON layer.
+- `publish.py` -> `portal/swot_validation/`; GUI map layer (cells coloured by bias/RMSE).
+  `validate.py`, `publish.py`, `hywaves/tests/` and the `CLAUDE.md` reference change
+  together (rule 3).
 
 ## Order
 
 1. Artefact check in bluemath_tk, tested on several nodes; BlueMath notebooks re-run.
 2. Step A (07b section 6) in the three cases.
-3. Step B: template code, JSON block, 10b, validate/publish/GUI/tests; then the runs.
+3. Step B: pixel binning in bluemath_tk; grid, cell table, JSON block, 10b,
+   validate/publish/GUI/tests in the template; node counts per case; then the runs.
