@@ -274,6 +274,32 @@ def load_output_sites(case: dict, config: dict | None = None) -> pd.DataFrame:
     return pd.DataFrame(data, columns=["lon", "lat", "source", "label"])
 
 
+def load_swot_cells(case: dict) -> tuple[dict, pd.DataFrame] | None:
+    """SWOT validation cells (``portal/swot_validation/``, notebook 10b).
+
+    Returns the cells GeoJSON and a table per cell: ``cell``, ``group``,
+    ``kept``, ``reason`` and, per set, the bias / RMSE / n of the first
+    reconstruction (``mm_{first offshore}``) on all passes (``bias_{set}``,
+    ``rmse_{set}``, ``n_{set}``). None when the case has no SWOT layer.
+    """
+    root = portal_root(case) / "swot_validation"
+    path = root / "cells.geojson"
+    if not path.is_file():
+        return None
+    geojson = json.loads(path.read_text(encoding="utf-8"))
+    table = pd.DataFrame([f["properties"] for f in geojson["features"]])[["cell", "group", "kept", "reason"]]
+    table["reason"] = table["reason"].fillna("")
+    settings = json.loads((root / "settings.json").read_text(encoding="utf-8")) if (root / "settings.json").is_file() else {}
+    estimate = f"mm_{settings['offshore'][0]}" if settings.get("offshore") else None
+    for metrics_path in sorted(root.glob("*/metrics_cells.csv")):
+        name = metrics_path.parent.name
+        metrics = pd.read_csv(metrics_path)
+        metrics = metrics[(metrics["subset"] == "all") & (metrics["estimate"] == estimate)]
+        metrics = metrics.set_index("cell")[["bias", "rmse", "n"]].add_suffix(f"_{name}")
+        table = table.join(metrics, on="cell")
+    return geojson, table
+
+
 def load_all_metrics(case: dict) -> pd.DataFrame:
     """Holdout metrics for every goal (``portal/validation_metrics.csv``)."""
     path = portal_root(case) / "validation_metrics.csv"

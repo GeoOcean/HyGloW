@@ -21,6 +21,7 @@ from .loaders import (
     load_all_metrics,
     load_aoi,
     load_buoy_validation,
+    load_swot_cells,
     load_case,
     load_case_config,
     load_catalog,
@@ -412,6 +413,7 @@ def register_callbacks(app):
             aoi=aoi,
             isobaths=isobaths,
             output_sites=output_sites,
+            swot=load_swot_cells(case),
         )
         return fig, (CASE_MAP_CONFIG if mode_changed else no_update), no_update
 

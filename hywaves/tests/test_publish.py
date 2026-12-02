@@ -154,6 +154,19 @@ class TestPublishBasics(_CaseFixture):
         self.assertTrue((self.portal / "metamodel_validation" / "period_2020.csv").is_file())
         self.assertTrue((self.portal / "buoy_validation" / "offshore_summary_2020.csv").is_file())
 
+    def test_swot_validation_without_pairs(self) -> None:
+        out = self.case_dir / "outputs" / "swot_validation"
+        (out / "isobaths").mkdir(parents=True)
+        for rel in ("cells.geojson", "cells.csv", "settings.json", "isobaths/metrics_groups.csv",
+                    "isobaths/metrics_cells.csv", "isobaths/pairs.csv"):
+            (out / rel).write_text("x\n")
+        result = self._publish()
+        swot = self.portal / "swot_validation"
+        self.assertTrue((swot / "cells.geojson").is_file())
+        self.assertTrue((swot / "isobaths" / "metrics_groups.csv").is_file())
+        self.assertFalse((swot / "isobaths" / "pairs.csv").exists())
+        self.assertNotIn("swot_validation", result.skipped)
+
     def _fake_jupyter_book(self) -> None:
         """A `jupyter-book` on PATH that writes a site with BASE_URL and a theme bundle."""
         bin_dir = Path(self._tmp.name) / "bin"

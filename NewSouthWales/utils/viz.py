@@ -10,7 +10,9 @@
   :mod:`bluemath_tk.waves.hywaves.plots`;
 - finished model cases (:func:`plot_metamodel_case`, :func:`plot_dynamic_case`);
 - the offshore calibration (:func:`plot_satellite_pairs`, :func:`plot_calibration_metrics`,
-  :func:`plot_quantile_mapping_goals`, :func:`plot_calibrated_record`, :func:`plot_buoy_check`).
+  :func:`plot_quantile_mapping_goals`, :func:`plot_calibrated_record`, :func:`plot_buoy_check`);
+- SWOT validation (:func:`plot_swot_goal_metrics`, :func:`plot_swot_cells`,
+  :func:`plot_swot_scatter`).
 """
 
 from __future__ import annotations
@@ -1023,3 +1025,107 @@ def plot_buoy_check(
     fig_m.suptitle("Hindcast − buoy per buoy (bias, RMSE, quantile errors)")
     fig_m.tight_layout()
     return [fig, fig_m]
+
+
+def plot_swot_goal_metrics(metrics: pd.DataFrame, *, title: str = "Offshore hindcast vs SWOT KaRIn at the goal nodes") -> Figure:
+    """
+    Bias, RMSE and quantile errors per goal and offshore source against SWOT.
+
+    Parameters
+    ----------
+    metrics
+        :func:`utils.swot.goal_metrics`.
+    """
+    names = list(dict.fromkeys(metrics["estimate"]))
+    goals = list(dict.fromkeys(metrics["goal"]))
+    colors = dict(zip(names, ("0.6", "tab:orange", "tab:blue", "tab:green")))
+    columns = ["bias", "rmse", *[c for c in metrics if c.startswith("q")]]
+    x = np.arange(len(goals))
+    width = 0.8 / len(names)
+    fig, axes = plt.subplots(1, len(columns), figsize=(3.4 * len(columns), 4.0), sharex=True)
+    for ax, column in zip(axes, columns):
+        for k, name in enumerate(names):
+            values = metrics[metrics["estimate"] == name].set_index("goal")[column].reindex(goals)
+            ax.bar(x + (k - (len(names) - 1) / 2) * width, values.to_numpy(), width=width, color=colors[name], label=name)
+        ax.axhline(0.0, color="k", lw=0.8)
+        ax.set_title(f"{column} (m)" if column in ("bias", "rmse") else f"{column} error (m)")
+        ax.set_xticks(x, [f"G{g}" for g in goals], fontsize=7, rotation=90)
+        ax.grid(axis="y", alpha=0.3)
+    axes[0].legend(fontsize=8)
+    fig.suptitle(f"{title} (estimate − SWOT)")
+    fig.tight_layout()
+    return fig
+
+
+def plot_swot_cells(
+    cells: dict[str, Any],
+    column: str,
+    *,
+    title: str,
+    cmap: str = "viridis",
+    vmin: float | None = None,
+    vmax: float | None = None,
+    centered: bool = False,
+    label: str | None = None,
+    ax: Axes | None = None,
+) -> tuple[Figure, Axes]:
+    """
+    Grid cells on the case map, coloured by one property (grey: no value).
+
+    Parameters
+    ----------
+    cells
+        GeoJSON of :func:`utils.swot.cells_geojson`.
+    column
+        Property to colour by (e.g. ``kept``, ``bias``).
+    title, cmap, vmin, vmax
+        Map title and colour scale.
+    centered
+        Symmetric scale around 0 (bias), with a diverging map.
+    label
+        Colour bar label; default *column*.
+    """
+    gdf = gpd.GeoDataFrame.from_features(cells["features"], crs="EPSG:4326")
+    fig, ax = plot_base_map(ax=ax, title=title, show_topobathy=False, show_isobaths=True)
+    values = pd.to_numeric(gdf[column], errors="coerce")
+    if centered:
+        limit = vmax if vmax is not None else float(np.nanquantile(np.abs(values), 0.95)) if values.notna().any() else 1.0
+        vmin, vmax, cmap = -limit, limit, "RdBu_r"
+    if values.isna().any():
+        gdf[values.isna()].plot(ax=ax, color="0.8", edgecolor="0.5", linewidth=0.2, aspect=None, zorder=3)
+    if values.notna().any():
+        gdf[values.notna()].plot(ax=ax, column=column, cmap=cmap, vmin=vmin, vmax=vmax, edgecolor="0.3",
+                                 linewidth=0.2, aspect=None, legend=True,
+                                 legend_kwds={"label": label or column, "shrink": 0.7}, zorder=4)
+    minx, miny, maxx, maxy = gdf.total_bounds
+    ax.set_xlim(minx - 0.05, maxx + 0.05)
+    ax.set_ylim(miny - 0.05, maxy + 0.05)
+    return fig, ax
+
+
+def plot_swot_scatter(pairs: pd.DataFrame, estimates: list[str], *, title: str) -> Figure:
+    """
+    Estimate against SWOT Hs (reference on the x-axis), one panel per estimate.
+
+    Parameters
+    ----------
+    pairs
+        :func:`utils.swot.cell_pairs`.
+    estimates
+        Columns to plot (:func:`utils.swot.estimate_columns`).
+    """
+    fig, axes = plt.subplots(1, len(estimates), figsize=(4.2 * len(estimates), 4.2), squeeze=False)
+    top = float(np.nanquantile(pairs[["swot_hs", *estimates]].to_numpy(), 0.999)) * 1.05
+    for ax, column in zip(axes.flat, estimates):
+        ok = pairs[["swot_hs", column]].dropna()
+        ax.hexbin(ok["swot_hs"], ok[column], gridsize=50, extent=(0, top, 0, top), mincnt=1, bins="log", cmap="viridis")
+        ax.plot([0, top], [0, top], "k--", lw=0.8)
+        bias = float((ok[column] - ok["swot_hs"]).mean()) if len(ok) else np.nan
+        rmse = float(np.sqrt(((ok[column] - ok["swot_hs"]) ** 2).mean())) if len(ok) else np.nan
+        ax.set(xlim=(0, top), ylim=(0, top), xlabel="SWOT KaRIn Hs (m)", ylabel=f"{column} (m)",
+               title=f"{column}\nn={len(ok)} bias={bias:+.2f} m rmse={rmse:.2f} m")
+        ax.set_aspect("equal")
+        ax.grid(alpha=0.3)
+    fig.suptitle(title)
+    fig.tight_layout()
+    return fig

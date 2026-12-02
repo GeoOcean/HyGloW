@@ -29,14 +29,15 @@ Run from this folder, in order.
 | 05 | `05_Metamodel_Cases_Generation` | Training cases |
 | 06 | `06_Validate_Metamodel` | Fit and holdout check |
 | 07a | `07a_Offshore_WHACS` | WHACS at the goals (spurious Tp cleaned) |
-| 07b | `07b_Satellite_Calibration` | IMOS calibration -> `WHACS_cal` |
+| 07b | `07b_Satellite_Calibration` | IMOS calibration -> `WHACS_cal`; section 6: vs SWOT KaRIn |
 | 07c | `07c_Water_Level_and_Wind` | CODEC water level at the goals, ERA5 wind |
 | 08 | `08_Dynamic_Cases_Generation` | Hourly reference runs (2018: CODEC and Aunu'u) |
 | 09-12 | validation and figures | Reconstruction vs reference runs, buoys, spectra, portal figures |
+| 10b | `10b_Validate_SWOT` | Reconstruction vs SWOT KaRIn on 2 km cells, sets `isobaths`, `buoys`, `apia` (many reef cells fail the nadir check) |
 
 ## JSON keys
 
 `paths` (AoI, merged raster, mesh), `onshore_waves`, `offshore_waves`
-(`WHACS`, `WHACS_cal`), `satellite` (IMOS), `forcing` (ERA5 wind, CODEC water
+(`WHACS`, `WHACS_cal`), `satellite` (IMOS), `swot` (SWOT KaRIn validation), `forcing` (ERA5 wind, CODEC water
 level), `simulations` (SnapWave; `bounds`: Tp to 22 s, water level -1 to 1.25 m
 from CODEC), `metamodel` (sets `buoys`, `isobaths`, `apia`).

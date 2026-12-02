@@ -76,19 +76,20 @@ were made (hywaves 0.9.0; not re-run, their code is older than `utils/`).
 | 06 | `06_Validate_Metamodel` | Fit and holdout check |
 | 07a | `07a_Offshore_WHACS` | WHACS at the goals (from the case's seapoint extract) |
 | 07a | `07a_Offshore_ERA5` | ERA5 waves at the goals |
-| 07b | `07b_Satellite_Calibration` | IMOS calibration -> `WHACS_cal` |
+| 07b | `07b_Satellite_Calibration` | IMOS calibration -> `WHACS_cal`; section 6: vs SWOT KaRIn |
 | 07c | `07c_Water_Level_and_Wind` | CODEC water level at the goals, ERA5 wind |
 | 08 | `08_Dynamic_Cases_Generation` | Hourly reference run of 2016 |
 | 08b | `08b_Storm_Maps` | The largest 2016 storms: dynamic maps vs the reconstruction and the buoys |
 | 09 | `09_Validate_Linear_Summation` | Reconstruction vs the reference run |
 | 10 | `10_Validate_Buoys` | Everything vs the buoys, 2000-2018 |
+| 10b | `10b_Validate_SWOT` | Reconstruction vs SWOT KaRIn on 2 km cells, sets `isobaths`, `buoys` |
 | 11 | `11_Validate_Spectra` | Spectra at Byron Bay and Batemans Bay (July 2011) |
 | 12 | `12_Final_Plots` | Portal figures |
 
 ## JSON keys
 
 `paths` (AoI, the 50 m raster, mesh), `onshore_waves`, `offshore_waves` (`WHACS`,
-`WHACS_cal`), `satellite` (IMOS), `forcing` (ERA5 wind, CODEC water level),
+`WHACS_cal`), `satellite` (IMOS), `swot` (SWOT KaRIn validation), `forcing` (ERA5 wind, CODEC water level),
 `simulations` (SnapWave; `bounds` from WHACS and CODEC at the goals: Hs to 12 m,
 Tp 2.5-22 s, water level -1.25 to 1.5 m), `metamodel` (sets `buoys`, `isobaths`;
 `tm01` as a stat of the summed spectrum).

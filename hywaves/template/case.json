@@ -28,6 +28,22 @@
         "min_points": 3,
         "train_fraction": 0.75
     },
+    "swot": {
+        "data_path": "https://geoocean.unican.es/zarr/SWOT/swot_karin_windwave.zarr",
+        "nadir_path": "https://geoocean.unican.es/zarr/IMOS/imos_altimeter_dm00.zarr",
+        "period": ["2023-07-01", "2026-01-31"],
+        "min_dist2coast_km": 2,
+        "nadir": {"radius_km": 100, "window": "15min", "tol_m": 0.75, "tol_rel": 0.25, "min_depth": 10},
+        "goal_radius_km": 5,
+        "cell_km": 2,
+        "sets": ["isobaths", "buoys"],
+        "offshore": ["WHACS_cal", "WHACS"],
+        "spectral": false,
+        "node_statistic": "median",
+        "min_passes": 20,
+        "max_screened": 0.25,
+        "hs_min": 1.0
+    },
     "forcing": {
         "wind": {
             "name": "ERA5",

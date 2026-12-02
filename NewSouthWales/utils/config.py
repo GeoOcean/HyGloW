@@ -67,6 +67,7 @@ OUTPUT_SITES_CONFIG: dict[str, Any] = SIMULATIONS.get("output_sites_config", {})
 METAMODEL: dict[str, Any] = CONFIG.get("metamodel", {})
 FORCING: dict[str, Any] = CONFIG.get("forcing", {})
 SATELLITE: dict[str, Any] = CONFIG.get("satellite", {})
+SWOT: dict[str, Any] = CONFIG.get("swot", {})
 
 
 def case_name(default: str = "Case") -> str:
@@ -444,6 +445,7 @@ __all__ = [
     "SATELLITE",
     "SIMULATIONS",
     "SIMULATION_MODELS",
+    "SWOT",
     "case_name",
     "configure_notebook_logging",
     "display_title",

@@ -241,6 +241,44 @@ class TestValidateCase(unittest.TestCase):
         self.assertTrue(any("tail_quantile" in m for m in messages))
         self.assertFalse(any("data_path" in m for m in messages))  # URLs are not checked
 
+    def test_swot_block(self) -> None:
+        config = _minimal_config(
+            metamodel={"mda_candidates": [50], "sets": {"isobaths": {"sites": "isobath"}}},
+            offshore_waves=[{"name": "WHACS", "data_path": "x.zarr"}],
+        )
+        config["swot"] = {
+            "data_path": "https://example.org/swot.zarr",
+            "period": ["2026-01-31", "2023-07-01"],
+            "cell_km": 0,
+            "max_screened": 1.5,
+            "node_statistic": "mode",
+            "nadir": {"tol_m": -1},
+            "sets": ["isobaths", "polygons"],
+            "offshore": ["WHACS", "ERA5"],
+        }
+        self._write_config(config)
+        findings = validate_case(self.case_dir)
+        messages = [f.message for f in _errors(findings) if f.code.startswith("swot.")]
+        self.assertIn("swot.offshore", [f.code for f in _warnings(findings)])  # ERA5: a gap
+        for key in ("period", "cell_km", "max_screened", "node_statistic", "nadir.tol_m", "'polygons'"):
+            self.assertTrue(any(key in m for m in messages), key)
+        self.assertFalse(any("data_path" in m or "'isobaths'" in m or "'WHACS'" in m for m in messages))
+        self.assertIn("swot.outputs", [f.code for f in _warnings(findings)])
+
+    def test_swot_outputs_columns(self) -> None:
+        config = _minimal_config()
+        config["swot"] = {}
+        self._write_config(config)
+        out = self.case_dir / "outputs" / "swot_validation"
+        (out / "isobaths").mkdir(parents=True)
+        (out / "cells.csv").write_text("cell,i,j\n")
+        (out / "isobaths" / "metrics_groups.csv").write_text(
+            "set,by,name,cells,estimate,subset,n,bias,rmse\n"
+        )
+        messages = [f.message for f in _errors(validate_case(self.case_dir)) if f.code == "swot.outputs"]
+        self.assertEqual(len(messages), 1)
+        self.assertIn("cells.csv", messages[0])
+
     def test_offshore_hindcast_key(self) -> None:
         config = _minimal_config()
         config["offshore_waves"] = [

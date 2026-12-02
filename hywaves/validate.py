@@ -10,7 +10,8 @@ Checked, in order: the case config ``{Case}/{Case}.json`` (identity, paths,
 TODOs), the goals JSON, the observations GeoJSON, the offshore catalog, the
 holdout metrics in ``outputs/``, the ``metamodel`` / ``simulations`` /
 ``forcing`` / ``satellite`` blocks, the output sites (config and
-``outputs/output_sites_{model}.csv``) and whether ``portal/`` is up to date.
+``outputs/output_sites_{model}.csv``), the ``swot`` block and
+``outputs/swot_validation/``, and whether ``portal/`` is up to date.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import hashlib
 import json
 import sys
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +52,9 @@ MODEL_BLOCK_KEYS = (
     "metamodel_cases",
     "dynamic_cases",
 )
+# Columns of the SWOT validation outputs (``outputs/swot_validation/``).
+SWOT_CELLS_COLUMNS = {"cell", "i", "j", "lon", "lat", "group", "goal", "passes", "kept", "screened", "reason"}
+SWOT_GROUPS_COLUMNS = {"set", "by", "name", "cells", "estimate", "subset", "n", "bias", "rmse"}
 # Site selectors that take every site of one source (``metamodel.sets``).
 SITE_UMBRELLAS = ("buoy", "isobath", "mesh")
 
@@ -763,6 +768,84 @@ def _check_output_sites(case_dir: Path, config: dict, report: _Report) -> None:
 # ----------------------------------------------------------------------
 
 
+def _csv_header(path: Path) -> list[str]:
+    with path.open(encoding="utf-8", newline="") as f:
+        return next(csv.reader(f), [])
+
+
+def _check_swot(case_dir: Path, config: dict, report: _Report) -> None:
+    """The optional ``swot`` block and ``outputs/swot_validation/``."""
+    swot = config.get("swot")
+    if swot is None:
+        return
+    if not isinstance(swot, dict):
+        report.error("swot.block", "swot must be a dict")
+        return
+    for key in ("data_path", "nadir_path"):
+        path = swot.get(key)
+        if not isinstance(path, str) or not path:
+            report.error("swot.block", f"swot.{key} must be a path or URL")
+        elif "://" not in path and not (case_dir / path).exists():
+            report.warn("swot.block", f"swot.{key} missing: {path}")
+    period = swot.get("period")
+    try:
+        start, end = (datetime.fromisoformat(v) for v in period)
+        if start >= end:
+            raise ValueError
+    except (TypeError, ValueError):
+        report.error("swot.block", "swot.period must be [start, end] ISO dates, start first")
+    def at_least_zero(v: Any) -> bool:
+        return _is_number(v) and v >= 0
+
+    def positive(v: Any) -> bool:
+        return _is_number(v) and v > 0
+
+    checks = {
+        "min_dist2coast_km": (at_least_zero, "a number >= 0 (km)"),
+        "goal_radius_km": (positive, "a positive number (km)"),
+        "cell_km": (positive, "a positive number (km)"),
+        "min_passes": (lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 1, "an integer >= 1"),
+        "max_screened": (lambda v: _is_number(v) and 0 <= v <= 1, "in [0, 1]"),
+        "hs_min": (at_least_zero, "a number >= 0 (m)"),
+        "spectral": (lambda v: isinstance(v, bool), "true or false"),
+        "node_statistic": (lambda v: v in ("median", "mean"), "'median' or 'mean'"),
+    }
+    for key, (ok, expected) in checks.items():
+        if key in swot and not ok(swot[key]):
+            report.error("swot.block", f"swot.{key} must be {expected}")
+    nadir = swot.get("nadir", {})
+    if not isinstance(nadir, dict):
+        report.error("swot.block", "swot.nadir must be a dict")
+    else:
+        for key in ("radius_km", "tol_m", "tol_rel", "min_depth"):
+            if key in nadir and not at_least_zero(nadir[key]):
+                report.error("swot.block", f"swot.nadir.{key} must be a number >= 0")
+        if "window" in nadir and not isinstance(nadir["window"], str):
+            report.error("swot.block", "swot.nadir.window must be a duration string (e.g. '15min')")
+    sets = (config.get("metamodel") or {}).get("sets") or {}
+    for name in swot.get("sets", []):
+        if name not in sets:
+            report.error("swot.sets", f"swot.sets: {name!r} is not a metamodel set")
+    offshore = {e.get("name") for e in config.get("offshore_waves", []) if isinstance(e, dict)}
+    for name in swot.get("offshore", []):
+        if name not in offshore:
+            report.gap("swot.offshore", f"swot.offshore: {name!r} is not an offshore_waves entry (yet)")
+
+    out = case_dir / "outputs" / "swot_validation"
+    if not out.is_dir():
+        report.warn("swot.outputs", "no outputs/swot_validation/ yet — run 10b_Validate_SWOT")
+        return
+    files = [(out / "cells.csv", SWOT_CELLS_COLUMNS)]
+    files += [(path, SWOT_GROUPS_COLUMNS) for path in sorted(out.glob("*/metrics_groups.csv"))]
+    for path, required in files:
+        if not path.is_file():
+            report.error("swot.outputs", f"missing {path.relative_to(case_dir).as_posix()}")
+            continue
+        missing = required - set(_csv_header(path))
+        if missing:
+            report.error("swot.outputs", f"{path.relative_to(case_dir).as_posix()} missing columns: {sorted(missing)}")
+
+
 def validate_case(case_dir: str | Path, *, publish: bool = False) -> list[Finding]:
     """Validate one case folder (the checks of this module).
 
@@ -816,6 +899,7 @@ def validate_case(case_dir: str | Path, *, publish: bool = False) -> list[Findin
     _check_engine(case_dir, config, report)
     if isinstance(config.get("metamodel"), dict):
         _check_output_sites(case_dir, config, report)
+    _check_swot(case_dir, config, report)
     _check_portal(case_dir, report)
     return report.findings
 

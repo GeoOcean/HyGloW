@@ -69,8 +69,14 @@ so the sum of single-goal runs equals a run with every goal forced.
   (1979-2023) it hardly matters: swell holds at most 0.6 % of the energy in
   hours above 4 m, and putting the extra energy in the wind sea alone would
   change swell Hs by less than 3 cm (p90). Check it again where storms can
-  be swell. Deep buoys near the goals, never used in the fit, are the
-  independent check.
+  be swell. Deep buoys near the goals and SWOT KaRIn at each goal node,
+  never used in the fit, are the independent checks.
+- *Validation nearshore with SWOT* (notebook 10b). SWOT KaRIn measures Hs in
+  2 km pixels up to ~2 km from the coast. The area is cut into fixed 2 km cells;
+  each cell with output sites gets, per pass, the KaRIn pixels inside it
+  (screened against the SWOT nadir altimeter of the same pass, which removes the
+  quality-0 artefacts) and the reconstruction at its sites, per metamodel set.
+  Where no buoy is, this is the check of the propagation.
 - *Depth-induced breaking* (`metamodel.reconstruction.depth_cap`). Each goal
   breaks in its own training runs, so at every site Hs / h of one goal stays
   under a ceiling. The goals added as energy do not break together: in the

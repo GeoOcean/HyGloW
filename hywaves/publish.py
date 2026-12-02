@@ -338,6 +338,24 @@ def _publish_csvs(bundle: _Bundle, pattern: str, dest_dir: str) -> None:
         bundle.copy(path, f"{dest_dir}/{path.name}")
 
 
+#: Files of ``outputs/swot_validation/`` in the portal (the pairs stay in outputs/).
+SWOT_FILES = (
+    "cells.geojson", "cells.csv", "settings.json", "set_ranking.csv",
+    "*/metrics_cells.csv", "*/metrics_groups.csv", "*/buoy_metrics.csv",
+)
+
+
+def _publish_swot(bundle: _Bundle) -> None:
+    """``outputs/swot_validation/`` (notebook 10b) without the pairs → ``swot_validation/``."""
+    root = "outputs/swot_validation"
+    if not (bundle.case_dir / root / "cells.geojson").is_file():
+        raise LayerSkipped(f"no {root}/cells.geojson")
+    for pattern in SWOT_FILES:
+        for path in bundle.glob(f"{root}/{pattern}"):
+            rel = path.relative_to(bundle.case_dir / root).as_posix()
+            bundle.copy(path, f"swot_validation/{rel}")
+
+
 def _publish_images(
     bundle: _Bundle, pattern: str, dest_dir: str, max_px: int
 ) -> None:
@@ -548,6 +566,7 @@ def publish_case(
                     bundle, "outputs/buoy_validation/figures/*.png", "buoy_validation/figures", max_image_px
                 ),
             ),
+            ("swot_validation", lambda: _publish_swot(bundle)),
             (
                 "gui_figures",
                 lambda: _publish_images(

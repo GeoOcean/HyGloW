@@ -27,7 +27,7 @@ order, `python -m hywaves validate Netherlands/` to see what is missing.
 Re-run with the current setup (07a/07b done 2026-11-23): `tmp/run_chain.sh`, launched with an
 empty SLURM queue (`setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`);
 it keeps the first iteration as `*_sector180` / `outputs_sector180/`, then runs 05 -> 06 || 08
-(2013, `WHACS_cal`, wind off and on) -> the 2013 reconstruction -> 08b, 09, 10, 12. Afterwards
+(2013, `WHACS_cal`, wind off and on) -> the 2013 reconstruction -> 08b, 09a, 09b, 10a, 12. Afterwards
 rebuild the dashboard store (`dashboard/build_store.py`).
 
 | | Notebook | Does |
@@ -37,9 +37,11 @@ rebuild the dashboard store (`dashboard/build_store.py`).
 | 05 | `05_Metamodel_Cases_Generation` | Training cases (SLURM) |
 | 06 | `06_Validate_Metamodel` | Fit (MDA sizes `metamodel.mda_candidates`) and holdout check |
 | 07a | `07a_Offshore_WHACS` / `07a_Offshore_ERA5` | Offshore waves at the goals (ERA5: partition Tm-1,0 -> Tp) |
-| 07b | `07b_Satellite_Calibration` | WHACS / ERA5 vs IMOS altimetry, `WHACS_cal`, `ERA5_cal` |
+| 07b | `07b_Satellite_Calibration` | WHACS / ERA5 vs IMOS altimetry, `WHACS_cal`, `ERA5_cal`; section 6: vs SWOT KaRIn |
 | 08 | `08_Dynamic_Cases_Generation` | Hourly reference runs with water level, one folder per forcing (`<dynamic_cases>_<offshore>_wind-<on|off>`) |
-| 09–12 | validation and figures | Reconstruction vs reference runs, buoys, spectra, portal figures; `metamodel.reconstruction.depth_cap` caps Hs at the training ceiling x depth (`hywaves/README.md`) |
+| 09a | `09a_Breaking` | Breaking ceiling of the training cases per site: a formula of the local steepness (`tanh` = Battjes and Stive 1985, `constant`) fitted to the cases with SnapWave `point_dw > 1 W/m²`, compared with the Tp-band ceiling (`utils/breaking.py`, `outputs/breaking/`). Under study: the cap is still the Tp-band one |
+| 09b–12 | validation and figures | Reconstruction vs reference runs, buoys, spectra, portal figures; `metamodel.reconstruction.depth_cap` caps Hs at the training ceiling x depth (`hywaves/README.md`) |
+| 10b | `10b_Validate_SWOT` | Reconstruction vs SWOT KaRIn on 2 km cells, sets `isobaths`, `buoys`, `deenhaag` (`wl = 0`: no tide at 5 m) |
 
 Notebook 11 is not run yet: it compares spectra against buoy spectra, and the processed
 buoys (`utils/buoy_archive.py`) hold bulk parameters only.
@@ -51,7 +53,7 @@ buoys (`utils/buoy_archive.py`) hold bulk parameters only.
 | `utils/buoy_archive.py` | Builds the processed buoys (Waterinfo, CMEMS and older Rijkswaterstaat exports) |
 | `utils/rijkswaterstaat.py` | Reads the older Rijkswaterstaat exports |
 | `utils/hurrywave.py` | Paulina's HurryWave ERA5 hindcast (1946-2025, 292 points, preliminary, git-ignored) -> `inputs/HurryWave/hurrywave_era5.zarr`, matched to the case buoys (`build_store()`) |
-| `reconstruct_buoys.py` | Fills the reconstruction cache of notebook 10 (every offshore source, 1979-2018) |
+| `reconstruct_buoys.py` | Fills the reconstruction cache of notebook 10a (every offshore source, 1979-2018) |
 
 The rest of `utils/` is the template's: `python -m hywaves update Netherlands/`
 keeps it current.
