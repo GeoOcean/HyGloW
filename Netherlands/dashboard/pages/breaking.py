@@ -279,7 +279,7 @@ def layout(**_):
                   "linear: goals that each stay under the breaking limit can add up to a sea above it, so the sum "
                   "is too high in the biggest seas at the shallow sites. The reconstruction caps it by depth: "
                   "first what the cap does, then why it is needed; details folded at the end."),
-        dbc.Row(dbc.Col(ui.dropdown("br-source", list(data.OFFSHORE), "WHACS_cal", "Offshore source"), md=2),
+        dbc.Row(dbc.Col(ui.dropdown("br-source", list(data.DYNAMIC_OFFSHORE), "WHACS_cal", "Offshore source"), md=2),
                 className="controls"),
         choice,
         findings,

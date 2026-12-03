@@ -25,7 +25,7 @@ def layout(**_):
     buoys = data.sites().iloc[data.buoy_sites()]["site"].tolist()
     views = [{"label": "every estimate", "value": "all"}]
     if data.wind_only_available():
-        views += [{"label": f"wind-only test · {off}", "value": off} for off in reversed(data.OFFSHORE)]
+        views += [{"label": f"wind-only test · {off}", "value": off} for off in reversed(data.DYNAMIC_OFFSHORE)]
     return html.Div([
         ui.header("Storms", "Events where the mean offshore Hs at the goals (WHACS_cal) exceeds its 2013 p99, 48 h apart, "
                   "with 36 h either side. For each: the peak Hs of every estimate against the buoy's peak (within the "

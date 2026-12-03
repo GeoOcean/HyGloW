@@ -26,7 +26,7 @@ def layout(**_):
         return dbc.Alert("store/ is missing: run `python build_store.py`.", color="danger")
     goals = sorted(data.goals()["goal"].astype(int))
     controls = dbc.Row([
-        dbc.Col(ui.dropdown("cb-hindcast", ["WHACS", "ERA5"], "WHACS", "Hindcast"), md=2),
+        dbc.Col(ui.dropdown("cb-hindcast", ["WHACS"], "WHACS", "Hindcast"), md=2),
         dbc.Col(ui.dropdown("cb-goal", goals, goals[0], "Goal"), md=2),
         dbc.Col(ui.labelled("Stage of the passes", dbc.RadioItems(
             id="cb-stage", options=[{"label": v[0], "value": k} for k, v in STAGES.items()], value="hs_raw",

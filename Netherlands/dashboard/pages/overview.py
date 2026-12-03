@@ -29,7 +29,7 @@ def headline() -> dict:
     for key in data.MODELS:
         m = data.site_metrics("buoy", key, "hs", columns=cols)
         skill[key] = m[m["n"] >= 100][["bias", "rmse", "r2"]].median()
-    budgets = {off: data.budget(off)[1] for off in data.OFFSHORE}
+    budgets = {off: data.budget(off)[1] for off in data.DYNAMIC_OFFSHORE}
     q = {}
     for key in ("mm_spec_WHACS", "mm_spec_WHACS_cal"):
         m = data.site_metrics("buoy", key, "hs", columns=cols, quantile=0.999)
@@ -85,7 +85,7 @@ def layout(**_):
         return ui.table(pd.DataFrame(rows).set_index("estimate"),
                         {"bias (m)": "{:+.3f}", "RMSE (m)": "{:.3f}", "R²": "{:.2f}"})
 
-    budget = pd.concat({off: b[off].drop(index="pairs")["all"] for off in data.OFFSHORE}, axis=1).rename_axis("part")
+    budget = pd.concat({off: b[off].drop(index="pairs")["all"] for off in data.DYNAMIC_OFFSHORE}, axis=1).rename_axis("part")
     return html.Div([
         ui.header("Netherlands 2013",
                   f"HyWaves turns the offshore hindcast into nearshore waves by adding up the waves of 10 offshore "
