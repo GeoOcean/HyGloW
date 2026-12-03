@@ -90,10 +90,13 @@ so the sum of single-goal runs equals a run with every goal forced.
   the dynamic runs) and touches only the hours above the ceiling. At 5 m the
   training cases show a real ceiling; at 20 m Hs / h keeps growing with the
   offshore sea, so the cap barely acts there, as nothing breaks. The effect on
-  2013: the Breaking page of the Netherlands dashboard. Under study
-  (Netherlands, `09a_Breaking`): a ceiling per site as a function of the local
-  steepness (Battjes and Stive 1985), fitted to the training cases that break
-  in SnapWave.
+  2013: the Breaking page of the Netherlands dashboard. The ceiling is
+  SnapWave's, not nature's: a fixed breaking threshold (`gamma` x h) and a
+  dissipation that goes as 1 / T, so swell and wind sea differ only through
+  the period. That is what the cap must reproduce (a run with every goal), so
+  it comes from the training cases. Netherlands `09a_Breaking` checks it: a
+  per-site ceiling fitted against the local steepness falls with the
+  steepness almost everywhere and matches the Tp bands, so the bands stay.
 - *Non-linear processes* (strong breaking, wave-current interaction, time lag
   across a large domain) are what the **dynamic runs** check: the model run
   hour by hour with every goal, wind and water level, against which the

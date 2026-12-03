@@ -5,7 +5,8 @@ hindcast, satellite-calibrated (method: [`hywaves/README.md`](../hywaves/README.
 Run with SnapWave; dynamic runs forced with CODEC water level and ERA5 wind.
 
 - 16 goals on a closed ring around the islands; 1500 training cases each
-  (Hs, Tp up to 22 s for the long Pacific swells, direction, spreading, water level).
+  (Hs up to 14.5 m for cyclones Ofa 1990 and Val 1991, Tp up to 25 s for the long Pacific
+  swells, direction, spreading, water level).
 - Bathymetry: GEBCO 2026 + the Samoa project bathymetry (Upolu, Savai'i) + NOAA
   Pago Pago 3" and Tutuila 1/3" DEMs (MHW -> MSL), merged at 1 arc-second
   (notebook 01). The mesh (2026-07) keeps its geometry; its node depths come
@@ -18,7 +19,11 @@ Run with SnapWave; dynamic runs forced with CODEC water level and ERA5 wind.
 
 ## Notebooks
 
-Run from this folder, in order.
+Run from this folder, in order. Re-run with the current setup: `tmp/run_chain.sh`, launched
+with an empty SLURM queue (`setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`;
+last launched 2026-12-03). It keeps the 2026-11-16 run as `*_2026-11-16` / `outputs_2026-11-16/`,
+then runs 05 -> 06 || 08 (2018, `WHACS_cal`, wind off) -> the 2018 reconstruction -> 09, 10, 11,
+12 -> 08b -> 08 with wind on (last). 10b is launched by hand.
 
 | | Notebook | Does |
 | --- | --- | --- |
@@ -39,5 +44,5 @@ Run from this folder, in order.
 
 `paths` (AoI, merged raster, mesh), `onshore_waves`, `offshore_waves`
 (`WHACS`, `WHACS_cal`), `satellite` (IMOS), `swot` (SWOT KaRIn validation), `forcing` (ERA5 wind, CODEC water
-level), `simulations` (SnapWave; `bounds`: Tp to 22 s, water level -1 to 1.25 m
+level), `simulations` (SnapWave; `bounds`: Hs to 14.5 m, Tp 2-25 s, water level -1 to 1.25 m
 from CODEC), `metamodel` (sets `buoys`, `isobaths`, `apia`).

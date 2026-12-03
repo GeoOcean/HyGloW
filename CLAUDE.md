@@ -180,7 +180,13 @@ cd GUI && python app.py                              # http://localhost:8050
   boundary Tp is in the band of the summed sea's Tp, `depth_cap.TP_BANDS`; depth = mesh depth
   + mean goal level); the store keeps the plain sum, `reconstruct` returns the capped one. Not from the dynamic runs: one year does
   not reach every site's ceiling (leave-one-storm-out cut Xaver at 20 m). Not the mean of the
-  breaking cases: circular, and few training cases break at 10-20 m.
+  breaking cases: circular, and few training cases break at 10-20 m. Not a per-site formula of the
+  local steepness (Netherlands `09a_Breaking`, 2026-12-03): it falls with s almost everywhere and
+  matches the bands (at a site, s and Hs/h move together for a Tp: same information), but the
+  per-site fits are noisy and need Hs to compute s. The ceiling is SnapWave's (Hmax = `gamma` x h
+  on Hrms, `gammax` hard limit, Baldock dissipation ∝ 1/T, γ inside it at every Hs): swell vs
+  wind sea only through T. `tanh` borrows Battjes and Stive's shape, not their quantity (their γ
+  is a model parameter against offshore s0).
 - *Wind*: not in the reconstruction; dynamic-run forcing only (`_wind-on`/`_wind-off`/
   `_wind-only`). If added: a wind-only term damped by the sea already there (`hywaves/WIND.md`).
 - *SWOT KaRIn*: some quality-0 passes read 4-8 m in 2 m seas (flag and pixel spread do not
@@ -228,25 +234,35 @@ hywaves **0.19.0** on `feature/swot-validation`; bluemath_tk on `feature/hywaves
 
 - **Netherlands re-run running** (launched 2026-12-02 20:25, `tmp/run_chain.sh`, log
   `logs/chain.log`): current setup (wind2, sector 360, spreading clip) and new training bounds
-  (`max_steepness` 0.08, Hs 0.05-10.5 m, Tp 1-20 s). Then `cd dashboard && python build_store.py`
+  (`max_steepness` 0.08, Hs 0.05-10.5 m, Tp 1-20 s). When it ends, `tmp/after_chain.sh` writes
+  `tmp/chain_summary.txt` (09b and 10a, new vs `outputs_sector180/`). Holdout dir/spr RMSE got
+  worse only in near-zero-Hs cases (Hs-weighted 2.6°/1.7°). Then `cd dashboard && python build_store.py`
   (every part), snapshot + publish. Until then the dashboard store holds the previous 2013 runs.
   Buoys have no `tm01`.
-- **Breaking ceiling under study (Netherlands only)**: `09a_Breaking` fits per site a formula of
-  the local steepness (`depth_cap.CEILING_FORMULAS`: `tanh` = Battjes and Stive 1985,
-  `constant`) to the envelope of the training cases with SnapWave `dw > 1 W/m²`, + lift, s
-  clipped to the site's range; the cap is still the Tp band. Look at it on the new cases, then
-  decide. `dw` is in the joined case files (`POINT_VARS`). Netherlands notebooks renamed `09` ->
-  `09b`, `10` -> `10a` (template and other cases keep the old names until the method is settled).
-- **SnapWave upstream PR prepared** (per-point boundary direction + strict sector check; text
-  and tests above): to push from the user's fork. Found on the way: with `upwindref = 1` the
+- **Breaking settled (2026-12-03)**: the Tp-band cap stays (Settled decisions); `09a_Breaking`
+  (Netherlands only) is the check. `dw` is in the joined case files (`POINT_VARS`). Netherlands
+  notebooks renamed `09` -> `09b`, `10` -> `10a`; template and other cases keep the old names
+  (open: whether 09a goes into the template).
+- **SnapWave upstream PR pushed (2026-12-02)** (per-point boundary direction + strict sector
+  check, commit 5afb281; text and tests above). Same results as the `b663c81-wind2` module at
+  `sector = 360` (that module = upstream without #14 + the two lines). Next: open the issue
+  (`upstream_issue.md`); after the merge, a module from the merged commit (keep wind2), then
+  the `setup` line in the template and case JSONs. Found on the way: with `upwindref = 1` the
   directional grid is not periodic at `sector = 360` (seam at the mean direction + 180°), which
-  leaves the Samoa sum above the all-goals run on its own (issue point 1). Weigh it in the
-  Samoa sum-vs-dynamic results.
+  leaves the Samoa sum above the all-goals run on its own (issue point 1). The seam pulls down
+  the all-goals (dynamic) run, not the sum: seam-position sweep on one Samoa hour without
+  breaking or friction (`software/snapwave/pr_tests/seam_sweep.py`, `seam_results.txt`; in the
+  issue). So in Samoa part of "sum above dynamic" is a SnapWave artefact of the dynamic run:
+  the buoys are the referee there. The Netherlands boundary comes from one side (seam behind
+  the waves).
 - **SWOT validation built**, template and all three cases (07b section 6, 10b, `swot` block):
   run 07b section 6 and 10b per case (the user launches 10b), then publish.
 - All three paper cases have WHACS 1979 to 2026-01 and the per-goal `WHACS_cal` (2026-11-23).
   Depth cap settled 2026-11-24 (Tp band, Settled decisions).
-- **Samoa**: re-run with the current setup finished 2026-11-16; check 08b-12, then publish.
+- **Samoa re-run running** (launched 2026-12-03 15:30, `tmp/run_chain.sh`, log `logs/chain.log`):
+  per-goal `WHACS_cal`, `dw`, Hs 0.05-14.5 m and Tp 2-25 s (Ofa 1990 and Val 1991 reach 14.2 m at the
+  goals); 2026-11-16 run kept as `*_2026-11-16`. "MAIN RESULTS DONE" after 09-12 (previous run ~19 h),
+  then 08b and the 2018 wind-on run. Then 10b, publish.
 - **NewSouthWales**: ready, `tmp/run_chain.sh` (case README); dynamic year 2016.
 - **NorthCarolina**: parked (holdout sweep failed, 08 not run; case README).
 - Chains wait on the whole SLURM queue of the user: one case at a time.
