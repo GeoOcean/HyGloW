@@ -1,6 +1,8 @@
 """Breaking ceiling of the training cases as a formula of the local steepness
-(notebook 09a). Case-only while it is studied; the cap of the reconstruction
-is still the Tp-band ceiling (:func:`utils.metamodel.depth_ceiling`).
+(notebook 09a, SnapWave only): the check of the Tp-band ceiling that caps the
+reconstruction (:func:`utils.metamodel.depth_ceiling`). At a site, ``s`` and
+Hs / h move together for a given Tp, so a ceiling falling with ``s`` is one
+rising with Tp: where the fits match the bands, the bands hold.
 
 Per training case and ``ok`` site: ``s = 2 pi Hs / (g Tp^2)`` and ``Hs / h``
 with Hs, Tp at the site and ``h = mesh depth + case water level`` (cases with
@@ -41,8 +43,6 @@ from utils.geometry import site_meta
 DW_MIN = 1.0
 #: Sites with fewer breaking cases get no fit.
 MIN_POINTS = 20
-#: Site groups of the summaries and figures (``site_label``).
-LABELS = ("5m", "10m", "20m")
 #: Representative Tp (s) of each band of the current ceiling (:data:`~bluemath_tk.waves.hywaves.depth_cap.TP_BANDS`).
 BAND_TP = (6.0, 8.0, 10.0, 12.0, 14.0)
 
@@ -134,6 +134,12 @@ def ceiling_at(fits: pd.DataFrame, s: float | np.ndarray, lifted: bool = False) 
     return values + fits["lift"].to_numpy() if lifted else values
 
 
+def labels(fits: pd.DataFrame) -> list[str]:
+    """Site groups (``label``) with at least one fitted site, shallowest (median mesh depth) first."""
+    fitted = fits.dropna(subset=["lift"])
+    return fitted.groupby("label")["mesh_depth"].median().sort_values().index.tolist()
+
+
 def summary(fits: pd.DataFrame, s: Sequence[float] = (0.005, 0.01, 0.02, 0.03, 0.04)) -> pd.DataFrame:
     """Per site group: sites, sites with a fit, median breaking cases, lift and median ceiling at each *s*."""
     rows = []
@@ -203,10 +209,10 @@ def compare_caps(fits: dict[str, pd.DataFrame], tp: Sequence[float] = BAND_TP) -
     fitted = first.index[np.all([t["lift"].notna().to_numpy() for t in fits.values()], axis=0)]
     band = band_by_tp(fitted, tp)
     caps = {name: cap_by_tp(t.loc[fitted], tp) for name, t in fits.items()}
-    labels = first.loc[fitted, "label"]
+    site_groups = first.loc[fitted, "label"]
     rows = []
-    for label in labels.unique():
-        idx = labels.index[labels == label]
+    for label in site_groups.unique():
+        idx = site_groups.index[site_groups == label]
         for t in np.asarray(tp, float):
             row = {"label": label, "tp": t, "sites": len(idx), "band": band.loc[idx, t].median()}
             for name, cap in caps.items():
@@ -236,11 +242,14 @@ def save(fits: pd.DataFrame) -> Path:
 # ---------------------------------------------------------------------------
 
 
-def plot_groups(points: xr.Dataset, fits: pd.DataFrame, dw_min: float = DW_MIN, labels: Sequence[str] = LABELS):
-    """Per site group: breaking points (density) and the median, p10 and p90 of the fitted curves."""
-    fig, axes = plt.subplots(1, len(labels), figsize=(5 * len(labels), 4.2), squeeze=False)
+def plot_groups(
+    points: xr.Dataset, fits: pd.DataFrame, dw_min: float = DW_MIN, groups: Sequence[str] | None = None
+):
+    """Per site group (default :func:`labels`): breaking points (density) and the median, p10 and p90 of the fitted curves."""
+    groups = labels(fits) if groups is None else list(groups)
+    fig, axes = plt.subplots(1, len(groups), figsize=(5 * len(groups), 4.2), squeeze=False)
     site_labels = points["site_label"].values.astype(str)
-    for ax, label in zip(axes[0], labels):
+    for ax, label in zip(axes[0], groups):
         cols = np.flatnonzero(site_labels == label)
         m = (points["dw"].values[:, cols] > dw_min) & np.isfinite(points["y"].values[:, cols])
         s, y = points["s"].values[:, cols][m], points["y"].values[:, cols][m]

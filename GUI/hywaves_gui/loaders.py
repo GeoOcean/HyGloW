@@ -313,7 +313,7 @@ def load_all_metrics(case: dict) -> pd.DataFrame:
 def load_metamodel_validation(case: dict) -> pd.DataFrame:
     """Linear-summation-vs-dynamic metrics (``portal/metamodel_validation/*.csv``).
 
-    Written by ``09_Validate_Linear_Summation.ipynb`` — one row per site
+    Written by ``09b_Validate_Linear_Summation.ipynb`` — one row per site
     group and variable, domain-wide (no per-goal breakdown).
     """
     frames = [pd.read_csv(path) for path in sorted((portal_root(case) / "metamodel_validation").glob("*.csv"))]
@@ -323,7 +323,7 @@ def load_metamodel_validation(case: dict) -> pd.DataFrame:
 def load_buoy_validation(case: dict) -> pd.DataFrame:
     """Buoy validation summaries (``portal/buoy_validation/*_summary_*.csv``).
 
-    Written by the case's ``10_Validate_Buoys.ipynb`` (older cases: one file per
+    Written by the case's ``10a_Validate_Buoys.ipynb`` (older cases: one file per
     buoy network). Adds a ``buoy_type`` column ("offshore"/"onshore")
     from each file's name so any subsets present can be shown together in one
     table.
@@ -351,7 +351,7 @@ def book_dir(case: dict) -> Path:
 def available_buoy_figures(case: dict) -> set[str]:
     """Site ids with a published summary PNG (``portal/buoy_validation/figures/<site>.png``).
 
-    Written by the ``val.plot_buoy_summary`` save cell of notebook 10.
+    Written by the ``val.plot_buoy_summary`` save cell of notebook 10a.
     """
     return {p.stem for p in buoy_figures_dir(case).glob("*.png")}
 

@@ -23,7 +23,7 @@ forced with CODEC water level.
   recorded.
 - Offshore: WHACS and `WHACS_cal`. Only one deep buoy (Eden) is near a goal for the
   07b check, and there the calibration raises the mean bias while fixing the extreme
-  tail: one buoy, so the choice stays open (notebook 10 compares both).
+  tail: one buoy, so the choice stays open (notebook 10a compares both).
 - The 0.9.0 results are kept: `portal_v0-9-0/` (shown by the GUI as a version),
   `SnapWave_CASES_*_v0.9.0/`, `outputs_v0.9.0/`, `inputs/WHACS/processed/*_goal_v0.9.0.zarr`.
 
@@ -47,11 +47,11 @@ Nothing has been submitted.
    files go there; `lfs migrate -p SAS-HA <file>` moves existing ones).
 3. **Choose the offshore source** (`WHACS_cal` is set, see above). To use WHACS:
    `OFFSHORE` in `tmp/run_08.py`, `offshore_name` in `tmp/reconstruct_2016.py` and in
-   notebooks 08, 08b, 09, 11, 12, and `primary` in 10.
+   notebooks 08, 08b, 09b, 11, 12, and `primary` in 10a.
 4. **Launch the run** from this folder:
    `setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`
    It does 05 (18,226 training cases) -> 06 fit, with 08 (2016, hourly) alongside ->
-   reconstruction of 2016 (both sets, bulk and spectral) -> 08b, 09, 10, 11, 12.
+   reconstruction of 2016 (both sets, bulk and spectral) -> 08b, 09a, 09b, 10a, 11, 12.
    Progress in `logs/chain.log`, each step in `logs/chain_*.log`. North Carolina's 05
    took about 11.5 h for 14,770 cases on the free slots of the day.
 5. **Then**: `python -m hywaves publish NewSouthWales/` (the 0.9.0 portal stays as
@@ -78,8 +78,9 @@ were made (hywaves 0.9.0; not re-run, their code is older than `utils/`).
 | 07c | `07c_Water_Level_and_Wind` | CODEC water level at the goals, ERA5 wind |
 | 08 | `08_Dynamic_Cases_Generation` | Hourly reference run of 2016 |
 | 08b | `08b_Storm_Maps` | The largest 2016 storms: dynamic maps vs the reconstruction and the buoys |
-| 09 | `09_Validate_Linear_Summation` | Reconstruction vs the reference run |
-| 10 | `10_Validate_Buoys` | Everything vs the buoys, 2000-2018 |
+| 09a | `09a_Breaking` | Breaking ceiling of the training cases against the local steepness: the check of the Tp-band cap |
+| 09b | `09b_Validate_Linear_Summation` | Reconstruction vs the reference run |
+| 10a | `10a_Validate_Buoys` | Everything vs the buoys, 2000-2018 |
 | 10b | `10b_Validate_SWOT` | Reconstruction vs SWOT KaRIn on 2 km cells, sets `isobaths`, `buoys` |
 | 11 | `11_Validate_Spectra` | Spectra at Byron Bay and Batemans Bay (July 2011) |
 | 12 | `12_Final_Plots` | Portal figures |
