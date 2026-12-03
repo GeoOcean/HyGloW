@@ -11,8 +11,10 @@ Run with SnapWave; dynamic runs forced with CODEC water level and ERA5 wind.
   Pago Pago 3" and Tutuila 1/3" DEMs (MHW -> MSL), merged at 1 arc-second
   (notebook 01). The mesh (2026-07) keeps its geometry; its node depths come
   from that raster (notebook 02).
-- Buoys with data: CDIP 189 Aunu'u (two mooring sites, 2014 onwards) and
-  CDIP 273 King Poloa (2024 onwards).
+- Buoys with data: CDIP 189 Aunu'u (two mooring sites, 2014 onwards; in 2018, 7692 of 8760
+  hours, gap 15 Apr-29 May), CDIP 273 King Poloa (2024 onwards) and four USGS wave ADCPs at
+  18-20 m off north Tutuila, Feb-Jul 2015 (`utils/usgs_adcp.py`: Hs and peak period only; the
+  mesh puts them at 24-29 m). Nothing on Upolu or Savai'i (searched 2026-12; notebook 03).
 - Output sites on the 5, 10, 20 and 50 m isobaths, the Apia area, and the buoys.
 - `numerical_tests/`: why the linear sum is high against the dynamic run here
   (SnapWave forces the boundary with one direction; broad bulk spreads; breaking).
@@ -21,8 +23,8 @@ Run with SnapWave; dynamic runs forced with CODEC water level and ERA5 wind.
 
 Run from this folder, in order. Re-run with the current setup: `tmp/run_chain.sh`, launched
 with an empty SLURM queue (`setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`;
-last launched 2026-12-03). It keeps the 2026-11-16 run as `*_2026-11-16` / `outputs_2026-11-16/`,
-then runs 05 -> 06 || 08 (2018, `WHACS_cal`, wind off) -> the 2018 reconstruction -> 09, 10, 11,
+last launched 2026-12-03 19:51 with the ADCP sites; the earlier 05 and 08 of that day are
+`*_pre-usgs`). It keeps the 2026-11-16 run as `*_2026-11-16` / `outputs_2026-11-16/`, then runs 05 -> 06 || 08 (2018, `WHACS_cal`, wind off) -> the 2018 reconstruction -> 09, 10, 11,
 12 -> 08b -> 08 with wind on (last). 10b is launched by hand.
 
 | | Notebook | Does |

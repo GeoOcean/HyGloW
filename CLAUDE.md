@@ -105,8 +105,8 @@ cd GUI && python app.py                              # http://localhost:8050
   offshore (`07a_Offshore_WHACS`: `utils/whacs.py` reads the goal nodes from the archive
   `/lustre/geocean/DATA/CSIRO/WHACS/global-smc`, 1979 to 2026-01, ~1 min/year with 16 workers;
   or ERA5) -> 07b satellite calibration -> 07c CODEC water level (ends 2018) + ERA5 wind ->
-  08 dynamic runs (08b storms and maps) -> 09 linear sum vs dynamic -> 10 buoys -> 10b SWOT
-  -> 11 spectra -> 12 GUI figures. Save cells of 06/09/10/10b/12 write the `outputs/` that `publish` bundles.
+  08 dynamic runs (08b storms and maps) -> 09a breaking ceiling check (SnapWave) -> 09b linear sum vs
+  dynamic -> 10a buoys -> 10b SWOT -> 11 spectra -> 12 GUI figures. Save cells of 06/09b/10a/10b/12 write the `outputs/` that `publish` bundles.
   Long chains are case scripts in `<Case>/tmp/run_*.sh` (the case README says which).
 - Conventions: directions nautical, coming-from, clockwise; goal `angles` = `[left, right]`
   (left may be negative across North); goal ids are string ints. **Metrics reference first**
@@ -240,9 +240,9 @@ hywaves **0.19.0** on `feature/swot-validation`; bluemath_tk on `feature/hywaves
   (every part), snapshot + publish. Until then the dashboard store holds the previous 2013 runs.
   Buoys have no `tm01`.
 - **Breaking settled (2026-12-03)**: the Tp-band cap stays (Settled decisions); `09a_Breaking`
-  (Netherlands only) is the check. `dw` is in the joined case files (`POINT_VARS`). Netherlands
-  notebooks renamed `09` -> `09b`, `10` -> `10a`; template and other cases keep the old names
-  (open: whether 09a goes into the template).
+  is the check, in the template (`utils/breaking.py`; `dw` is in the joined case files, `POINT_VARS`). Notebooks `09` -> `09b`, `10` -> `10a` in the
+  template, Netherlands and NewSouthWales; Samoa migrates after its re-run (`hywaves update`, rename,
+  copy 09a); NorthCarolina (parked) keeps the old names.
 - **SnapWave upstream PR pushed (2026-12-02)** (per-point boundary direction + strict sector
   check, commit 5afb281; text and tests above). Same results as the `b663c81-wind2` module at
   `sector = 360` (that module = upstream without #14 + the two lines). Next: open the issue
@@ -259,10 +259,13 @@ hywaves **0.19.0** on `feature/swot-validation`; bluemath_tk on `feature/hywaves
   run 07b section 6 and 10b per case (the user launches 10b), then publish.
 - All three paper cases have WHACS 1979 to 2026-01 and the per-goal `WHACS_cal` (2026-11-23).
   Depth cap settled 2026-11-24 (Tp band, Settled decisions).
-- **Samoa re-run running** (launched 2026-12-03 15:30, `tmp/run_chain.sh`, log `logs/chain.log`):
-  per-goal `WHACS_cal`, `dw`, Hs 0.05-14.5 m and Tp 2-25 s (Ofa 1990 and Val 1991 reach 14.2 m at the
-  goals); 2026-11-16 run kept as `*_2026-11-16`. "MAIN RESULTS DONE" after 09-12 (previous run ~19 h),
-  then 08b and the 2018 wind-on run. Then 10b, publish.
+- **Samoa re-run running** (relaunched 2026-12-03 19:51 from 05, `tmp/run_chain.sh start`, log
+  `logs/chain.log`): per-goal `WHACS_cal`, `dw`, Hs 0.05-14.5 m and Tp 2-25 s (Ofa 1990 and Val 1991
+  reach 14.2 m at the goals), and the four USGS 2015 ADCPs as buoy sites (05 and 08 of the 15:30
+  launch kept as `*_pre-usgs`); 2026-11-16 run kept as `*_2026-11-16`. "MAIN RESULTS DONE" after
+  09-12 (previous run ~19 h), then 08b and the 2018 wind-on run. Then migrate to 09a/09b/10a, 10b,
+  publish. Dynamic year stays 2018 (Aunu'u only); the buoys validate the reconstruction over
+  every record (10: 2014-10 to 2018 with the CODEC level; after 2018 only `wl=0`).
 - **NewSouthWales**: ready, `tmp/run_chain.sh` (case README); dynamic year 2016.
 - **NorthCarolina**: parked (holdout sweep failed, 08 not run; case README).
 - Chains wait on the whole SLURM queue of the user: one case at a time.
