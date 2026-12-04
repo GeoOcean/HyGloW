@@ -145,6 +145,7 @@ def build_map(
     aoi: list[list[tuple[float, float]]] | None = None,
     isobaths: list[dict] | None = None,
     output_sites: pd.DataFrame | None = None,
+    swot: tuple[dict, pd.DataFrame] | None = None,
 ) -> go.Figure:
     fig = go.Figure()
 
@@ -188,6 +189,9 @@ def build_map(
                 hoverinfo="skip",
             )
         )
+
+    if swot is not None:
+        _add_swot_cells(fig, *swot)
 
     if output_sites is not None and not output_sites.empty:
         # Isobath sites split further by depth band ("5m", "10m", ...) so
@@ -304,6 +308,44 @@ def build_map(
         updatemenus=[_basemap_toggle_menu()],
     )
     return fig
+
+
+def _add_swot_cells(fig: go.Figure, geojson: dict, table: pd.DataFrame) -> None:
+    """SWOT validation cells: scored ones coloured by the bias of the first set
+    that scores them (reconstruction − SWOT), the rest grey with the reason."""
+    sets = [c.removeprefix("bias_") for c in table if c.startswith("bias_")]
+    bias = pd.Series(float("nan"), index=table.index)
+    for name in reversed(sets):
+        bias = table[f"bias_{name}"].combine_first(bias)
+
+    def describe(row: pd.Series) -> str:
+        lines = [f"<b>SWOT cell</b> {row['cell']} ({row['group']})", f"passes kept {int(row['kept'])}"]
+        if row["reason"]:
+            lines.append(f"not scored: {row['reason']}")
+        for name in sets:
+            if pd.notna(row.get(f"bias_{name}")):
+                lines.append(f"{name}: bias {row[f'bias_{name}']:+.2f} m, rmse {row[f'rmse_{name}']:.2f} m, "
+                             f"n {int(row[f'n_{name}'])}")
+        return "<br>".join(lines)
+
+    text = table.apply(describe, axis=1)
+    scored = bias.notna()
+    common = {"geojson": geojson, "featureidkey": "properties.cell", "marker": {"line": {"width": 0.3}},
+              "hovertemplate": "%{text}<extra></extra>"}
+    if (~scored).any():
+        fig.add_trace(go.Choroplethmap(
+            locations=table.loc[~scored, "cell"], z=[0] * int((~scored).sum()), text=text[~scored],
+            colorscale=[[0, "rgba(150,150,150,0.35)"], [1, "rgba(150,150,150,0.35)"]], showscale=False,
+            name="SWOT cells (not scored)", **common,
+        ))
+    if scored.any():
+        limit = max(float(bias[scored].abs().quantile(0.95)), 0.05)
+        fig.add_trace(go.Choroplethmap(
+            locations=table.loc[scored, "cell"], z=bias[scored], text=text[scored], colorscale="RdBu_r",
+            zmin=-limit, zmax=limit, marker_opacity=0.75, name="SWOT cells: bias",
+            colorbar={"title": {"text": "bias vs SWOT (m)"}, "thickness": 12, "len": 0.5},
+            **common,
+        ))
 
 
 def _hex_to_rgba(hex_color: str, alpha: float) -> str:

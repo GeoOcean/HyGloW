@@ -1,14 +1,14 @@
 {
- "hywaves_version": "0.16.0",
+ "hywaves_version": "0.19.0",
  "bluemath_tk": {
   "version": "1.3.dev49",
-  "commit": "e429cabc8c43a4fba24a967125587bcec138f9da",
-  "branch": "feature/more-hywaves",
+  "commit": "999e944d94e17d5e56b23e6605b27d70f021263a",
+  "branch": "feature/hywaves-swot",
   "dirty": false
  },
  "case": "Netherlands",
  "model": "snapwave",
- "published_at": "2026-11-06T12:15:34+00:00",
+ "published_at": "2026-12-03T18:24:36+00:00",
  "max_image_px": 2400,
  "book": true,
  "book_url": "/case-book/netherlands",
@@ -19,120 +19,120 @@
    "sha256": "9caae135475789f6384723f9c7f59411987744722e1cf9541bd123c5f2580f8d"
   },
   "buoy_validation/figures/buoy_AWG.png": {
-   "size": 538668,
-   "sha256": "d9aa568f71596171a07db15667d50d4c3b3d9909fc7564e7a9cc2763fd164caf"
+   "size": 916131,
+   "sha256": "5a7dbf905cdbdb7289922e9c1910b6199422baed1824735968b9c7a6c70b67fb"
   },
   "buoy_validation/figures/buoy_Amelander31.png": {
-   "size": 551575,
-   "sha256": "b49d9b25c7075e4668c6791f5c6e565d3b5811b8f451e0ea81fe674dcf88c966"
+   "size": 861010,
+   "sha256": "76a09c1dc7b0bb0481227de0063f727e30bf811c70f981a62fc7b41057508e6c"
   },
   "buoy_validation/figures/buoy_AmelanderZeegat_1_1.png": {
-   "size": 539659,
-   "sha256": "bbe69cfdc6d8c10b27baf18196b61970f170bb72b17aaa5d891768a7bff7263b"
+   "size": 853423,
+   "sha256": "de8d478ddb7fd3c4052f6787aaee4eb17826f3dbce000a4ef2030f12a1547199"
   },
   "buoy_validation/figures/buoy_Brouwershavensegat.png": {
-   "size": 483417,
-   "sha256": "03230d5e97260662cdae0fa1a585eb56f027d8cbfaf6a1c0fb3404cdf441d2a0"
+   "size": 802303,
+   "sha256": "f09f45cc6f5b20e1428effa862157f77946d3720e64e53953e2e972793e50d83"
   },
   "buoy_validation/figures/buoy_CadzandBoei.png": {
-   "size": 592228,
-   "sha256": "853e6f3ffc2fcddf500b56c69948475a0a2f12c503dd21b12217c95bda938894"
+   "size": 964955,
+   "sha256": "21260c131fcdb9d3a16306d7d986c1068ae1da7d40a6bf3cccbecac393ccda89"
   },
   "buoy_validation/figures/buoy_Deurlo.png": {
-   "size": 534260,
-   "sha256": "351b2f93469483b3dfecee22c2efb2657a81d9270aeab0a7cf32dcf3dc501162"
+   "size": 873227,
+   "sha256": "b463befe16f433448e420d52ca29664b21e153c72d98488d0f341374140d4a19"
   },
   "buoy_validation/figures/buoy_EierlandseGat.png": {
-   "size": 617517,
-   "sha256": "ad6bf60afaf6b244de5c35acac33d40ea6ef9c4e6da4e139f2778d67e7350a56"
+   "size": 890863,
+   "sha256": "c75f45efe01886bd67defabc390caf84779e69a16ef84a8d3c2f6662a0422ced"
   },
   "buoy_validation/figures/buoy_EurogeulDWE.png": {
-   "size": 461008,
-   "sha256": "1d4e18e3dc1b451f2a4286438c4a740ea121ea535afcec99b0a23d699900722b"
+   "size": 764135,
+   "sha256": "6b5e682c9787dcc541f05a9ec80b98b331cc6ddf7cb0cceb64229a670801b814"
   },
   "buoy_validation/figures/buoy_EurogeulE13.png": {
-   "size": 483205,
-   "sha256": "1eb428d161897bcd363ebed2d0cf41d185a1be90a495b146af3c7bf412c9f6a3"
+   "size": 775267,
+   "sha256": "73aad749537796e6b85b9ad748f3281644fa561735ca46ea320f695ad909c970"
   },
   "buoy_validation/figures/buoy_EurogeulE5.png": {
-   "size": 457279,
-   "sha256": "878c262facc12a13a47753daa404dbeef84563db06e84c16380661ffe1fe27eb"
+   "size": 733987,
+   "sha256": "ce8a1721215fbc44276c59b6853d37e55d50271df4faef19eedc6e213e6bbc78"
   },
   "buoy_validation/figures/buoy_Europlatform.png": {
-   "size": 638488,
-   "sha256": "ebfa7e13c894acf783c37b0074b8d876bc90247edfcd5d9d3fa893668d9717fe"
+   "size": 975416,
+   "sha256": "344e55a7646c251a5525bcfdfb4405ac7617d02cf68f94d6d47d416482ddefc2"
   },
   "buoy_validation/figures/buoy_GoereeLichteiland.png": {
-   "size": 507493,
-   "sha256": "df413aa97798a1f980d6b5da06d90b05fc30534cfe4f9ce522af36a1ff3f2f15"
+   "size": 792798,
+   "sha256": "ceee05d7efd2254ed1bafb0451e26b2a5c92e24004bd67e8e432c14518ec7cd4"
   },
   "buoy_validation/figures/buoy_IJgeul.png": {
-   "size": 472833,
-   "sha256": "e8450e7f1762aa174e0a3e8d5297a17cd86fafae06b070e54a204f53c2990d1f"
+   "size": 750237,
+   "sha256": "0b6525d6b7ef83d40664ac4ce0c412ab89cf166a4966b53ed414d0ec754cf2dc"
   },
   "buoy_validation/figures/buoy_IJgeulStroommeetpaal.png": {
-   "size": 513045,
-   "sha256": "b33d66fa0da7a075c1aabc7b3108935534e897115bfda1c4bdd739af4fbdb71b"
+   "size": 829205,
+   "sha256": "1b29fa093cd54371c8d1e99c2b9afcc4fbbe3bd1038c7f51ca99446b66b05b0e"
   },
   "buoy_validation/figures/buoy_IJmuidenMunitiestort_1.png": {
-   "size": 616709,
-   "sha256": "7e3ec2a9e2268fdde7eb2b3c6bd5c205bd6f2f402d44bc2ca495b7341ac74dff"
+   "size": 943082,
+   "sha256": "f6d05cab650350e9643270c010618e08e2cc0841167384804e63dd8dbfd76a92"
   },
   "buoy_validation/figures/buoy_L91.png": {
-   "size": 463412,
-   "sha256": "2f12e1bb9e496f0b2fe43d59775d82b7bc154665de53a60dd19fab8740172c1a"
+   "size": 803064,
+   "sha256": "d324e93de33352226c67f6fed25251638ddd9f6a607fe9507eb2a43168db9017"
   },
   "buoy_validation/figures/buoy_MeetboeiWEO1.png": {
-   "size": 446142,
-   "sha256": "3dd54a462ce92984df8126e4b90c3f3457af2df5dd13c4dbde37e2fb625df135"
+   "size": 744420,
+   "sha256": "cb8fd360b711df65c799810fecc8fe80545429d3c0308d0a131ac2f12fdaeb93"
   },
   "buoy_validation/figures/buoy_PettenMeetraai01.png": {
-   "size": 424159,
-   "sha256": "ccf628110bd4cbc652978835569eb5907b95667f9a04da499d2c2ad0f7a7431d"
+   "size": 668599,
+   "sha256": "856711e9fe24354e15ea38730e75c50e44f94ac2d8b5ad505686d6143f6939f1"
   },
   "buoy_validation/figures/buoy_Q1.png": {
-   "size": 605499,
-   "sha256": "c51e79bb74e9794231fe12fe149286c9b8996969b11360b2d8a2c8ada7eb5dc0"
+   "size": 948020,
+   "sha256": "784c037ee5e57bd702b3c16a872e8075b6d4c76639c89bbdbbf6379275fefcc2"
   },
   "buoy_validation/figures/buoy_ScheurWest.png": {
-   "size": 461913,
-   "sha256": "8e81071bab9b4c3b0a57fa9e2e147a096b49cc579124d405e7c4fb6f3cb79f89"
+   "size": 808940,
+   "sha256": "9b61d3a066622c54f54c07ad67c9f1d7ba122c94328fe2b266d5250423946e58"
   },
   "buoy_validation/figures/buoy_SchiermonnikoogNoord.png": {
-   "size": 603414,
-   "sha256": "6186b7eb97eb29b9dc1becb23c92a066a9a28e9f2e44919eb2710df8eea77fa8"
+   "size": 959637,
+   "sha256": "e2a1b2a1fbc9b7e6fe0ca32d73b1e8d23f4bf0aad42feecc223674967951b562"
   },
   "buoy_validation/figures/buoy_SchiermonnikoogWestgat.png": {
-   "size": 563522,
-   "sha256": "e7166f495d8c0b8e350d2c54b8decd30085904d672863647058aaef5606f7598"
+   "size": 901307,
+   "sha256": "f3beeef1533816a096b0d4bf5196be3c249e711df701f31bb92d83610c1f713c"
   },
   "buoy_validation/figures/buoy_Schouwenbank.png": {
-   "size": 632906,
-   "sha256": "2abfb5d784f2dcd6ca279db2ba6f43fe5ec80ec0735b1c4978f7dbaa3c3dcfe8"
+   "size": 976839,
+   "sha256": "b22d0a38b698359b19cdcd5b64c485538eb28bcc63e228a91b45dca011772c80"
   },
   "buoy_validation/figures/buoy_StortemelkWest.png": {
-   "size": 528044,
-   "sha256": "140ebc75fd8050196672e0a80937bf4fbba5443d1cfdc153f44315a633eae999"
+   "size": 881223,
+   "sha256": "7902f6ea898374e6b5bb12d17fa74d875d3a299e350df9dc1a1350cbf5b3bb02"
   },
   "buoy_validation/figures/buoy_WestereemsWest.png": {
-   "size": 590951,
-   "sha256": "8d5531ce7766996d95719f913fd1a4f87d2cce92be5b8993dc846da283071b29"
+   "size": 969665,
+   "sha256": "6222bbbbf94e18aebf225fec66c6f1ff2b876289f852e3807aac2658de6a5707"
   },
   "buoy_validation/figures/buoy_WielingenNoord.png": {
-   "size": 465213,
-   "sha256": "e233063f42dfb6e17cd7617e5553a5024e7b859904329483edfc9cf3c691fc1a"
+   "size": 792228,
+   "sha256": "cd416144e46ac28dc0207d68e49706dfb2dbdee32e7d7fbe3cbb92637f8e2786"
   },
   "buoy_validation/figures/buoy_zdv8-2d-MMND.png": {
-   "size": 449243,
-   "sha256": "74e2ba86917fc83afe59f26bb4520fd5e2378b107dc8d0590cae497505126c32"
+   "size": 737836,
+   "sha256": "78ca014362743b1fc5652b35067db493b59c2f4b0d97b3b54c7b2bbeb58e4646"
   },
   "buoy_validation/onshore_summary_2013-01-01-2013-12-31.csv": {
-   "size": 73475,
-   "sha256": "2f9ca5262e21aeafc0b27484fb3192d48919253cfaecaee8cca0c18da622fd62"
+   "size": 73452,
+   "sha256": "9a838df5fdf16f1d8667083affcaa8a0e948636c2bfe2637b9d7e67ac191b97e"
   },
   "case.json": {
-   "size": 6567,
-   "sha256": "cc277ae006a91b395874d65d8d606a3ceaa1dedfd4ba066265552928953646e0"
+   "size": 7644,
+   "sha256": "213c7517fedac98db7303cd0b90ee5b964dd5bdfa52094e39c2f51c6252e5cf2"
   },
   "goals.json": {
    "size": 8432,
@@ -143,24 +143,32 @@
    "sha256": "181f4fe17bbf2514a561954ac7e25c671058f4215713fdf45e88d1e31400e1cc"
   },
   "gui_figures/fig02_map_comparison.png": {
-   "size": 3765861,
-   "sha256": "a4456b297ec9ac841850286cf0297fdc7811a7441e1a7b7855d062cfe60d9bb0"
+   "size": 3720096,
+   "sha256": "3400dbd0d1613b06735ed8c6f193e711d3c460b9f3a2dae681ac22ec4636fb0f"
   },
   "gui_figures/fig03_metamodel.png": {
-   "size": 899610,
-   "sha256": "1eab21ccbec3ffe699a0ce59e13ac89b13dc5226fb7628aba857b784a8026888"
+   "size": 902619,
+   "sha256": "a1830642e88371f755c316a07e3fc009fbd9c87de6c946a59d1d02405e69e40b"
   },
   "gui_figures/fig04_spectra_reconstruction.png": {
-   "size": 966292,
-   "sha256": "de5e3269a640aaaa9a9f1c914a231a61afa3cc24f71b84cb7c469c4332d00afe"
+   "size": 966451,
+   "sha256": "fe3a7bc0f9023000b2da4c965d3b98581998944185d3424a5dededcb6e2046f4"
   },
   "isobaths.json": {
    "size": 30034,
    "sha256": "d17496d4b9293819aceb4ecd9ed65c74ed0ba3114f414cf5eaf916f9e35a0e0f"
   },
+  "metamodel_validation/linear_summation_buoys_2013.csv": {
+   "size": 26318,
+   "sha256": "7ae4c51549f0a85395f86a1e37a64ef7dc7210ab7b5b437e2844ed99dff5dfd0"
+  },
+  "metamodel_validation/linear_summation_deenhaag_2013.csv": {
+   "size": 813,
+   "sha256": "fbdc93ae66834468ce30d7808554742975872593c26433873ec6f56b7e670f07"
+  },
   "metamodel_validation/linear_summation_isobaths_2013.csv": {
-   "size": 2329,
-   "sha256": "8ed38a33b1082c6960c9f076f87ffd302059793a211f21afcfece307cc534e65"
+   "size": 2124,
+   "sha256": "f255492af94372a4ba08bd32f1490b14833a13c9441d4817e2f6f5f8d2f28b36"
   },
   "observations.json": {
    "size": 18542,
@@ -170,16 +178,60 @@
    "size": 166908,
    "sha256": "db2be32eac0f95a006d775129929bff17a27faebd90d005f479b64681354f754"
   },
+  "swot_validation/buoys/buoy_metrics.csv": {
+   "size": 32846,
+   "sha256": "d1a75cfd989fb942357b1e98ee3244c418106ee5ecabc764bf6ef211fa4a236a"
+  },
+  "swot_validation/buoys/metrics_cells.csv": {
+   "size": 28343,
+   "sha256": "3dd35e676c78f7a1c79136f8ba234bdbbb6474c726c04f40a1d1c66a549ab2b2"
+  },
+  "swot_validation/buoys/metrics_groups.csv": {
+   "size": 12885,
+   "sha256": "d716ce41947d94866fdaf6fc1d732ab3f6e0b75ccd7dcd560282cfe64a51e040"
+  },
+  "swot_validation/cells.csv": {
+   "size": 131352,
+   "sha256": "f6f1b08491f5e8ef34b5f658e060f09014f5050ad2552bde23db5acb12c0eeb6"
+  },
+  "swot_validation/cells.geojson": {
+   "size": 686157,
+   "sha256": "650b477c41e2ecc6a4d2b6da442148921d2a3e3be866c354cf62bdcdf7dcc0e3"
+  },
+  "swot_validation/deenhaag/metrics_cells.csv": {
+   "size": 52271,
+   "sha256": "b7f6d115629098c8584efb2886efbe2291def3af177de68f1b9791ac2825b7d4"
+  },
+  "swot_validation/deenhaag/metrics_groups.csv": {
+   "size": 7815,
+   "sha256": "76e164e73e210cb95e28076226fe994fc7f59d40a407912f52aba45f6e981972"
+  },
+  "swot_validation/isobaths/buoy_metrics.csv": {
+   "size": 16060,
+   "sha256": "1fd90b88740a5ee8e2207871c86ad9f009dad540c5383b35c1aee39aa3be6397"
+  },
+  "swot_validation/isobaths/metrics_cells.csv": {
+   "size": 831468,
+   "sha256": "3d8013a615c75aada3321e4667aeeb2aad9b6761d5793b30f9c8d639600da869"
+  },
+  "swot_validation/isobaths/metrics_groups.csv": {
+   "size": 15656,
+   "sha256": "67bbe122dea173622caf21af97bec3ca4984edb296932f35656839620451ed52"
+  },
+  "swot_validation/settings.json": {
+   "size": 623,
+   "sha256": "4c39995fd269918f481ff69e1246d3f764746cca436928e52244cbfec8a69b98"
+  },
   "validation_metrics.csv": {
-   "size": 1906989,
-   "sha256": "9d21cb4c6de4de9d16f91085d0783878a9156c16bf1b20622ee9b96fb52c8aaf"
+   "size": 1910027,
+   "sha256": "bd61c014f612a6120480fe78fc66f85fa9dd986eb8c61b8f598513a876ac68cd"
   }
  },
  "sources": {
   "Netherlands.json": {
-   "size": 6567,
-   "mtime_ns": 1793967150000000000,
-   "sha256": "cc277ae006a91b395874d65d8d606a3ceaa1dedfd4ba066265552928953646e0"
+   "size": 7644,
+   "mtime_ns": 1796238936000000000,
+   "sha256": "213c7517fedac98db7303cd0b90ee5b964dd5bdfa52094e39c2f51c6252e5cf2"
   },
   "inputs/Goals/Netherlands_Goals.json": {
    "size": 8432,
@@ -227,319 +279,384 @@
    "sha256": "797a230813eb276309cedcaa4ae1953dd15f40a55aa67b3d6e653648f35aecf7"
   },
   "outputs/goal_01/buoys/validation_metrics.csv": {
-   "size": 172129,
-   "mtime_ns": 1793716087000000000,
-   "sha256": "563cbf3210081e0cdad7fdbb7917a7206cd6d5011d157c7f621571fe5fc4e9b0"
+   "size": 172771,
+   "mtime_ns": 1796250348000000000,
+   "sha256": "ba9eeacb21db33a5112d267e0215389fc30d314f13f220fc79ed8616a7685667"
   },
   "outputs/goal_01/deenhaag/validation_metrics.csv": {
-   "size": 4555,
-   "mtime_ns": 1793716104000000000,
-   "sha256": "5c2ae5d3d11a06561933dd4efe7c8c460ddbe9910272510c3a87d57cfc2f33c2"
+   "size": 4602,
+   "mtime_ns": 1796250372000000000,
+   "sha256": "f1d2c0cfe88be7efceff1f42e22a5eb44ac9a8676eb62174663445184c2192f8"
   },
   "outputs/goal_01/isobaths/validation_metrics.csv": {
-   "size": 12950,
-   "mtime_ns": 1793716101000000000,
-   "sha256": "91e7a984ad6431f01a1e08249ec29c42ba350f4605c660fc23f49b2045811026"
+   "size": 13055,
+   "mtime_ns": 1796250368000000000,
+   "sha256": "412b0aa240b50e5c8751dee0ae1ababfd3e026336449aa799fc71f546640482d"
   },
   "outputs/goal_02/buoys/validation_metrics.csv": {
-   "size": 172481,
-   "mtime_ns": 1793716112000000000,
-   "sha256": "dd7a57941087856330ada47cdf9d3e0d5fc6e9fd42db3db421f34982ad3431fd"
+   "size": 172642,
+   "mtime_ns": 1796250379000000000,
+   "sha256": "bceef3362c3ee91739a44947ca548dd9fb4dd9732aef3719a73d2fec54f7ffed"
   },
   "outputs/goal_02/deenhaag/validation_metrics.csv": {
-   "size": 4574,
-   "mtime_ns": 1793716129000000000,
-   "sha256": "f9e97166539b3852fe9b288677145525af389ce98af743562b190529fa811e1a"
+   "size": 4606,
+   "mtime_ns": 1796250401000000000,
+   "sha256": "1cca98637056da35e704b3eddbb12d8403dfb89c376391689d90700277fff740"
   },
   "outputs/goal_02/isobaths/validation_metrics.csv": {
-   "size": 12979,
-   "mtime_ns": 1793716125000000000,
-   "sha256": "bc35862d720a38b12337244959df81b2379813914c7a85c3d25812162690529e"
+   "size": 12995,
+   "mtime_ns": 1796250397000000000,
+   "sha256": "1e134a7f0bc994e46ab5338edd3a6666a22871d53572fb4ef48e9be1affcf52e"
   },
   "outputs/goal_03/buoys/validation_metrics.csv": {
-   "size": 172166,
-   "mtime_ns": 1793716136000000000,
-   "sha256": "3d6a032a1b6a7490ac2c10f082d8ff72cb3d0242306d802412ea201d6d08c75d"
+   "size": 172456,
+   "mtime_ns": 1796250411000000000,
+   "sha256": "8c8fee2c9cd49c9f447c8066d56ba8a6689c11a0aa9436140824ef9cbf0dc75a"
   },
   "outputs/goal_03/deenhaag/validation_metrics.csv": {
-   "size": 4579,
-   "mtime_ns": 1793716158000000000,
-   "sha256": "d13af510ecaf94f300fee5ba4e46858808bdf41a31db3819d7927fbbb0f69996"
+   "size": 4570,
+   "mtime_ns": 1796250435000000000,
+   "sha256": "89654672e3a96efb99d3f4f942a1076c59e02e15c240132d91ba6559ae93162e"
   },
   "outputs/goal_03/isobaths/validation_metrics.csv": {
-   "size": 12960,
-   "mtime_ns": 1793716154000000000,
-   "sha256": "aa049c1140b8706e70d2cbaac346e651c824c12b632a9efd640ed311ea66e3dc"
+   "size": 12982,
+   "mtime_ns": 1796250430000000000,
+   "sha256": "efae21ee425836333d30e5e913e2661f7092df6fadba3131be564176c137efb7"
   },
   "outputs/goal_04/buoys/validation_metrics.csv": {
-   "size": 172084,
-   "mtime_ns": 1793716165000000000,
-   "sha256": "5a3611b6b8f051baf55ff499985218de857a8a40ed8f70167ed0772087632bf8"
+   "size": 172481,
+   "mtime_ns": 1796250448000000000,
+   "sha256": "aed6b05d39f6dba8121d5ff6760378b51ea184e4aa385791b71e759d8e3180d8"
   },
   "outputs/goal_04/deenhaag/validation_metrics.csv": {
-   "size": 4577,
-   "mtime_ns": 1793716183000000000,
-   "sha256": "df612427bb253554a8e625fadd5d3d154e021cd83f3838757eb90215a34aae82"
+   "size": 4582,
+   "mtime_ns": 1796250472000000000,
+   "sha256": "336b71ae494640dc5bddb505fc3d83956c1b49e0044bbad398ed356575933668"
   },
   "outputs/goal_04/isobaths/validation_metrics.csv": {
-   "size": 12954,
-   "mtime_ns": 1793716179000000000,
-   "sha256": "ad1e17bc3916354d4a7bbe5d3e147d4ff22b303b51f9d32d1af43424fe2ddf59"
+   "size": 12999,
+   "mtime_ns": 1796250468000000000,
+   "sha256": "932fdc06ec3c694c583be031c458fb691e7af4a32a89611f6215341654adda48"
   },
   "outputs/goal_05/buoys/validation_metrics.csv": {
-   "size": 171937,
-   "mtime_ns": 1793716191000000000,
-   "sha256": "da4fa46998343f20888522f864101b5c092de400c6fd1ae2ee210cb06ca7504d"
+   "size": 172480,
+   "mtime_ns": 1796250480000000000,
+   "sha256": "6af91bc1b81a0193a1567d5a7456ad7889e8f50faa86b09d78c13d06d3fd1577"
   },
   "outputs/goal_05/deenhaag/validation_metrics.csv": {
-   "size": 4562,
-   "mtime_ns": 1793716211000000000,
-   "sha256": "246fa1d7f6274e3097936774baeccf804a1e59772ecba4d3cb6bd44946bba44a"
+   "size": 4589,
+   "mtime_ns": 1796250502000000000,
+   "sha256": "001e910a9262e218b1f1d660aade67347e505ecf5b71747eab611ea04c26062a"
   },
   "outputs/goal_05/isobaths/validation_metrics.csv": {
-   "size": 12947,
-   "mtime_ns": 1793716207000000000,
-   "sha256": "bac20144ceeece684a6e3dfb043f3430d1c4d22c32096e1d9907f03ce1598a2b"
+   "size": 12990,
+   "mtime_ns": 1796250498000000000,
+   "sha256": "312ce679580080de0ea839ffe39c28aed48c5b069ee2b20508990cc563d8aadd"
   },
   "outputs/goal_06/buoys/validation_metrics.csv": {
-   "size": 172149,
-   "mtime_ns": 1793716219000000000,
-   "sha256": "899a92666ccb7f260c804d2bf63676bb6b406b8c22895d94f26438351bf07eb9"
+   "size": 172276,
+   "mtime_ns": 1796250512000000000,
+   "sha256": "c8325eaea894e0f9c80904181d637fcc31fb4c10873a3d0389e3aea79393b6bd"
   },
   "outputs/goal_06/deenhaag/validation_metrics.csv": {
-   "size": 4576,
-   "mtime_ns": 1793716238000000000,
-   "sha256": "c50be89f19307d9ecf77f4c3c5878ea70c35bcdb315f9afca90c54a89b706405"
+   "size": 4574,
+   "mtime_ns": 1796250536000000000,
+   "sha256": "8d7f65f52c9bce67ebc70604b3f56a84468e421e3f7a6b023d5cb0f16ae3d90c"
   },
   "outputs/goal_06/isobaths/validation_metrics.csv": {
-   "size": 13002,
-   "mtime_ns": 1793716235000000000,
-   "sha256": "ee63f67c9497b9fbaafc85ab5625789b82fe75784f2b9087b5c847b404a046cd"
+   "size": 13020,
+   "mtime_ns": 1796250531000000000,
+   "sha256": "1139e9d9ae8d10193242d64dee9e2fd033394dc74ea065396a73c12777ee4518"
   },
   "outputs/goal_07/buoys/validation_metrics.csv": {
-   "size": 172189,
-   "mtime_ns": 1793716247000000000,
-   "sha256": "bd72aba6f0955e726fc67f5721b45157fc1df1bc3dc46bb5f079ad736e721877"
+   "size": 172219,
+   "mtime_ns": 1796250543000000000,
+   "sha256": "81db7383132b1d415f829907945388524754e532c916fe5dc183ce7712e0034a"
   },
   "outputs/goal_07/deenhaag/validation_metrics.csv": {
-   "size": 4568,
-   "mtime_ns": 1793716266000000000,
-   "sha256": "2fc3d921ff3973886222e1ff2e7c05a8d883f5915fa22e0fc4e559d0d9856773"
+   "size": 4577,
+   "mtime_ns": 1796250566000000000,
+   "sha256": "ca4eec4e7981cec792ff59d5d2e96278602c22b9934ea9a62d2f48ba9049f265"
   },
   "outputs/goal_07/isobaths/validation_metrics.csv": {
-   "size": 12968,
-   "mtime_ns": 1793716262000000000,
-   "sha256": "16962fbb98ea4e0ab990cb7a437dc51ca740eaa953edba0045c4a748a13b6f47"
+   "size": 12992,
+   "mtime_ns": 1796250562000000000,
+   "sha256": "d507288ab69edcbaa050d3a921d07fb575f5da089461c3d6bf34d7782cb0ca8e"
   },
   "outputs/goal_08/buoys/validation_metrics.csv": {
-   "size": 172157,
-   "mtime_ns": 1793716278000000000,
-   "sha256": "3b85be0d5343918ad000ef3c00d6ef8a9d73dab08408e508c524899205bc1292"
+   "size": 172306,
+   "mtime_ns": 1796250575000000000,
+   "sha256": "d10d1c4e5c6cbbcb31e019a84bbdd97d395b7f57a5651ea35ed0d9c101910030"
   },
   "outputs/goal_08/deenhaag/validation_metrics.csv": {
-   "size": 4581,
-   "mtime_ns": 1793716298000000000,
-   "sha256": "180314a6ffbac4917ce83387b3cb83118e7b9a99906a93a4e7da95592b6af821"
+   "size": 4588,
+   "mtime_ns": 1796250600000000000,
+   "sha256": "9baae3939666e874bd32fab3f58324c6f2d5da502a6f7004ba2ef3c1f65c6e0d"
   },
   "outputs/goal_08/isobaths/validation_metrics.csv": {
-   "size": 12956,
-   "mtime_ns": 1793716293000000000,
-   "sha256": "5291233ef35ffc5cb83a8a4170f79e49316ce4bbe7eca413ea6d8a82349605f7"
+   "size": 12993,
+   "mtime_ns": 1796250595000000000,
+   "sha256": "1dbeeda29776468a73301eb9a667bd012ff2622149f5b9dcc696f1f0b0dfa30d"
   },
   "outputs/goal_09/buoys/validation_metrics.csv": {
-   "size": 172208,
-   "mtime_ns": 1793716306000000000,
-   "sha256": "c8ca7fbbf2957884558d2687b8e0c927ef1535edcfab6523ae4ee4257f28246f"
+   "size": 172375,
+   "mtime_ns": 1796250608000000000,
+   "sha256": "0ff720160bf76e33a2668380284f33694436fad016485d902bb8608538969688"
   },
   "outputs/goal_09/deenhaag/validation_metrics.csv": {
-   "size": 4572,
-   "mtime_ns": 1793716324000000000,
-   "sha256": "3522d4672efb5a9d42d24101f984aea20f57baf2e5d401edfb44c0a934c92f8d"
+   "size": 4577,
+   "mtime_ns": 1796250632000000000,
+   "sha256": "2c35f185ba260d8d7e162f5bb29a530956de06ee1735791c1fa0262671d525d7"
   },
   "outputs/goal_09/isobaths/validation_metrics.csv": {
-   "size": 12947,
-   "mtime_ns": 1793716320000000000,
-   "sha256": "d250801597bb844b97b3052bee1537c504435794929ed0948eb84837f0383d18"
+   "size": 13015,
+   "mtime_ns": 1796250627000000000,
+   "sha256": "cd6874ee09a92b62ad9a5310cb6963827ff9e0c64a323ceabc1c4e7c2f93354e"
   },
   "outputs/goal_10/buoys/validation_metrics.csv": {
-   "size": 173485,
-   "mtime_ns": 1793716332000000000,
-   "sha256": "12a2409403f898197db18277b5dcd47810f507867208d703d01e996922e181b5"
+   "size": 173550,
+   "mtime_ns": 1796250640000000000,
+   "sha256": "be7210e192722c8e62acf2798d0fc28839be216cafc528951c1c19dc19ec1741"
   },
   "outputs/goal_10/deenhaag/validation_metrics.csv": {
-   "size": 4609,
-   "mtime_ns": 1793716351000000000,
-   "sha256": "4be31ba07079c7494a342b47d93e9643d21724886f9031d518b4afa8f8f8a10b"
+   "size": 4614,
+   "mtime_ns": 1796250665000000000,
+   "sha256": "aa8a82a655392e7f5cc05d3d2d458f9a13b40b9140952672a9049068e95e3924"
   },
   "outputs/goal_10/isobaths/validation_metrics.csv": {
-   "size": 13075,
-   "mtime_ns": 1793716347000000000,
-   "sha256": "f8831a36322f451e01ca3ac2ff57ba05c5a057644cee06a725d0272fd4358437"
+   "size": 13038,
+   "mtime_ns": 1796250659000000000,
+   "sha256": "f9097ba798cb39e87debc498745749b87a9bb7f21b9748738c97f763cf14de6e"
+  },
+  "outputs/metamodel_validation/linear_summation_buoys_2013.csv": {
+   "size": 26318,
+   "mtime_ns": 1796284019000000000,
+   "sha256": "7ae4c51549f0a85395f86a1e37a64ef7dc7210ab7b5b437e2844ed99dff5dfd0"
+  },
+  "outputs/metamodel_validation/linear_summation_deenhaag_2013.csv": {
+   "size": 813,
+   "mtime_ns": 1796284019000000000,
+   "sha256": "fbdc93ae66834468ce30d7808554742975872593c26433873ec6f56b7e670f07"
   },
   "outputs/metamodel_validation/linear_summation_isobaths_2013.csv": {
-   "size": 2329,
-   "mtime_ns": 1793743714000000000,
-   "sha256": "8ed38a33b1082c6960c9f076f87ffd302059793a211f21afcfece307cc534e65"
+   "size": 2124,
+   "mtime_ns": 1796284019000000000,
+   "sha256": "f255492af94372a4ba08bd32f1490b14833a13c9441d4817e2f6f5f8d2f28b36"
   },
   "outputs/buoy_validation/onshore_summary_2013-01-01-2013-12-31.csv": {
-   "size": 73475,
-   "mtime_ns": 1793965649000000000,
-   "sha256": "2f9ca5262e21aeafc0b27484fb3192d48919253cfaecaee8cca0c18da622fd62"
+   "size": 73452,
+   "mtime_ns": 1796284364000000000,
+   "sha256": "9a838df5fdf16f1d8667083affcaa8a0e948636c2bfe2637b9d7e67ac191b97e"
   },
   "outputs/buoy_validation/figures/buoy_AWG.png": {
-   "size": 538668,
-   "mtime_ns": 1793965654000000000,
-   "sha256": "d9aa568f71596171a07db15667d50d4c3b3d9909fc7564e7a9cc2763fd164caf"
+   "size": 599046,
+   "mtime_ns": 1796284369000000000,
+   "sha256": "e8d8b89888d3cc7d184c62eb87e26eb07cffcbe2f20c49fab39a7972f09b3671"
   },
   "outputs/buoy_validation/figures/buoy_Amelander31.png": {
-   "size": 551575,
-   "mtime_ns": 1793965655000000000,
-   "sha256": "b49d9b25c7075e4668c6791f5c6e565d3b5811b8f451e0ea81fe674dcf88c966"
+   "size": 586296,
+   "mtime_ns": 1796284370000000000,
+   "sha256": "da93c20afbb594454442958970f3172681fe78d18ea747bdc919d7e613d6f81c"
   },
   "outputs/buoy_validation/figures/buoy_AmelanderZeegat_1_1.png": {
-   "size": 539659,
-   "mtime_ns": 1793965656000000000,
-   "sha256": "bbe69cfdc6d8c10b27baf18196b61970f170bb72b17aaa5d891768a7bff7263b"
+   "size": 583791,
+   "mtime_ns": 1796284372000000000,
+   "sha256": "4afdec4675cc55761256901ad2575275ebc1dc9eb9117fe3b7dfe424325368f4"
   },
   "outputs/buoy_validation/figures/buoy_Brouwershavensegat.png": {
-   "size": 483417,
-   "mtime_ns": 1793965657000000000,
-   "sha256": "03230d5e97260662cdae0fa1a585eb56f027d8cbfaf6a1c0fb3404cdf441d2a0"
+   "size": 538983,
+   "mtime_ns": 1796284374000000000,
+   "sha256": "d3fd5077408a49c9afcd067b32eed80e66af36c1e65eb59ba572b5b61dd64872"
   },
   "outputs/buoy_validation/figures/buoy_CadzandBoei.png": {
-   "size": 592228,
-   "mtime_ns": 1793965658000000000,
-   "sha256": "853e6f3ffc2fcddf500b56c69948475a0a2f12c503dd21b12217c95bda938894"
+   "size": 650708,
+   "mtime_ns": 1796284376000000000,
+   "sha256": "c6de483b43857d27607eb245511f3d368a91eeceeff9b05ede14390751ca90b6"
   },
   "outputs/buoy_validation/figures/buoy_Deurlo.png": {
-   "size": 534260,
-   "mtime_ns": 1793965659000000000,
-   "sha256": "351b2f93469483b3dfecee22c2efb2657a81d9270aeab0a7cf32dcf3dc501162"
+   "size": 599476,
+   "mtime_ns": 1796284377000000000,
+   "sha256": "ac12185570ac4cb25084f4d6c9970020f8c73708cedc9c766df3dd2e1c176fd1"
   },
   "outputs/buoy_validation/figures/buoy_EierlandseGat.png": {
-   "size": 617517,
-   "mtime_ns": 1793965661000000000,
-   "sha256": "ad6bf60afaf6b244de5c35acac33d40ea6ef9c4e6da4e139f2778d67e7350a56"
+   "size": 633152,
+   "mtime_ns": 1796284380000000000,
+   "sha256": "e0bafb873f74e836847ad6c11d53059b3b4406330484317ae38a8e6aa2b63986"
   },
   "outputs/buoy_validation/figures/buoy_EurogeulDWE.png": {
-   "size": 461008,
-   "mtime_ns": 1793965662000000000,
-   "sha256": "1d4e18e3dc1b451f2a4286438c4a740ea121ea535afcec99b0a23d699900722b"
+   "size": 534051,
+   "mtime_ns": 1796284381000000000,
+   "sha256": "e6d8c9f719adf7424135373583c4bdbae612dfd39eeef40b288f24ac57542dec"
   },
   "outputs/buoy_validation/figures/buoy_EurogeulE13.png": {
-   "size": 483205,
-   "mtime_ns": 1793965663000000000,
-   "sha256": "1eb428d161897bcd363ebed2d0cf41d185a1be90a495b146af3c7bf412c9f6a3"
+   "size": 524915,
+   "mtime_ns": 1796284382000000000,
+   "sha256": "2eca3e5ee75b227c80b5d553cf562d4507a0dfc100e9c47c02977505578d20c7"
   },
   "outputs/buoy_validation/figures/buoy_EurogeulE5.png": {
-   "size": 457279,
-   "mtime_ns": 1793965663000000000,
-   "sha256": "878c262facc12a13a47753daa404dbeef84563db06e84c16380661ffe1fe27eb"
+   "size": 500043,
+   "mtime_ns": 1796284384000000000,
+   "sha256": "715f06eb04deaa2bb5aed858d40f67d1866f83654785af71d34f283bd475b6c3"
   },
   "outputs/buoy_validation/figures/buoy_Europlatform.png": {
-   "size": 638488,
-   "mtime_ns": 1793965665000000000,
-   "sha256": "ebfa7e13c894acf783c37b0074b8d876bc90247edfcd5d9d3fa893668d9717fe"
+   "size": 709179,
+   "mtime_ns": 1796284386000000000,
+   "sha256": "e7b9f19fdb6ce96b7314d91f1a13133f26b36406bbb98ab88a131a8fdc077a81"
   },
   "outputs/buoy_validation/figures/buoy_GoereeLichteiland.png": {
-   "size": 507493,
-   "mtime_ns": 1793965666000000000,
-   "sha256": "df413aa97798a1f980d6b5da06d90b05fc30534cfe4f9ce522af36a1ff3f2f15"
+   "size": 540808,
+   "mtime_ns": 1796284387000000000,
+   "sha256": "34cdfdbb8b4637dbe9cb620315bb87530536c45ba04321c50a2ac049630223b7"
   },
   "outputs/buoy_validation/figures/buoy_IJgeul.png": {
-   "size": 472833,
-   "mtime_ns": 1793965666000000000,
-   "sha256": "e8450e7f1762aa174e0a3e8d5297a17cd86fafae06b070e54a204f53c2990d1f"
+   "size": 509848,
+   "mtime_ns": 1796284388000000000,
+   "sha256": "ca3dc76eff9714218c637ce8d38a35ede293e2625c071c8f0f332be28c7df3a3"
   },
   "outputs/buoy_validation/figures/buoy_IJgeulStroommeetpaal.png": {
-   "size": 513045,
-   "mtime_ns": 1793965667000000000,
-   "sha256": "b33d66fa0da7a075c1aabc7b3108935534e897115bfda1c4bdd739af4fbdb71b"
+   "size": 560092,
+   "mtime_ns": 1796284390000000000,
+   "sha256": "f33539e4dcd4c0e40e40413388b366f916c9300edb7486a91a72e6d588186fff"
   },
   "outputs/buoy_validation/figures/buoy_IJmuidenMunitiestort_1.png": {
-   "size": 616709,
-   "mtime_ns": 1793965669000000000,
-   "sha256": "7e3ec2a9e2268fdde7eb2b3c6bd5c205bd6f2f402d44bc2ca495b7341ac74dff"
+   "size": 668259,
+   "mtime_ns": 1796284392000000000,
+   "sha256": "fb604ee3bd9c67aeda8ff929f56108d7391ac7b91000f2e6f3998792d421b4e0"
   },
   "outputs/buoy_validation/figures/buoy_L91.png": {
-   "size": 463412,
-   "mtime_ns": 1793965670000000000,
-   "sha256": "2f12e1bb9e496f0b2fe43d59775d82b7bc154665de53a60dd19fab8740172c1a"
+   "size": 518553,
+   "mtime_ns": 1796284393000000000,
+   "sha256": "f01db27afeb4264e646fb5b387bb1972c37741c99dc02b3bb6aae3286c9d2f1d"
   },
   "outputs/buoy_validation/figures/buoy_MeetboeiWEO1.png": {
-   "size": 446142,
-   "mtime_ns": 1793965670000000000,
-   "sha256": "3dd54a462ce92984df8126e4b90c3f3457af2df5dd13c4dbde37e2fb625df135"
+   "size": 487002,
+   "mtime_ns": 1796284395000000000,
+   "sha256": "fa1e0c8a3db1993b1058389d40997819c364c9807119774178dd15f247ccc877"
   },
   "outputs/buoy_validation/figures/buoy_PettenMeetraai01.png": {
-   "size": 424159,
-   "mtime_ns": 1793965671000000000,
-   "sha256": "ccf628110bd4cbc652978835569eb5907b95667f9a04da499d2c2ad0f7a7431d"
+   "size": 444247,
+   "mtime_ns": 1796284396000000000,
+   "sha256": "fcdc4d95f418b13adc1803876f18b4ccc7249da25e049e511280bd17683df201"
   },
   "outputs/buoy_validation/figures/buoy_Q1.png": {
-   "size": 605499,
-   "mtime_ns": 1793965673000000000,
-   "sha256": "c51e79bb74e9794231fe12fe149286c9b8996969b11360b2d8a2c8ada7eb5dc0"
+   "size": 688050,
+   "mtime_ns": 1796284398000000000,
+   "sha256": "72d539cca88b8648f713de828e51bdfc1da4fa447a3c7b038074ec4f31cb0450"
   },
   "outputs/buoy_validation/figures/buoy_ScheurWest.png": {
-   "size": 461913,
-   "mtime_ns": 1793965673000000000,
-   "sha256": "8e81071bab9b4c3b0a57fa9e2e147a096b49cc579124d405e7c4fb6f3cb79f89"
+   "size": 555642,
+   "mtime_ns": 1796284399000000000,
+   "sha256": "695862bfb432d2cc68b7bee906e4f6935ebfefb46f0ea78ec871876266b14180"
   },
   "outputs/buoy_validation/figures/buoy_SchiermonnikoogNoord.png": {
-   "size": 603414,
-   "mtime_ns": 1793965675000000000,
-   "sha256": "6186b7eb97eb29b9dc1becb23c92a066a9a28e9f2e44919eb2710df8eea77fa8"
+   "size": 664385,
+   "mtime_ns": 1796284401000000000,
+   "sha256": "a249f8e94588bbe44525d8ad6f3d3e077993b22a1a413fd677b309e91fcc3edd"
   },
   "outputs/buoy_validation/figures/buoy_SchiermonnikoogWestgat.png": {
-   "size": 563522,
-   "mtime_ns": 1793965676000000000,
-   "sha256": "e7166f495d8c0b8e350d2c54b8decd30085904d672863647058aaef5606f7598"
+   "size": 621771,
+   "mtime_ns": 1796284404000000000,
+   "sha256": "88a2655e1b454cfe63dd0c0ede86de5972fc09b960feed3c5f9f706c7f34790f"
   },
   "outputs/buoy_validation/figures/buoy_Schouwenbank.png": {
-   "size": 632906,
-   "mtime_ns": 1793965678000000000,
-   "sha256": "2abfb5d784f2dcd6ca279db2ba6f43fe5ec80ec0735b1c4978f7dbaa3c3dcfe8"
+   "size": 691317,
+   "mtime_ns": 1796284406000000000,
+   "sha256": "94fb34d4972e20d15df1a2fdca0fa524c0068ac571756e3538e8de99d25cec50"
   },
   "outputs/buoy_validation/figures/buoy_StortemelkWest.png": {
-   "size": 528044,
-   "mtime_ns": 1793965679000000000,
-   "sha256": "140ebc75fd8050196672e0a80937bf4fbba5443d1cfdc153f44315a633eae999"
+   "size": 608688,
+   "mtime_ns": 1796284408000000000,
+   "sha256": "0927d15f68bf2c88d7c7255b524bc62f3aa8d94412a6be03655f128625f5c0d9"
   },
   "outputs/buoy_validation/figures/buoy_WestereemsWest.png": {
-   "size": 590951,
-   "mtime_ns": 1793965681000000000,
-   "sha256": "8d5531ce7766996d95719f913fd1a4f87d2cce92be5b8993dc846da283071b29"
+   "size": 658489,
+   "mtime_ns": 1796284410000000000,
+   "sha256": "66436d7107eb507ab0d3bf6aa8e9bfa74d216be69309550d5bc4aa19f9e0e15a"
   },
   "outputs/buoy_validation/figures/buoy_WielingenNoord.png": {
-   "size": 465213,
-   "mtime_ns": 1793965682000000000,
-   "sha256": "e233063f42dfb6e17cd7617e5553a5024e7b859904329483edfc9cf3c691fc1a"
+   "size": 528717,
+   "mtime_ns": 1796284411000000000,
+   "sha256": "64009c722d9e9743a276ab9d450fd0bfdfd9c20547a0aaa01b25ffdd4557a26b"
   },
   "outputs/buoy_validation/figures/buoy_zdv8-2d-MMND.png": {
-   "size": 449243,
-   "mtime_ns": 1793965683000000000,
-   "sha256": "74e2ba86917fc83afe59f26bb4520fd5e2378b107dc8d0590cae497505126c32"
+   "size": 483136,
+   "mtime_ns": 1796284413000000000,
+   "sha256": "c70d9b8fd8dc98374501a78da3a69b26dc938c93cfe0131c1e741aa7a88f5848"
+  },
+  "outputs/swot_validation/cells.geojson": {
+   "size": 686157,
+   "mtime_ns": 1796221534000000000,
+   "sha256": "650b477c41e2ecc6a4d2b6da442148921d2a3e3be866c354cf62bdcdf7dcc0e3"
+  },
+  "outputs/swot_validation/cells.csv": {
+   "size": 131352,
+   "mtime_ns": 1796221534000000000,
+   "sha256": "f6f1b08491f5e8ef34b5f658e060f09014f5050ad2552bde23db5acb12c0eeb6"
+  },
+  "outputs/swot_validation/settings.json": {
+   "size": 623,
+   "mtime_ns": 1796221534000000000,
+   "sha256": "4c39995fd269918f481ff69e1246d3f764746cca436928e52244cbfec8a69b98"
+  },
+  "outputs/swot_validation/buoys/metrics_cells.csv": {
+   "size": 28343,
+   "mtime_ns": 1796221538000000000,
+   "sha256": "3dd35e676c78f7a1c79136f8ba234bdbbb6474c726c04f40a1d1c66a549ab2b2"
+  },
+  "outputs/swot_validation/deenhaag/metrics_cells.csv": {
+   "size": 52271,
+   "mtime_ns": 1796221539000000000,
+   "sha256": "b7f6d115629098c8584efb2886efbe2291def3af177de68f1b9791ac2825b7d4"
+  },
+  "outputs/swot_validation/isobaths/metrics_cells.csv": {
+   "size": 831468,
+   "mtime_ns": 1796221538000000000,
+   "sha256": "3d8013a615c75aada3321e4667aeeb2aad9b6761d5793b30f9c8d639600da869"
+  },
+  "outputs/swot_validation/buoys/metrics_groups.csv": {
+   "size": 12885,
+   "mtime_ns": 1796221539000000000,
+   "sha256": "d716ce41947d94866fdaf6fc1d732ab3f6e0b75ccd7dcd560282cfe64a51e040"
+  },
+  "outputs/swot_validation/deenhaag/metrics_groups.csv": {
+   "size": 7815,
+   "mtime_ns": 1796221539000000000,
+   "sha256": "76e164e73e210cb95e28076226fe994fc7f59d40a407912f52aba45f6e981972"
+  },
+  "outputs/swot_validation/isobaths/metrics_groups.csv": {
+   "size": 15656,
+   "mtime_ns": 1796221538000000000,
+   "sha256": "67bbe122dea173622caf21af97bec3ca4984edb296932f35656839620451ed52"
+  },
+  "outputs/swot_validation/buoys/buoy_metrics.csv": {
+   "size": 32846,
+   "mtime_ns": 1796221539000000000,
+   "sha256": "d1a75cfd989fb942357b1e98ee3244c418106ee5ecabc764bf6ef211fa4a236a"
+  },
+  "outputs/swot_validation/isobaths/buoy_metrics.csv": {
+   "size": 16060,
+   "mtime_ns": 1796221538000000000,
+   "sha256": "1fd90b88740a5ee8e2207871c86ad9f009dad540c5383b35c1aee39aa3be6397"
   },
   "outputs/gui_figures/fig01_domain.png": {
    "size": 1664447,
-   "mtime_ns": 1793967172000000000,
+   "mtime_ns": 1796284443000000000,
    "sha256": "181f4fe17bbf2514a561954ac7e25c671058f4215713fdf45e88d1e31400e1cc"
   },
   "outputs/gui_figures/fig02_map_comparison.png": {
-   "size": 5765068,
-   "mtime_ns": 1793967210000000000,
-   "sha256": "ab989654527f2f1103c8f47fd18f54eae0aa84124510e6e93376751de1b1a214"
+   "size": 5696063,
+   "mtime_ns": 1796284491000000000,
+   "sha256": "9d637dfae7cc26fbf353435e0e394e4f577ea53e1214474efa3ac75c725ad737"
   },
   "outputs/gui_figures/fig03_metamodel.png": {
-   "size": 777250,
-   "mtime_ns": 1793967216000000000,
-   "sha256": "bfe1e74e50b4f2d44c85e245775283eaf805d3cd5d41252ae1049d52926a61f8"
+   "size": 771078,
+   "mtime_ns": 1796284497000000000,
+   "sha256": "44de1008ce01073deda9782c22cee8d742bdc9b35773369eb43597c2299fe8f4"
   },
   "outputs/gui_figures/fig04_spectra_reconstruction.png": {
-   "size": 733478,
-   "mtime_ns": 1793967226000000000,
-   "sha256": "48b447c287ed3631cf65619fcd1299f4eb01f05d648e60b96293c0f0d8a25028"
+   "size": 733616,
+   "mtime_ns": 1796284567000000000,
+   "sha256": "2448375c79a77290f2f1c612b73301f0f302815f153cdfce59dc5c31587a9ca9"
   }
  },
  "source_patterns": [
@@ -547,6 +664,13 @@
   "outputs/metamodel_validation/*.csv",
   "outputs/buoy_validation/*_summary_*.csv",
   "outputs/buoy_validation/figures/*.png",
+  "outputs/swot_validation/cells.geojson",
+  "outputs/swot_validation/cells.csv",
+  "outputs/swot_validation/settings.json",
+  "outputs/swot_validation/set_ranking.csv",
+  "outputs/swot_validation/*/metrics_cells.csv",
+  "outputs/swot_validation/*/metrics_groups.csv",
+  "outputs/swot_validation/*/buoy_metrics.csv",
   "outputs/gui_figures/*.png"
  ]
 }

@@ -13,13 +13,15 @@ python app.py            # http://localhost:8050
 The landing page is a world map with every case's area; click one to open
 its maps and the validation tabs (holdout, linear summation, buoys, final
 plots, report). The same map draws and exports a new area of interest as a
-shapefile for `inputs/AoI_Polygons/`. Earlier versions of a case
+shapefile for `inputs/AoI_Polygons/`. The case map also shows the SWOT
+validation cells (notebook 10b) when the bundle has them, coloured by the bias
+of the reconstruction against SWOT. Earlier versions of a case
 (`portal_<tag>/`, from `python -m hywaves snapshot`) appear in the case
 dropdown.
 
 ## Add a case
 
-1. Run its notebooks 06, 09, 10 and 12 (their save cells), then
+1. Run its notebooks 06, 09, 10, 10b and 12 (their save cells), then
    `python -m hywaves publish {Case}/` and commit `{Case}/portal/`.
 2. Add it to `catalog/cases.yaml` (`case_dir`, `continent`, authors;
    optionally `metamodel.mda_candidate`, the MDA size the tabs show, default

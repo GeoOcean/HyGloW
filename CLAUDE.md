@@ -14,7 +14,7 @@ and water level) validate the sum. No wind in the reconstruction.
 | Repo / path | Role |
 | --- | --- |
 | `hywaves/` | One module per command (`start`, `validate` = the case rules, `publish`, `snapshot`, `update`), `common.py`, `cli.py`, the case `template/` (canonical) |
-| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: parked |
+| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: parked. `Tyndall/`: planned (README only) |
 | `GUI/` | Dash results explorer, reads only `{Case}/portal/` |
 | `deck/` | Slide deck (GitHub Pages) built from the `portal/` bundles |
 | `~/BlueMath_tk` | **bluemath_tk**: all generic code (`waves/hywaves/`, `waves/{altimetry,calibration}`, wrappers `wrappers/{snapwave,swan}/` = `_wrapper/_utils/_plots.py`) |
@@ -28,7 +28,6 @@ and water level) validate the sum. No wind in the reconstruction.
 | `hywaves/README.md` | The method (physics in one page), resources and timings table, commands |
 | `hywaves/RECONSTRUCTION.md` | How the reconstruction uses the machine, the store, buoy timings, open points |
 | `hywaves/WIND.md` | Wind: what was tried, the numbers, the options (the one doc with numbers) |
-| `hywaves/SWOT_VALIDATION_PLAN.md` | Plan (not built): SWOT KaRIn validation of the reconstruction; removed when built |
 | `<Case>/README.md` | One line per notebook, the JSON keys, case-only notes and how to resume runs |
 | `*/numerical_tests/README.md` | Model-setup tests (Netherlands: templates, SnapWave vs SWAN; Samoa: linear sum vs dynamic) |
 | `Netherlands/dashboard/README.md` | The 2013 dashboard and the first-iteration conclusions |
@@ -42,8 +41,10 @@ and water level) validate the sum. No wind in the reconstruction.
   tasks and 20000 job records (bigger runs in `OFFSET` blocks). SWAN: one serial `swan.exe` per
   task (module `swan/4151`; MPI misplaces `BOUNDSPEC ... VARIABLE PAR` on unstructured grids).
   SnapWave: module `snapwave/b663c81-wind2` (boundary spectra centred on each point's
-  direction; the default since 2026-11-16), loaded by name in the case JSON. Draft upstream
-  issue: `/lustre/geocean/WORK/users/javiert/software/snapwave/upstream_issue.md`.
+  direction; the default since 2026-11-16), loaded by name in the case JSON. Upstream
+  (danoroelvink/SnapWave), in `/lustre/geocean/WORK/users/javiert/software/snapwave/`: the
+  PR `upstream/` branch `perpoint-boundary-direction` (text `pr_perpoint_direction.md`, tests
+  `pr_tests/`) and the follow-up issue `upstream_issue.md`.
 - `/lustre/geocean/WORK` has two pools; if writes fail with a full disk, check `lfs df` and
   `lfs getstripe -d` (NorthCarolina README).
 - Heavy data (`*.nc`, `*.zarr`, `*.tiff`, `*_CASES_*`, `outputs/`, `logs/`, `tmp/`) is
@@ -97,15 +98,15 @@ cd GUI && python app.py                              # http://localhost:8050
 ## How a case works
 
 - Notebooks run from the case folder; `utils.config` loads `<Case>/<Case>.json` on import
-  (`PATHS`, `SIMULATIONS`, `METAMODEL`, `FORCING`, `SATELLITE`, `resolve()`, `load_goals()`,
+  (`PATHS`, `SIMULATIONS`, `METAMODEL`, `FORCING`, `SATELLITE`, `SWOT`, `resolve()`, `load_goals()`,
   `open_offshore_waves()`); restart the kernel after editing the JSON. No hard-coded paths.
 - Pipeline: 01 topobathy (GEBCO, optionally merged with local sources) -> 02 mesh -> 03
   observations + output sites -> 04 goals -> 05 training cases -> 06 fit + holdout -> 07a
   offshore (`07a_Offshore_WHACS`: `utils/whacs.py` reads the goal nodes from the archive
   `/lustre/geocean/DATA/CSIRO/WHACS/global-smc`, 1979 to 2026-01, ~1 min/year with 16 workers;
   or ERA5) -> 07b satellite calibration -> 07c CODEC water level (ends 2018) + ERA5 wind ->
-  08 dynamic runs (08b storms and maps) -> 09 linear sum vs dynamic -> 10 buoys -> 11 spectra
-  -> 12 GUI figures. Save cells of 06/09/10/12 write the `outputs/` that `publish` bundles.
+  08 dynamic runs (08b storms and maps) -> 09a breaking ceiling check (SnapWave) -> 09b linear sum vs
+  dynamic -> 10a buoys -> 10b SWOT -> 11 spectra -> 12 GUI figures. Save cells of 06/09b/10a/10b/12 write the `outputs/` that `publish` bundles.
   Long chains are case scripts in `<Case>/tmp/run_*.sh` (the case README says which).
 - Conventions: directions nautical, coming-from, clockwise; goal `angles` = `[left, right]`
   (left may be negative across North); goal ids are string ints. **Metrics reference first**
@@ -137,6 +138,16 @@ cd GUI && python app.py                              # http://localhost:8050
 - **Validation** (`utils/validation.py`): holdout `validate` / `sweep_all`; `compare(reference,
   estimate)` -> `Comparison`; Hs pairs outside 0-15 m are dropped. Site metadata:
   `geometry.site_meta`; ok buoys: `onshore_sites.list_snapwave_buoy_sites()`.
+- **SWOT validation** (`utils/swot.py`, `swot` block; generic parts in
+  `bluemath_tk.waves.altimetry`: `altimeter_in_box`, `swot_nadir`, `screen_with_nadir`,
+  `SquareGrid`, `grid_passes`). 07b section 6: KaRIn within `goal_radius_km` of each goal
+  node vs raw and calibrated hindcast. 10b: fixed `cell_km` (2 km = the pixel) UTM grid;
+  only cells with ok nodes of `swot.sets` are kept; per cell and pass the KaRIn pixels whose
+  centre falls in it (median), cached in `tmp/swot/` (independent of model, MDA, set); per
+  set the `node_statistic` of the reconstruction (bulk, `wl=0`, cap as configured) at the
+  cell's nodes at the pass time; baseline = offshore at the nearest goal. Per-cell bias,
+  pooled RMSE (one pixel is noisy); buoy cells give SWOT vs buoy too; `set_ranking` on shared
+  cells. `outputs/swot_validation/` (pairs stay out of the portal).
 
 ## Settled decisions (why: `numerical_tests/`, notebooks, the dashboard)
 
@@ -162,18 +173,35 @@ cd GUI && python app.py                              # http://localhost:8050
 - *Satellite calibration* (07b, IMOS passes, one median per pass): per goal, step 1 the
   Mínguez 2011 directional energy fit (sea/swell x 16 sectors), step 2 a `QuantileMapping`
   with a constant offset beyond the goal's tail quantile (`tail_quantile_for`, 5 passes above
-  it). Judge it on the deep buoys (07b section 5), never on the passes; per goal is not judged
-  yet (independent check with SWOT: plan step A). Use quantiles, not bins of observed Hs.
+  it). Judge it on the deep buoys (07b section 5) and per goal on SWOT KaRIn (07b section 6),
+  never on the IMOS passes. Use quantiles, not bins of observed Hs.
 - *ERA5 partition periods*: Tp / Tm-1,0 per case from hours with one dominant partition.
 - *Depth cap*: Hs <= ceiling(Tp) x depth (ceiling = highest Hs/h of the training cases whose
   boundary Tp is in the band of the summed sea's Tp, `depth_cap.TP_BANDS`; depth = mesh depth
   + mean goal level); the store keeps the plain sum, `reconstruct` returns the capped one. Not from the dynamic runs: one year does
   not reach every site's ceiling (leave-one-storm-out cut Xaver at 20 m). Not the mean of the
-  breaking cases: circular, and few training cases break at 10-20 m.
+  breaking cases: circular, and few training cases break at 10-20 m. Not a per-site formula of the
+  local steepness (Netherlands `09a_Breaking`, 2026-12-03): it falls with s almost everywhere and
+  matches the bands (at a site, s and Hs/h move together for a Tp: same information), but the
+  per-site fits are noisy and need Hs to compute s. Samoa (`max_steepness` 0.06, 2026-12-04): it
+  falls with s only where breaking is common (5 m, Apia); deeper, and at short Tp everywhere, both
+  ceilings are the edge of the training range, not breaking, but the cap only acts at 5 m and Apia
+  and brings the sum closer to the dynamic run there (09b). The ceiling is SnapWave's (Hmax = `gamma` x h
+  on Hrms, `gammax` hard limit, Baldock dissipation ∝ 1/T, γ inside it at every Hs): swell vs
+  wind sea only through T. `tanh` borrows Battjes and Stive's shape, not their quantity (their γ
+  is a model parameter against offshore s0).
 - *Wind*: not in the reconstruction; dynamic-run forcing only (`_wind-on`/`_wind-off`/
   `_wind-only`). If added: a wind-only term damped by the sea already there (`hywaves/WIND.md`).
-- *SWOT KaRIn*: some quality-0 passes read 4-8 m in 2 m seas; screen each pass against the
-  SWOT nadir of the same pass (IMOS satellite `SWOT`) before using it (plan, BlueMath notebooks).
+- *SWOT KaRIn*: some quality-0 passes read 4-8 m in 2 m seas (flag and pixel spread do not
+  show it). Every KaRIn value is screened against the SWOT nadir of the same pass (IMOS
+  satellite `SWOT`, 1 Hz within 100 km and 15 min, median): dropped if higher than it by more
+  than max(0.75 m, 25 %); one-sided (near the coast KaRIn is rightly lower than the nadir
+  offshore); real storms pass. Reproduces the BlueMath notebooks at the Cantabrian node. A
+  grid cell where more than `max_screened` (25 %) of its passes fail is not scored at all:
+  KaRIn reads persistently high there (reef and surf cells in Samoa). KaRIn reads +0.2-0.3 m
+  high below 1 m Hs; the first ~2 km from the coast are masked (5 m isobath mostly empty).
+  Grid cells, not circles around sites: no thinning, no shared pixels, one method for
+  isobaths, polygons and buoys.
 
 ## Reference
 
@@ -185,12 +213,16 @@ hindcast key, optional `archive` = local archive 07a reads); `outputs/goal_*/<se
 validation_metrics.csv` (`goal, metamodel, mda_candidate, group, variable, n, bias, rmse,
 r2`); the `metamodel`, `simulations` (bounds, `max_steepness`, model block,
 `output_sites_config`, `min_depth`), `forcing`, `satellite` blocks; the sites CSV (present,
-grid matches, every set selector names ok sites); `portal/` staleness.
+grid matches, every set selector names ok sites); the `swot` block (keys, `sets` are
+metamodel sets, `offshore` entries exist: a gap until 07b) and `outputs/swot_validation/`
+(`cells.csv`, `*/metrics_groups.csv` columns); `portal/` staleness.
 
 **`portal/`** (`publish`): `case.json`, `goals.json`, `observations.json`, `aoi.geojson`,
 `isobaths.json`, `output_sites.json` (ok non-buoy sites), `validation_metrics.csv`,
 `metamodel_validation/`, `buoy_validation/` (`*_summary_*.csv`, prefix `onshore`/`offshore` =
-the GUI's buoy type; `figures/<site>.png`), `gui_figures/` (fig01-fig04), `book/` (Jupyter
+the GUI's buoy type; `figures/<site>.png`), `swot_validation/` (`cells.geojson`, `cells.csv`,
+`settings.json`, `set_ranking.csv`, `<set>/metrics_cells.csv`, `metrics_groups.csv`,
+`buoy_metrics.csv`; the GUI case map draws the cells), `gui_figures/` (fig01-fig04), `book/` (Jupyter
 Book, git-ignored, copied to the server by hand), `manifest.json` (`hywaves_version`,
 `bluemath_tk`, `case`, `model`, `published_at`, `skipped`, `files`, `sources`). Missing
 sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case manifest
@@ -198,20 +230,45 @@ sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case man
 {version, commit, branch, dirty}`, `notebooks`, `engine_files` (hashes of `utils/`). Cases
 carry no `tests/`.
 
-## Where we are (2026-11-24)
+## Where we are (2026-12-02)
 
-hywaves **0.18.0** on `main`; bluemath_tk on `feature/hywaves-depth-cap` (into `develop`).
+hywaves **0.19.0** on `feature/swot-validation`; bluemath_tk on `feature/hywaves-swot` (from
+`feature/hywaves-depth-cap`, into `develop`).
 
-- All three paper cases have WHACS 1979 to 2026-01 from the archive and the per-goal
-  `WHACS_cal` (07a/07b re-run 2026-11-23).
-- **Depth cap settled (2026-11-24)**: the training ceiling per Tp band (Settled decisions),
-  in the template and all three cases (`hywaves update`). No method item is open.
-- **Netherlands**: full re-run pending with the current setup (spreading clip, wind2, sector
-  360, ...): `tmp/run_chain.sh` (05 -> 06 || 08 -> 2013 reconstruction -> 08b-12). Then
-  `cd dashboard && python build_store.py` (every part: the 2013 cache it reads is from before
-  the re-run), snapshot + publish. Until then the dashboard store holds the previous 2013 runs,
-  migrated to the capped metamodel. Buoys have no `tm01`.
-- **Samoa**: re-run with the current setup finished 2026-11-16; check 08b-12, then publish.
+- **Netherlands re-run running** (launched 2026-12-02 20:25, `tmp/run_chain.sh`, log
+  `logs/chain.log`): current setup (wind2, sector 360, spreading clip) and new training bounds
+  (`max_steepness` 0.08, Hs 0.05-10.5 m, Tp 1-20 s). When it ends, `tmp/after_chain.sh` writes
+  `tmp/chain_summary.txt` (09b and 10a, new vs `outputs_sector180/`). Holdout dir/spr RMSE got
+  worse only in near-zero-Hs cases (Hs-weighted 2.6°/1.7°). Then `cd dashboard && python build_store.py`
+  (every part), snapshot + publish. Until then the dashboard store holds the previous 2013 runs.
+  Buoys have no `tm01`.
+- **Breaking settled (2026-12-03)**: the Tp-band cap stays (Settled decisions); `09a_Breaking`
+  is the check, in the template (`utils/breaking.py`; `dw` is in the joined case files, `POINT_VARS`). Notebooks `09` -> `09b`, `10` -> `10a` in the
+  template, Netherlands and NewSouthWales; Samoa migrates after its re-run (`hywaves update`, rename,
+  copy 09a); NorthCarolina (parked) keeps the old names.
+- **SnapWave upstream PR pushed (2026-12-02)** (per-point boundary direction + strict sector
+  check, commit 5afb281; text and tests above). Same results as the `b663c81-wind2` module at
+  `sector = 360` (that module = upstream without #14 + the two lines). Next: open the issue
+  (`upstream_issue.md`); after the merge, a module from the merged commit (keep wind2), then
+  the `setup` line in the template and case JSONs. Found on the way: with `upwindref = 1` the
+  directional grid is not periodic at `sector = 360` (seam at the mean direction + 180°), which
+  leaves the Samoa sum above the all-goals run on its own (issue point 1). The seam pulls down
+  the all-goals (dynamic) run, not the sum: seam-position sweep on one Samoa hour without
+  breaking or friction (`software/snapwave/pr_tests/seam_sweep.py`, `seam_results.txt`; in the
+  issue). So in Samoa part of "sum above dynamic" is a SnapWave artefact of the dynamic run:
+  the buoys are the referee there. The Netherlands boundary comes from one side (seam behind
+  the waves).
+- **SWOT validation built**, template and all three cases (07b section 6, 10b, `swot` block):
+  run 07b section 6 and 10b per case (the user launches 10b), then publish.
+- All three paper cases have WHACS 1979 to 2026-01 and the per-goal `WHACS_cal` (2026-11-23).
+  Depth cap settled 2026-11-24 (Tp band, Settled decisions).
+- **Samoa re-run running** (relaunched 2026-12-03 19:51 from 05, `tmp/run_chain.sh start`, log
+  `logs/chain.log`): per-goal `WHACS_cal`, `dw`, Hs 0.05-14.5 m and Tp 2-25 s (Ofa 1990 and Val 1991
+  reach 14.2 m at the goals), and the four USGS 2015 ADCPs as buoy sites (05 and 08 of the 15:30
+  launch kept as `*_pre-usgs`); 2026-11-16 run kept as `*_2026-11-16`. "MAIN RESULTS DONE" after
+  09-12 (previous run ~19 h), then 08b and the 2018 wind-on run. Then migrate to 09a/09b/10a, 10b,
+  publish. Dynamic year stays 2018 (Aunu'u only); the buoys validate the reconstruction over
+  every record (10: 2014-10 to 2018 with the CODEC level; after 2018 only `wl=0`).
 - **NewSouthWales**: ready, `tmp/run_chain.sh` (case README); dynamic year 2016.
 - **NorthCarolina**: parked (holdout sweep failed, 08 not run; case README).
 - Chains wait on the whole SLURM queue of the user: one case at a time.

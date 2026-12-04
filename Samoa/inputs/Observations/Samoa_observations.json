@@ -54,6 +54,78 @@
           -14.2965
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "USGS (wave ADCP, doi:10.5066/F7RN362H)",
+        "recording": "2015-02 to 2015-07",
+        "measured_depth": 18.2,
+        "name": "USGS AMS15M1, north Tutuila, American Samoa",
+        "instrument_id": "AMS15M1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -170.72353,
+          -14.27152
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "USGS (wave ADCP, doi:10.5066/F7RN362H)",
+        "recording": "2015-02 to 2015-07",
+        "measured_depth": 20.3,
+        "name": "USGS AMS15M2, north Tutuila, American Samoa",
+        "instrument_id": "AMS15M2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -170.70123,
+          -14.25071
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "USGS (wave ADCP, doi:10.5066/F7RN362H)",
+        "recording": "2015-02 to 2015-07",
+        "measured_depth": 19.8,
+        "name": "USGS AMS15M4, north Tutuila, American Samoa",
+        "instrument_id": "AMS15M4"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -170.66579,
+          -14.2454
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "USGS (wave ADCP, doi:10.5066/F7RN362H)",
+        "recording": "2015-02 to 2015-07",
+        "measured_depth": 19.0,
+        "name": "USGS AMS15M5, north Tutuila, American Samoa",
+        "instrument_id": "AMS15M5"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -170.64622,
+          -14.24697
+        ]
+      }
     }
   ]
 }

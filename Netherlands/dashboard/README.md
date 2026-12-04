@@ -2,8 +2,8 @@
 
 Every result of the Netherlands case for 2013 in one web app: buoys, offshore hindcasts
 (WHACS, WHACS_cal), the HyWaves linear sum (MDA 600, CODEC water level; bulk and spectral),
-the hourly SnapWave runs with and without ERA5 wind (SWAN too, for WHACS_cal) and their grid
-maps, the local wind sea (FetchyWaves) and the metamodel plus it, the
+the hourly SnapWave and SWAN runs with and without ERA5 wind (WHACS_cal only: the 2026-12-02
+re-run; the pages built on them offer that source) and their grid maps, the local wind sea (FetchyWaves) and the metamodel plus it, the
 metamodel training cases, the satellite calibration and the numerical tests.
 Case-only; the public results explorer is `GUI/` (it reads only `portal/`).
 

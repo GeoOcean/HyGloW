@@ -47,14 +47,15 @@ _KINDS = {
 #: Dynamic runs of notebook 08 (every hour, all goals): estimate kind -> (model, wind).
 DYNAMIC_KINDS = {"dyn_off": ("snapwave", False), "dyn_on": ("snapwave", True),
                  "swan_off": ("swan", False), "swan_on": ("swan", True)}
-#: Offshore sources with SWAN dynamic runs (SnapWave has every source).
-SWAN_OFFSHORE = ("WHACS_cal",)
+#: Offshore sources with dynamic runs (SnapWave and SWAN): the 2026-12-02 re-run made WHACS_cal only. The
+#: pages built on them (budget, wind, wind-only test, breaking) offer only these; the rest show every source.
+DYNAMIC_OFFSHORE = ("WHACS_cal",)
 #: Every estimate of the cube: key -> label, colour, line dash, kind, offshore source.
 ESTIMATES: dict[str, dict[str, str]] = {"buoy": {"label": "Buoy", "color": "#111111", "dash": "solid",
                                                  "kind": "buoy", "offshore": ""}}
 for _kind, (_label, _color, _dash) in _KINDS.items():
     for _off in OFFSHORE:
-        if _kind.startswith("swan") and _off not in SWAN_OFFSHORE:
+        if _kind in DYNAMIC_KINDS and _off not in DYNAMIC_OFFSHORE:
             continue
         ESTIMATES[f"{_kind}_{_off}"] = {"label": f"{_off} · {_label}", "color": _color, "dash": _dash,
                                        "kind": _kind, "offshore": _off}
@@ -90,7 +91,7 @@ _PLUS_WIND_ONLY = {"mm_bulk": ("#17becf", "#08519c"), "mm_spec": ("#8c564b", "#0
                    "dyn_off": ("#bcbd22", "#a63603")}
 #: Suffix of the estimates plus wind only -> (label, dash).
 _WIND_ONLY_SUFFIX = {"+wind_only": ("⊕ wind only", "dashdot"), "+damped": ("⊕ damped wind only", "solid")}
-for _off in OFFSHORE:
+for _off in DYNAMIC_OFFSHORE:
     for _kind, _colors in _PLUS_WIND_ONLY.items():
         for (_suffix, (_text, _dash)), _color in zip(_WIND_ONLY_SUFFIX.items(), _colors):
             WIND_ONLY[f"{_kind}_{_off}{_suffix}"] = {"label": f"{_off} · {_KINDS[_kind][0]} {_text}", "color": _color,
@@ -515,12 +516,12 @@ def hours_mask(offshore: str, *, months: list[int] | None = None, u10: tuple[flo
 
 def breaking_available() -> bool:
     """The ``breaking`` part: parameters, SnapWave's ``dw``/``zs`` in the cube and the training cases."""
-    return (STORE / "breaking" / "params.json").exists() and "dw" in _cube()[f"dyn_off_{OFFSHORE[0]}"]
+    return (STORE / "breaking" / "params.json").exists() and "dw" in _cube()[f"dyn_off_{DYNAMIC_OFFSHORE[0]}"]
 
 
 def goal_breaking_available() -> bool:
     """The ``goal_breaking`` part: each goal alone through SnapWave's breaking (``goals_{source}/dw, qb``)."""
-    return all(f"goals_{off}" in _cube() for off in OFFSHORE)
+    return all(f"goals_{off}" in _cube() for off in DYNAMIC_OFFSHORE)
 
 
 @lru_cache(maxsize=1)

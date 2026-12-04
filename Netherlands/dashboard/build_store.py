@@ -54,7 +54,7 @@ from utils import config as cfg  # noqa: E402
 from utils import metamodel as mm  # noqa: E402
 from utils import simulation as sim  # noqa: E402
 
-from data import COAST_REGIONS, DYNAMIC, DYNAMIC_KINDS, ESTIMATES, OFFSHORE, STORE, VARIABLES  # noqa: E402
+from data import COAST_REGIONS, DYNAMIC, DYNAMIC_KINDS, DYNAMIC_OFFSHORE, ESTIMATES, OFFSHORE, STORE, VARIABLES  # noqa: E402
 
 logger = logging.getLogger("hywaves.dashboard")
 CHUNK_TIME = 744
@@ -271,7 +271,7 @@ def build_goal_breaking(offshore: xr.Dataset) -> None:
     time_index = pd.DatetimeIndex(root.attrs["time"])
     columns = pd.Series(np.arange(len(root.attrs["sites"])), index=root.attrs["sites"])
     depth = pd.read_parquet(STORE / "sites.parquet").set_index("site")["depth"]
-    for off in OFFSHORE:
+    for off in DYNAMIC_OFFSHORE:
         resources = mm.reconstruction_resources(src.YEAR, src.MDA_N, metamodel="isobaths", spectral=False,
                                                 offshore_name=off, wl="forcing", recompute=True)
         dw = np.full((len(time_index), len(columns)), np.nan, dtype="float32")
@@ -312,10 +312,12 @@ def build_conditions(offshore: xr.Dataset) -> None:
     u10, u10dir = root["wind/u10"][:], root["wind/u10dir"][:]
     rad = np.deg2rad(u10dir)
     frames = []
-    for off in OFFSHORE:
-        h0 = root[f"dyn_off_{off}/hs"][:]
-        h1 = root[f"dyn_on_{off}/hs"][:]
-        d0 = root[f"dyn_off_{off}/dir"][:]
+    nan = np.full((len(time_index), len(sites)), np.nan)
+    for off in OFFSHORE:  # the columns from the dynamic runs are NaN for a source without them
+        dyn = off in DYNAMIC_OFFSHORE
+        h0 = root[f"dyn_off_{off}/hs"][:] if dyn else nan
+        h1 = root[f"dyn_on_{off}/hs"][:] if dyn else nan
+        d0 = root[f"dyn_off_{off}/dir"][:] if dyn else nan
         e20 = h0[:, iso20] ** 2
         w20 = np.deg2rad(d0[:, iso20])
         hs, tp, wd = (offshore[f"{off}_{v}"].values for v in ("hs", "tp", "dir"))
@@ -332,7 +334,7 @@ def build_conditions(offshore: xr.Dataset) -> None:
             "dir_off": np.rad2deg(np.arctan2(np.nansum(energy * np.sin(np.deg2rad(wd)), 1),
                                              np.nansum(energy * np.cos(np.deg2rad(wd)), 1))) % 360,
             "wl": np.nanmean(offshore["wl"].values, 1),
-            "wind_converged": np.isfinite(h1).any(1),
+            "wind_converged": np.isfinite(h1).any(1) if dyn else False,
         })
         for key in (k for k in DYNAMIC if ESTIMATES[k]["offshore"] == off and DYNAMIC_KINDS[ESTIMATES[k]["kind"]][0] == "swan"):
             wind = DYNAMIC_KINDS[ESTIMATES[key]["kind"]][1]
@@ -493,13 +495,14 @@ QUANTILE_PROBS = np.concatenate([np.linspace(0.01, 0.99, 99), [0.995, 0.999, 0.9
 
 def build_calibration() -> None:
     """
-    Satellite calibration per hindcast (``WHACS``, ``ERA5``): the 07b tables, the passes at each stage
+    Satellite calibration of ``WHACS`` (the hindcast re-fitted per goal, 2026-12-02; ERA5 kept the
+    older single map, so it is left out): the 07b tables, the passes at each stage
     (raw, directional, mapped), the 1979-2023 quantiles per goal, and the deep-buoy check.
     """
     out = STORE / "calibration"
     out.mkdir(exist_ok=True)
     rows = []
-    for raw, cal_name in (("WHACS", "WHACS_cal"), ("ERA5", "ERA5_cal")):
+    for raw, cal_name in (("WHACS", "WHACS_cal"),):
         folder = cfg.resolve(f"outputs/calibration/{raw}")
         if not folder.exists():
             continue
@@ -600,7 +603,7 @@ def main() -> None:
             PARTS[part]()
         manifest[part] = {"built": pd.Timestamp.now().isoformat(timespec="seconds"), "seconds": round(time.time() - t0)}
         logger.info("%s done in %.0f s", part, time.time() - t0)
-    manifest_path.write_text(json.dumps(manifest, indent=2))
+        manifest_path.write_text(json.dumps(manifest, indent=2))
 
 
 if __name__ == "__main__":

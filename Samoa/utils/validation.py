@@ -477,12 +477,12 @@ def _slug(label: str) -> str:
 
 
 def metamodel_validation_path(period: str, metamodel: str) -> Path:
-    """``outputs/metamodel_validation/linear_summation_{set}_{period}.csv`` (notebook 09)."""
+    """``outputs/metamodel_validation/linear_summation_{set}_{period}.csv`` (notebook 09b)."""
     return resolve("outputs/metamodel_validation") / f"linear_summation_{metamodel}_{_slug(period)}.csv"
 
 
 def buoy_validation_path(name: str, period_label: str) -> Path:
-    """``outputs/buoy_validation/{name}_summary_{period}.csv`` (notebook 10)."""
+    """``outputs/buoy_validation/{name}_summary_{period}.csv`` (notebook 10a)."""
     return resolve("outputs/buoy_validation") / f"{name}_summary_{_slug(period_label)}.csv"
 
 

@@ -23,21 +23,19 @@ forced with CODEC water level.
   recorded.
 - Offshore: WHACS and `WHACS_cal`. Only one deep buoy (Eden) is near a goal for the
   07b check, and there the calibration raises the mean bias while fixing the extreme
-  tail: one buoy, so the choice stays open (notebook 10 compares both).
+  tail: one buoy, so the choice stays open (notebook 10a compares both).
 - The 0.9.0 results are kept: `portal_v0-9-0/` (shown by the GUI as a version),
   `SnapWave_CASES_*_v0.9.0/`, `outputs_v0.9.0/`, `inputs/WHACS/processed/*_goal_v0.9.0.zarr`.
 
 ## Where it stands and what to do next
 
-**Status (2026-11-16, 22:30).** Migrated to hywaves 0.17 (template `utils/`, notebooks 03
-and 05-12, current JSON keys). Done: 03 (sites), 07a, 07b, the CODEC part of 07c. Nothing
-has been submitted: `tmp/after_northcarolina.sh`, which was to start the run after North
-Carolina, was stopped by hand when `/lustre/geocean/WORK` filled up (its log:
-`logs/after_northcarolina.log`).
+**Status (2026-12-02).** On the current template `utils/` and JSON keys. Done: 03 (sites),
+07a and 07b (WHACS 1979 to 2026-01 and `WHACS_cal`, 2026-11-23), the CODEC part of 07c.
+Nothing has been submitted.
 
-1. **Wait for North Carolina** to finish its run (its README) and for an empty SLURM
-   queue: `tmp/run_chain.sh` waits on every job of the user, and the two cases would
-   compete for the same slots.
+1. **Wait for an empty SLURM queue** (the Netherlands re-run, launched 2026-12-02):
+   `tmp/run_chain.sh` waits on every job of the user, and two cases would compete for the
+   same slots.
 2. **Make space** on `/lustre/geocean/WORK` (`lfs df -h /lustre/geocean/WORK`): the
    18,226 training cases will take about 34 GB, as North Carolina's did on a similar mesh.
    Where the space is: `/lustre/geocean/WORK` reports free space overall, but our folders
@@ -49,11 +47,11 @@ Carolina, was stopped by hand when `/lustre/geocean/WORK` filled up (its log:
    files go there; `lfs migrate -p SAS-HA <file>` moves existing ones).
 3. **Choose the offshore source** (`WHACS_cal` is set, see above). To use WHACS:
    `OFFSHORE` in `tmp/run_08.py`, `offshore_name` in `tmp/reconstruct_2016.py` and in
-   notebooks 08, 08b, 09, 11, 12, and `primary` in 10.
+   notebooks 08, 08b, 09b, 11, 12, and `primary` in 10a.
 4. **Launch the run** from this folder:
    `setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`
    It does 05 (18,226 training cases) -> 06 fit, with 08 (2016, hourly) alongside ->
-   reconstruction of 2016 (both sets, bulk and spectral) -> 08b, 09, 10, 11, 12.
+   reconstruction of 2016 (both sets, bulk and spectral) -> 08b, 09a, 09b, 10a, 11, 12.
    Progress in `logs/chain.log`, each step in `logs/chain_*.log`. North Carolina's 05
    took about 11.5 h for 14,770 cases on the free slots of the day.
 5. **Then**: `python -m hywaves publish NewSouthWales/` (the 0.9.0 portal stays as
@@ -76,19 +74,21 @@ were made (hywaves 0.9.0; not re-run, their code is older than `utils/`).
 | 06 | `06_Validate_Metamodel` | Fit and holdout check |
 | 07a | `07a_Offshore_WHACS` | WHACS at the goals (from the case's seapoint extract) |
 | 07a | `07a_Offshore_ERA5` | ERA5 waves at the goals |
-| 07b | `07b_Satellite_Calibration` | IMOS calibration -> `WHACS_cal` |
+| 07b | `07b_Satellite_Calibration` | IMOS calibration -> `WHACS_cal`; section 6: vs SWOT KaRIn |
 | 07c | `07c_Water_Level_and_Wind` | CODEC water level at the goals, ERA5 wind |
 | 08 | `08_Dynamic_Cases_Generation` | Hourly reference run of 2016 |
 | 08b | `08b_Storm_Maps` | The largest 2016 storms: dynamic maps vs the reconstruction and the buoys |
-| 09 | `09_Validate_Linear_Summation` | Reconstruction vs the reference run |
-| 10 | `10_Validate_Buoys` | Everything vs the buoys, 2000-2018 |
+| 09a | `09a_Breaking` | Breaking ceiling of the training cases against the local steepness: the check of the Tp-band cap |
+| 09b | `09b_Validate_Linear_Summation` | Reconstruction vs the reference run |
+| 10a | `10a_Validate_Buoys` | Everything vs the buoys, 2000-2018 |
+| 10b | `10b_Validate_SWOT` | Reconstruction vs SWOT KaRIn on 2 km cells, sets `isobaths`, `buoys` |
 | 11 | `11_Validate_Spectra` | Spectra at Byron Bay and Batemans Bay (July 2011) |
 | 12 | `12_Final_Plots` | Portal figures |
 
 ## JSON keys
 
 `paths` (AoI, the 50 m raster, mesh), `onshore_waves`, `offshore_waves` (`WHACS`,
-`WHACS_cal`), `satellite` (IMOS), `forcing` (ERA5 wind, CODEC water level),
+`WHACS_cal`), `satellite` (IMOS), `swot` (SWOT KaRIn validation), `forcing` (ERA5 wind, CODEC water level),
 `simulations` (SnapWave; `bounds` from WHACS and CODEC at the goals: Hs to 12 m,
 Tp 2.5-22 s, water level -1.25 to 1.5 m), `metamodel` (sets `buoys`, `isobaths`;
 `tm01` as a stat of the summed spectrum).

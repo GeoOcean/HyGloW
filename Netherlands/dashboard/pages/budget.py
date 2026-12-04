@@ -21,7 +21,7 @@ def layout(**_):
     if not data.available():
         return dbc.Alert("store/ is missing: run `python build_store.py`.", color="danger")
     left = ui.card("Hours", [
-        ui.dropdown("bd-source", list(data.OFFSHORE), "WHACS_cal", "Offshore source"),
+        ui.dropdown("bd-source", list(data.DYNAMIC_OFFSHORE), "WHACS_cal", "Offshore source"),
         ui.condition_filters("bd"),
         ui.dropdown("bd-part", PARTS + ["total (spectral − buoy)"], "missing wind (no wind − wind)", "Part on the map"),
     ])

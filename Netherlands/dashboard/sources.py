@@ -178,7 +178,7 @@ def swan_accuracy(offshore: str, wind: bool, times: pd.DatetimeIndex) -> pd.Seri
 
 def dynamic_sites() -> xr.Dataset:
     """Every site of the dynamic runs (isobaths, buoys, DeenHaag mesh nodes) with its metadata and the time axis."""
-    path = sim.cases_dir("dynamic", "snapwave", offshore="WHACS", wind=False) / f"Dynamic_Cases_{YEAR}.nc"
+    path = sim.cases_dir("dynamic", "snapwave", offshore="WHACS_cal", wind=False) / f"Dynamic_Cases_{YEAR}.nc"
     with xr.open_dataset(path) as ds:
         return ds.drop_vars(list(ds.data_vars)).load()
 

@@ -26,7 +26,7 @@ def layout(**_):
     if not data.available():
         return dbc.Alert("store/ is missing: run `python build_store.py`.", color="danger")
     top = dbc.Row([
-        dbc.Col(ui.dropdown("wd-source", list(data.OFFSHORE), "WHACS", "Offshore source"), md=2),
+        dbc.Col(ui.dropdown("wd-source", list(data.DYNAMIC_OFFSHORE), "WHACS_cal", "Offshore source"), md=2),
         dbc.Col(ui.dropdown("wd-quantity", [{"label": "added Hs (m)", "value": "hs"},
                                            {"label": "added energy, Hs² (m²)", "value": "energy"}], "hs", "Quantity"), md=2),
         dbc.Col(ui.labelled("ERA5 U10 at the site, for the per-direction panels (m/s)",
@@ -230,7 +230,7 @@ def per_direction(source, quantity, speed):
     bband = band[:, cols]
     bsec = wsec[:, cols]
     brows = {}
-    for off in data.OFFSHORE:
+    for off in data.DYNAMIC_OFFSHORE:
         e0 = data.field(f"dyn_off_{off}", "hs")[:, cols] - obs
         e1 = data.field(f"dyn_on_{off}", "hs")[:, cols] - obs
         both = np.isfinite(e0) & np.isfinite(e1) & bband
