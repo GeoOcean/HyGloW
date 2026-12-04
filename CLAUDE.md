@@ -183,7 +183,10 @@ cd GUI && python app.py                              # http://localhost:8050
   breaking cases: circular, and few training cases break at 10-20 m. Not a per-site formula of the
   local steepness (Netherlands `09a_Breaking`, 2026-12-03): it falls with s almost everywhere and
   matches the bands (at a site, s and Hs/h move together for a Tp: same information), but the
-  per-site fits are noisy and need Hs to compute s. The ceiling is SnapWave's (Hmax = `gamma` x h
+  per-site fits are noisy and need Hs to compute s. Samoa (`max_steepness` 0.06, 2026-12-04): it
+  falls with s only where breaking is common (5 m, Apia); deeper, and at short Tp everywhere, both
+  ceilings are the edge of the training range, not breaking, but the cap only acts at 5 m and Apia
+  and brings the sum closer to the dynamic run there (09b). The ceiling is SnapWave's (Hmax = `gamma` x h
   on Hrms, `gammax` hard limit, Baldock dissipation ∝ 1/T, γ inside it at every Hs): swell vs
   wind sea only through T. `tanh` borrows Battjes and Stive's shape, not their quantity (their γ
   is a model parameter against offshore s0).
