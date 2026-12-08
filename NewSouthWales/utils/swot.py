@@ -548,9 +548,10 @@ def buoy_pairs(pairs: pd.DataFrame) -> pd.DataFrame:
     """
     nodes, _ = cell_nodes()
     buoys = nodes[(nodes["source"] == "buoy") & nodes["cell"].isin(set(pairs["cell"]))]
-    if buoys.empty:
+    sites = val.buoys_with_hs(period(), sorted(set(buoys["site"])))
+    if not sites:
         return pairs.iloc[:0].assign(buoy_hs=pd.Series(dtype=float), buoys="")
-    record = val.load_buoy_observations(period(), sorted(set(buoys["site"])), variables=["hs"])["hs"]
+    record = val.load_buoy_observations(period(), sites, variables=["hs"])["hs"]
     record = record.transpose("time", "sites").load()
     tolerance = pd.Timedelta(MAX_TIME_DIFF)
     chunks = []

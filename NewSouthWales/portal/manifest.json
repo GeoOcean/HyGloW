@@ -1,10 +1,17 @@
 {
- "schema": 1,
- "hywaves_version": "0.5.0",
+ "hywaves_version": "0.19.0",
+ "bluemath_tk": {
+  "version": "1.3.dev49",
+  "commit": "c723a5cb882e3cb4d6d4cbc84121993a9807f837",
+  "branch": "feature/hywaves-swot",
+  "dirty": false
+ },
  "case": "NewSouthWales",
- "published_at": "2026-09-24T13:50:06+00:00",
+ "model": "snapwave",
+ "published_at": "2026-12-08T11:10:32+00:00",
  "max_image_px": 2400,
  "book": true,
+ "book_url": "/case-book/newsouthwales",
  "skipped": {},
  "files": {
   "aoi.geojson": {
@@ -12,147 +19,239 @@
    "sha256": "334654350e22aca8eeb1cf5f8907bb96e4d23dd98c96a90dcf043b96a5a59914"
   },
   "buoy_validation/figures/buoy_BatemansBay_Buoy.png": {
-   "size": 510095,
-   "sha256": "ba57f1e311d2814137c313e7c21b6c5e8240bfbd70425919a15e92ab11319d1f"
+   "size": 820488,
+   "sha256": "e44a3670c3e833638a70c282bb128211ba589b58445220f02ef241545d445e9b"
   },
   "buoy_validation/figures/buoy_Bengello_Buoy.png": {
-   "size": 459740,
-   "sha256": "ab43c9818dd4bd8e2fc4f8687a9745bd6c81dd2cadac4ef9eeaeed16f9e955e6"
+   "size": 719889,
+   "sha256": "fe6beba07aa595f61f2cd978ab7311dabaae4c5d46a6afc6aacdb5b8a6f9bb02"
   },
   "buoy_validation/figures/buoy_BoomerangA2_Buoy.png": {
-   "size": 455788,
-   "sha256": "41c7b9d1ee93bc88371e288a3624b802f3f4b6a8151ef152a3bac2b69c62b59a"
+   "size": 692653,
+   "sha256": "f4711cd2585a27149d859f51067f2e6d95d86da0edfcc02c1d87acc6c2a66ea6"
+  },
+  "buoy_validation/figures/buoy_BoomerangA_Buoy.png": {
+   "size": 748049,
+   "sha256": "a1db987c894fb584b0043536fed762b3dc3c1e79c33705bad0d2a82e330db19c"
   },
   "buoy_validation/figures/buoy_BoomerangB2_Buoy.png": {
-   "size": 462621,
-   "sha256": "6454ccd170b9dd3c8a52dfca1b10aa54f4f7fa0a74fe84bc5c694e2f5d0929dc"
+   "size": 697116,
+   "sha256": "9a83303aaebfed677bf9df686d3457b8f6951ce6521ba09225df4da8b72b4bb3"
+  },
+  "buoy_validation/figures/buoy_BoomerangB_Buoy.png": {
+   "size": 612400,
+   "sha256": "ef8eed6e3c761c71c50fe3d3739edf7e3a33a47004dee5aa8507d65a2961f91d"
+  },
+  "buoy_validation/figures/buoy_Bronte_Buoy.png": {
+   "size": 625886,
+   "sha256": "d53f21d7b119179e9be609b199e27a2d5ac1bb4179a847562f1a1e27287bea26"
   },
   "buoy_validation/figures/buoy_Broulee2_Buoy.png": {
-   "size": 415451,
-   "sha256": "97dab59894664b87d29b0cfc4bb888ee4cc97dc50316d14797e58da82025a9f0"
+   "size": 643842,
+   "sha256": "d801573e78818f65ea91fec076a5ab9f6f42dd62a9270e45089baaf1728c2c19"
   },
   "buoy_validation/figures/buoy_Broulee_Buoy.png": {
-   "size": 461193,
-   "sha256": "2f622c807cb3df5f6c6d32aacee3318f7315215ddc60d9e5ecab50be6691caef"
+   "size": 716524,
+   "sha256": "0a2874fe9e83fc5e6d392c3e2b35af8e6e4fcf1973351969f064248df2edca5e"
   },
   "buoy_validation/figures/buoy_ByronBay_Buoy.png": {
-   "size": 601047,
-   "sha256": "1118a064abc8b49bebb85a88cc2b614d59d21af6e0998cca40c2429857b7ba95"
+   "size": 947263,
+   "sha256": "b2ce5510155ce0614c2cb6847c5f9fecc4935c0d6cf30ef2abb106afbd20eab9"
+  },
+  "buoy_validation/figures/buoy_CoffsHarbour_Buoy.png": {
+   "size": 920835,
+   "sha256": "712f8cf25e400be1885592a82300519e7fcdc2809c72746d263e38f9e49eaa9d"
+  },
+  "buoy_validation/figures/buoy_Collaroy2_Buoy.png": {
+   "size": 479962,
+   "sha256": "3c79d18a225329397e0dc6f531751e7d5cafec101986e30e42c454006ac56c85"
+  },
+  "buoy_validation/figures/buoy_Collaroy3_Buoy.png": {
+   "size": 615759,
+   "sha256": "03021c00041e934d807c156d1167a4e92d343fa7c28b98f70d770414f3f6ed4e"
   },
   "buoy_validation/figures/buoy_Collaroy4_Buoy.png": {
-   "size": 521098,
-   "sha256": "4645893d5451501bc6f9515d20a08a60fa481686f1d396fa49013f5a97fea9da"
+   "size": 727359,
+   "sha256": "1991f5a1c87496daa6fbf982309441f5e1a2de12ef2ce238f902b5eb89c56780"
   },
   "buoy_validation/figures/buoy_Collaroy5_Buoy.png": {
-   "size": 482010,
-   "sha256": "09e742e70b1976c3fcc7c13883df14e82d34d91aa8663384b28c90a20bf4056a"
+   "size": 692780,
+   "sha256": "8eb7e9dafcc79566ba59dbfdebf2e039c745f5b1fe0856a6e1e2bf4c85efa22a"
+  },
+  "buoy_validation/figures/buoy_Collaroy_Buoy.png": {
+   "size": 766164,
+   "sha256": "40b907f3c11cfc504a56412024a14feb6a6723e13d9178a9f25efaf2e5935a8d"
+  },
+  "buoy_validation/figures/buoy_CrowdyHead_Buoy.png": {
+   "size": 855037,
+   "sha256": "05cbab73fb4a00924a5f310fa79208ba4772308f6b47e67f4c8aa607ffd34988"
   },
   "buoy_validation/figures/buoy_Deeban2_Buoy.png": {
-   "size": 532714,
-   "sha256": "bcc41e59b6d825d52598190b749751049f4b0e9dfc8ff1a48e90af4a0cc833ed"
+   "size": 732434,
+   "sha256": "2d232ef43b1d8c7decc207006f9594f2301aa14df904a3db6696a753806a182d"
   },
   "buoy_validation/figures/buoy_Deeban_Buoy.png": {
-   "size": 539264,
-   "sha256": "eb2d8a2ccdb92099d6cacde4c84fb1cdc55fb91944239e7df2f66a52d1690b94"
+   "size": 753818,
+   "sha256": "e4ed9847c478bdc6b763791c6df38c23df8687e7951767673436dd7cb3a81fe9"
   },
   "buoy_validation/figures/buoy_Eden_Buoy.png": {
-   "size": 408771,
-   "sha256": "157ff47d03bf5090958c5a3534ddc1b84e1dd1bbe451a2bca02060209afa0ecb"
+   "size": 921955,
+   "sha256": "7c9274e2dbb557f3efacc3b845bab24971e861290b818e1f9c1339c6b20489f1"
   },
   "buoy_validation/figures/buoy_FairyMeadow_Buoy.png": {
-   "size": 404976,
-   "sha256": "a36e6b0a39295de2fd2681435ec54f92ab212c5b382fc371a99d33bd015db536"
+   "size": 642244,
+   "sha256": "dfba3dc98346bf420dbd86417fde3a07b09290bff2cd28c77fd317cba933e00d"
   },
   "buoy_validation/figures/buoy_Farquhar_Buoy.png": {
-   "size": 463163,
-   "sha256": "fbbf33605ef835d119166a96c585c2e4fc4c6f3f11632a82d9a6a95b7bee9f66"
+   "size": 706993,
+   "sha256": "43232cad407416866679d56a584104099da0b66e266a3a26c1fad134f703afc8"
   },
   "buoy_validation/figures/buoy_Figure8Pools_Buoy.png": {
-   "size": 522519,
-   "sha256": "ba4858cf278af12f952aae489496b424842e192dadca3c187c0129b6252270aa"
+   "size": 737155,
+   "sha256": "a8ee14bd4e9bac9b51d948ecdf8e1d9f21ce5a7a313852ef21cbd3708b48c73a"
+  },
+  "buoy_validation/figures/buoy_Gerroa_Buoy.png": {
+   "size": 643244,
+   "sha256": "5647c9b545fda894faa5e21de0aa2169aaef39bdc293727f7699e48175357f84"
+  },
+  "buoy_validation/figures/buoy_Maroubra_Buoy.png": {
+   "size": 591095,
+   "sha256": "2060f2536bc27fae6e484eef957001830835af74f1e57a66646eaca6c7c80210"
   },
   "buoy_validation/figures/buoy_Merimbula2_Buoy.png": {
-   "size": 451101,
-   "sha256": "a53031e9390b123511b0444592a9762185f7bcf617818428206640322050ca0a"
+   "size": 709429,
+   "sha256": "ef7be3fc3250836ace4156c589dd61320acd3986881680d9d66d0207483d6673"
   },
   "buoy_validation/figures/buoy_Merimbula_Buoy.png": {
-   "size": 415019,
-   "sha256": "b611c8d50d75b780ef8e0ea2fa0a8679801452647298b96790ee0831199edfe6"
+   "size": 632098,
+   "sha256": "cb4bc8d2d080e394daac51a5a69c7cc8ef9669b76a187c0b9792d3ef8283ac2f"
+  },
+  "buoy_validation/figures/buoy_Narrabeen_Buoy.png": {
+   "size": 705123,
+   "sha256": "f909fb04795ed425c20db24905f66b58e69cf9d24a1d749b2a15c4ee1b627bed"
   },
   "buoy_validation/figures/buoy_OldBarA_Buoy.png": {
-   "size": 454443,
-   "sha256": "9ad7e1de6f3047d8c2e9ac4f24fb9a60a2000225124d07e1c76e2ed0ce394f7a"
+   "size": 682012,
+   "sha256": "7f25f6e4b82525dc86cd07f4ee1e21e6d04c6df4e3c673b43b210a2fd3ede0fa"
+  },
+  "buoy_validation/figures/buoy_OldBarB_Buoy.png": {
+   "size": 620305,
+   "sha256": "ca709ba65c289c23304513f85a8d4f697d812ce7ae921a9ccd7e5e147fc5e49f"
+  },
+  "buoy_validation/figures/buoy_PortKembla_Buoy.png": {
+   "size": 837142,
+   "sha256": "0e09415e03e2cbf95d6a613a70b6d3d26ffc4b8ba5d1228d872920e4da0d70cd"
   },
   "buoy_validation/figures/buoy_Stockton_Buoy.png": {
-   "size": 475289,
-   "sha256": "1fa72fe4b970c8eb66cff4fe75d06d6af23c8491baed804cc3180f55158e03b8"
+   "size": 731496,
+   "sha256": "59332dfd4ac5a1bf300368bc8540760feb52855557237c47b911bb922af0fbf2"
   },
   "buoy_validation/figures/buoy_Sydney_Buoy.png": {
-   "size": 493130,
-   "sha256": "0790d375e1d58710d42cb46239d4579b4a34389711a6bde27ccfde5d59974026"
+   "size": 851512,
+   "sha256": "4843b36cbd9f4093f25a7980a9c944c02d6ec6ad5fb4cb0d0602d7733251b4ba"
   },
   "buoy_validation/figures/buoy_Woonona_Buoy.png": {
-   "size": 454678,
-   "sha256": "7ad7c4a03f4312ba2409b0a6b66d0ec8b0506753a0e3c87e9cc9ec7e43d48488"
+   "size": 700029,
+   "sha256": "6fe25d5ad8ccc970eb94c7765af2a489ef95f7c9ff6d71da301ad3b1a1c40c2e"
   },
-  "buoy_validation/offshore_summary_2001-2011.csv": {
-   "size": 7824,
-   "sha256": "9370412c98a37ab62188e96ac635dbf8b546debd27ec29f12054723f494c89cc"
+  "buoy_validation/figures/buoy_Worimi_Buoy.png": {
+   "size": 651399,
+   "sha256": "351756a7ed626c635bb8d69fcdb055f8023f113a8a8f9af83ae4d86cfd11e7fd"
   },
-  "buoy_validation/onshore_summary_2013-2017-2023.csv": {
-   "size": 48414,
-   "sha256": "bd8b473d76308685f5983f61d913c48d3c6edd68c68b565e4676dd0e57146070"
+  "buoy_validation/onshore_summary_2000-01-01-2018-12-31.csv": {
+   "size": 62879,
+   "sha256": "e7bd972cb30e7136208396bab95e6430763d8589d6495d8c6171e016a6f22cb6"
+  },
+  "buoy_validation/onshore_summary_2019-01-01-2026-01-31.csv": {
+   "size": 64525,
+   "sha256": "f3d08ce6e8d9b8506e100d0ec34cb26a696869a65eae2f4218a95eedaadc11ae"
   },
   "case.json": {
-   "size": 3786,
-   "sha256": "4ef343f34bbf55a485e14df28b47d90d37c4f7162d93683c629250a20854922d"
+   "size": 7276,
+   "sha256": "2fd5fc9ebf63a92396b949c9473721a930ef1602c733e0534eaf77dc794dd57e"
   },
   "goals.json": {
    "size": 23097,
    "sha256": "31f8bbb03d649767eb8bbf81c9dca668f2aa5fd923367c3587b20d00d56898be"
   },
   "gui_figures/fig01_domain.png": {
-   "size": 903989,
-   "sha256": "fc772a24fa072e74cb3e2bcf07a22e58ca00fc9e4a28944d65090fce99ad3832"
+   "size": 904558,
+   "sha256": "e1a0ed6f1104cad4afd76591a1d4bfdb861f3d5f7d97d0b74652ba2abb645587"
   },
   "gui_figures/fig02_map_comparison.png": {
-   "size": 2895101,
-   "sha256": "0c298c0128f4219aafa8b30fcb75e1331ceb159b330af21634b67d0e812e14a2"
+   "size": 2859757,
+   "sha256": "b73a8e5471b60ab31584ff6325b6a65445832c3cd70a3b6863f1c74c15fea145"
   },
   "gui_figures/fig03_metamodel.png": {
-   "size": 1235877,
-   "sha256": "39e454ebc47bc4b5c5f2677afc2b225607c091b8faf9db9a93429a08a79ab87c"
+   "size": 1179493,
+   "sha256": "1289722d18f82293fd23f430ba55dae66e07e710541ecd449e9a447e366d156b"
   },
   "gui_figures/fig04_spectra_reconstruction.png": {
-   "size": 1719126,
-   "sha256": "06879c487ef11eddfae8fdaeb62133a72b88134ec89ec6da05f46d253a1bb48b"
+   "size": 1101129,
+   "sha256": "574e45e49903147771bdfa881d644ee6aeaf1cb50e7ebafc619fd48eac0c198d"
   },
   "isobaths.json": {
-   "size": 124395,
-   "sha256": "8c235979cb30464e04dfa1b70679f26f6fe3e431b9d5604fa126c3fc01a4e28c"
+   "size": 44514,
+   "sha256": "7592d0aa01c627c17851bc3e6eb2d54514287b58e0325670ee3dd22e67da664e"
   },
-  "metamodel_validation/linear_summation_2010-01.csv": {
-   "size": 33546,
-   "sha256": "d754f9145b7bdd85973fbaa5df67f97324e101bd2f2b1a6776e0044c9b3fd73c"
+  "metamodel_validation/linear_summation_buoys_2016.csv": {
+   "size": 24290,
+   "sha256": "ea5d91ac1998931b00ccc49db93dc3a8cf2c7eaab18c40af22ef552e2abc1489"
+  },
+  "metamodel_validation/linear_summation_isobaths_2016.csv": {
+   "size": 2771,
+   "sha256": "e26875ce41775c5b6131839ca7283960cf0905f274aea3ff3a876de2155d0a2a"
   },
   "observations.json": {
-   "size": 14831,
-   "sha256": "4f1f5e739497e5956e3e9b114e5e126d79bcf97855cb5e688b22ac77f54b0abf"
+   "size": 15111,
+   "sha256": "5415f5a566fd6ab3d22656ac5d723f99a10f874bf3f2d4fa12bb09be481485a0"
   },
   "output_sites.json": {
-   "size": 137060,
-   "sha256": "9a408c2dd98054e357325655766c155c5467aeb7a7404e900e3c6ab71ecf4b69"
+   "size": 144340,
+   "sha256": "636658b3957f9015bb3a8b3653d05cfd99ff877f1baaed76a7dc275ac4ac73ce"
+  },
+  "swot_validation/buoys/metrics_cells.csv": {
+   "size": 7792,
+   "sha256": "473e5d7714706e02662756d80749bffcd228a9c14d71cc1e277f832f98e3c3c8"
+  },
+  "swot_validation/buoys/metrics_groups.csv": {
+   "size": 12805,
+   "sha256": "13210cc9a40e4f3d8015f2938a4ab0d9bb17f4731161b8c5f30cb2cc52da6f96"
+  },
+  "swot_validation/cells.csv": {
+   "size": 193923,
+   "sha256": "42023d4d1f9151dad42d02b3f862f8b7a65a65d36b418d09df1ef86c17681238"
+  },
+  "swot_validation/cells.geojson": {
+   "size": 971693,
+   "sha256": "0c889e80966503a55efe01d3ba4050ef59dad35a3b38f89ed16b8522c29193e2"
+  },
+  "swot_validation/isobaths/metrics_cells.csv": {
+   "size": 719490,
+   "sha256": "48aa72f29656bece4aca7ec5d294635d66dc45768e49e58e4bac488cf0e5c367"
+  },
+  "swot_validation/isobaths/metrics_groups.csv": {
+   "size": 30855,
+   "sha256": "7716c283a76903ecab4f4e142f16c247abc0a5688275179e4886e4d9833edeef"
+  },
+  "swot_validation/set_ranking.csv": {
+   "size": 502,
+   "sha256": "3832697b183e4fbab5c84091f77db8c19ecc24a7a470e99a7ec189857ed4c187"
+  },
+  "swot_validation/settings.json": {
+   "size": 609,
+   "sha256": "078927f5a3ea8f910e16d4ac3b1babeaa209332d661245424faf64a8c907517d"
   },
   "validation_metrics.csv": {
-   "size": 3441682,
-   "sha256": "c0f81a8039f0e6d6c1d2fed399f1a67d86eaaea06c2e69edd6d15fac7aea91d8"
+   "size": 4639850,
+   "sha256": "74a399d72b863198b1e4fea11c6d7a0dd87a57f70dcb75bcb4ab6480d6847231"
   }
  },
  "sources": {
   "NewSouthWales.json": {
-   "size": 3786,
-   "mtime_ns": 1790256730000000000,
-   "sha256": "4ef343f34bbf55a485e14df28b47d90d37c4f7162d93683c629250a20854922d"
+   "size": 7276,
+   "mtime_ns": 1796387071000000000,
+   "sha256": "2fd5fc9ebf63a92396b949c9473721a930ef1602c733e0534eaf77dc794dd57e"
   },
   "inputs/Goals/NewSouthWales_Goals.json": {
    "size": 23097,
@@ -160,9 +259,9 @@
    "sha256": "31f8bbb03d649767eb8bbf81c9dca668f2aa5fd923367c3587b20d00d56898be"
   },
   "inputs/Observations/NewSouthWales_observations.json": {
-   "size": 14831,
-   "mtime_ns": 1785742594000000000,
-   "sha256": "4f1f5e739497e5956e3e9b114e5e126d79bcf97855cb5e688b22ac77f54b0abf"
+   "size": 15111,
+   "mtime_ns": 1794832049000000000,
+   "sha256": "5415f5a566fd6ab3d22656ac5d723f99a10f874bf3f2d4fa12bb09be481485a0"
   },
   "inputs/AoI_Polygons/NewSouthWales_AoI.shp": {
    "size": 444,
@@ -184,292 +283,549 @@
    "mtime_ns": 1785323376000000000,
    "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
   },
-  "inputs/GEBCO/NewSouthWales_GEBCO.tiff": {
-   "size": 7287624,
-   "mtime_ns": 1786013303000000000,
-   "sha256": "d4a04576073d5ca5182b1eef58f73a70f6a2904f09710bb6174bd59c89edd1b5"
+  "inputs/GEBCO/NewSouthWales_MAO.tiff": {
+   "size": 1635412960,
+   "mtime_ns": 1785324274000000000,
+   "sha256": "ea846dcb3fee11b199122284f20c52b2725608c67f3876d8de76d4caa841b548"
   },
-  "SnapWave_CASES_Metamodel/output_sites_1.nc": {
-   "size": 31880612,
-   "mtime_ns": 1785845077000000000,
-   "sha256": "dbe928e2d7103a97c406ebe3baed58a69a224c673d0a649656da3386cd163ffd"
+  "inputs/GRID/NewSouthWales_mesh.nc": {
+   "size": 68641446,
+   "mtime_ns": 1785324605000000000,
+   "sha256": "42991f8dbf4f1fc8ce7ce5c2a89869e6f44bf88831029d5fa2d79ee7281921ba"
   },
-  "outputs/goal_01/validation_metrics.csv": {
-   "size": 131632,
-   "mtime_ns": 1785924078000000000,
-   "sha256": "152941fd6d0f893fa074b46395106e34ef0c679b63ed319fc06377cb68fcfb73"
+  "outputs/output_sites_snapwave.csv": {
+   "size": 356065,
+   "mtime_ns": 1794832252000000000,
+   "sha256": "af8485756f09bf54c6f4699ca3a13a8ea1899ee1f16599dee2744c01c57b382b"
   },
-  "outputs/goal_02/validation_metrics.csv": {
-   "size": 131502,
-   "mtime_ns": 1785924091000000000,
-   "sha256": "04cab5835d33889b7bb9543c44ff9cefd7fd5c3e5a5af048c867b392de4b0a1a"
+  "outputs/goal_01/buoys/validation_metrics.csv": {
+   "size": 160736,
+   "mtime_ns": 1796411180000000000,
+   "sha256": "01bc86399590930c8d7795e04e628c7f13f90fed5a560a4a75fadaea7655236c"
   },
-  "outputs/goal_03/validation_metrics.csv": {
-   "size": 131424,
-   "mtime_ns": 1785924104000000000,
-   "sha256": "12cc5df9b35eb574ca32d0cff341663cb4dad78a02250ed7941959bec0413612"
+  "outputs/goal_01/isobaths/validation_metrics.csv": {
+   "size": 17281,
+   "mtime_ns": 1796411192000000000,
+   "sha256": "e40fc9162ce09a166f60dca194a835eeb2cbf639b12ff009615b33304f4541b1"
   },
-  "outputs/goal_04/validation_metrics.csv": {
-   "size": 131169,
-   "mtime_ns": 1785924118000000000,
-   "sha256": "8893a51f52ec7d2b5536aad8030c4618dc4460c094f153763c18af306f9dd7da"
+  "outputs/goal_02/buoys/validation_metrics.csv": {
+   "size": 160053,
+   "mtime_ns": 1796411197000000000,
+   "sha256": "cb606c881e80348bf2f7b9475f75e6bdd4da761fc6af3b07d9be873e7640fab3"
   },
-  "outputs/goal_05/validation_metrics.csv": {
-   "size": 131449,
-   "mtime_ns": 1785924131000000000,
-   "sha256": "866d80ac24eb54ad0357f4d3b74fb0caaf7422fcdf7d21c77172852fb8a36ab8"
+  "outputs/goal_02/isobaths/validation_metrics.csv": {
+   "size": 17332,
+   "mtime_ns": 1796411212000000000,
+   "sha256": "7c4aa3c623ccf557f0a119dca76392d04da4d900944b9df34ef762110392ee78"
   },
-  "outputs/goal_06/validation_metrics.csv": {
-   "size": 131112,
-   "mtime_ns": 1785924144000000000,
-   "sha256": "740187b57db97e4b520f9961a8c7ad0b727aa1a8218de14c909a19b4e1a961c1"
+  "outputs/goal_03/buoys/validation_metrics.csv": {
+   "size": 159479,
+   "mtime_ns": 1796411217000000000,
+   "sha256": "f669fe2219c9ecb0b9a119827d320bca37c23178092b840ef1265426d4a1de18"
   },
-  "outputs/goal_07/validation_metrics.csv": {
-   "size": 131255,
-   "mtime_ns": 1785924156000000000,
-   "sha256": "e4ab7e405d95e013075c7e2c9c4c4ed450038199f4db08436b393fc1379ec858"
+  "outputs/goal_03/isobaths/validation_metrics.csv": {
+   "size": 17294,
+   "mtime_ns": 1796411230000000000,
+   "sha256": "15ef1cd43c604d7324349c8742b0131f9033e1acd2fa591d307c8451d93f120d"
   },
-  "outputs/goal_08/validation_metrics.csv": {
-   "size": 131352,
-   "mtime_ns": 1785924168000000000,
-   "sha256": "75486e2b1611ab4b8725a6f961e67ebe0547afd9096cbdddf85a706b7f55f732"
+  "outputs/goal_04/buoys/validation_metrics.csv": {
+   "size": 159581,
+   "mtime_ns": 1796411235000000000,
+   "sha256": "ee62981e9352281cab7ff8f8f8c421d0d9aaff0c9128a9a6a374ace081b42d57"
   },
-  "outputs/goal_09/validation_metrics.csv": {
-   "size": 131040,
-   "mtime_ns": 1785924180000000000,
-   "sha256": "4d259c362f8cd5f6d21618415e57a231ce1ae7d7e4306a0669074043472a0506"
+  "outputs/goal_04/isobaths/validation_metrics.csv": {
+   "size": 17273,
+   "mtime_ns": 1796411247000000000,
+   "sha256": "c80adc8b64cf25cb5ef1338db21b65aeb4f3e149f0c59e0f0422a060f0c78091"
   },
-  "outputs/goal_10/validation_metrics.csv": {
-   "size": 131973,
-   "mtime_ns": 1785924192000000000,
-   "sha256": "5a069236bc413258ca8c08e8db9cc1ffc305b9b6bd6d797d93a8a5a24fca72cd"
+  "outputs/goal_05/buoys/validation_metrics.csv": {
+   "size": 159467,
+   "mtime_ns": 1796411253000000000,
+   "sha256": "422abd47f4c38a5106360c89336ac967f03124e86fcba19f57c949a02968a424"
   },
-  "outputs/goal_11/validation_metrics.csv": {
-   "size": 131850,
-   "mtime_ns": 1785924207000000000,
-   "sha256": "19d23af487df5efba6bb2a64a795e8461b663690f45fe5f7ff9f41399ecf63f5"
+  "outputs/goal_05/isobaths/validation_metrics.csv": {
+   "size": 17316,
+   "mtime_ns": 1796411266000000000,
+   "sha256": "46c60f08f5f7bd2010218cd6467413f99d99e9a57f51f16fc56fdc6a3b61eba4"
   },
-  "outputs/goal_12/validation_metrics.csv": {
-   "size": 131918,
-   "mtime_ns": 1785924222000000000,
-   "sha256": "eda5a5b53bcf554eff987f7982b8637bf0ffc5021bff674f7c92efec77b11d02"
+  "outputs/goal_06/buoys/validation_metrics.csv": {
+   "size": 159393,
+   "mtime_ns": 1796411272000000000,
+   "sha256": "311ce5aa755ef87e7c6275fd62245d2b1821dc22543ddab962f5609f29486422"
   },
-  "outputs/goal_13/validation_metrics.csv": {
-   "size": 131768,
-   "mtime_ns": 1785924235000000000,
-   "sha256": "24f5c563cd15d34e0ab5ea33ad8293ab8f0e3ff89516f04706463f36859f64b4"
+  "outputs/goal_06/isobaths/validation_metrics.csv": {
+   "size": 17268,
+   "mtime_ns": 1796411286000000000,
+   "sha256": "d9d8857f8171f04b598780475e07a12d395e5724aa5364d26d67ebae065df0a4"
   },
-  "outputs/goal_14/validation_metrics.csv": {
-   "size": 131931,
-   "mtime_ns": 1785924249000000000,
-   "sha256": "a34d53143273ee7c2191371ad2d0d0fbea892871ed1ba70d68a20d6e2e890fc5"
+  "outputs/goal_07/buoys/validation_metrics.csv": {
+   "size": 159485,
+   "mtime_ns": 1796411293000000000,
+   "sha256": "c7d463a739edc82a4a2c1861a413858f6c5fce786b74671726f1639eb1f15f0c"
   },
-  "outputs/goal_15/validation_metrics.csv": {
-   "size": 131914,
-   "mtime_ns": 1785924264000000000,
-   "sha256": "147683c36267b246bec4c5df587ca08a6b0b56b827c2f5403f3b70e1e84df4c1"
+  "outputs/goal_07/isobaths/validation_metrics.csv": {
+   "size": 17230,
+   "mtime_ns": 1796411309000000000,
+   "sha256": "e2c69bba317e201b620a44ae30a01db03c71616f47fea06f764ae440af022c97"
   },
-  "outputs/goal_16/validation_metrics.csv": {
-   "size": 131859,
-   "mtime_ns": 1785924278000000000,
-   "sha256": "bfa597aa653623e3dd13dd6eb488b4e9c41da5a2ebc3d4561ef18e6ca75c79e3"
+  "outputs/goal_08/buoys/validation_metrics.csv": {
+   "size": 159578,
+   "mtime_ns": 1796411315000000000,
+   "sha256": "bef8ec731e86ffdd4bec64f418ef899b50d7b90128131958c73ff5abc8fd3dce"
   },
-  "outputs/goal_17/validation_metrics.csv": {
-   "size": 131942,
-   "mtime_ns": 1785924292000000000,
-   "sha256": "42e60efa540eaf4bc347e49e122a00c5cce84b176de162a1e3fe0dbab73a57ba"
+  "outputs/goal_08/isobaths/validation_metrics.csv": {
+   "size": 17287,
+   "mtime_ns": 1796411333000000000,
+   "sha256": "a169d231b37f02fbc410d1cfa408ef0f76a2946158c78864e525d4444ee0ed1a"
   },
-  "outputs/goal_18/validation_metrics.csv": {
-   "size": 131857,
-   "mtime_ns": 1785924307000000000,
-   "sha256": "c79ca02b33e2157e914a87863e8bdbb11fca58c46da9b8dd5e30b220257faf08"
+  "outputs/goal_09/buoys/validation_metrics.csv": {
+   "size": 159337,
+   "mtime_ns": 1796411342000000000,
+   "sha256": "300e761c3cfa3cae0f99f20753aee03b8c3e9dbfbdb10510b3ad05f0d287e70f"
   },
-  "outputs/goal_19/validation_metrics.csv": {
-   "size": 131796,
-   "mtime_ns": 1785924319000000000,
-   "sha256": "6394dab20f8e8932d1982af25130963b08e67b3a8efd48deb30cbf36b3cfecfc"
+  "outputs/goal_09/isobaths/validation_metrics.csv": {
+   "size": 17277,
+   "mtime_ns": 1796411361000000000,
+   "sha256": "9095fccb30144ae437451a7493b6a7626d8eef93664a69c10361003d929afe66"
   },
-  "outputs/goal_20/validation_metrics.csv": {
-   "size": 131956,
-   "mtime_ns": 1785924331000000000,
-   "sha256": "141625d319a3fa24729f35db426a03722c75285617868c8e9b48a5609e7f670d"
+  "outputs/goal_10/buoys/validation_metrics.csv": {
+   "size": 160360,
+   "mtime_ns": 1796411366000000000,
+   "sha256": "ec221ab5f6403b3fe9a4f6c8275a0e1b4842fa5f10a6c2dcb44269e1e0c2af7a"
   },
-  "outputs/goal_21/validation_metrics.csv": {
-   "size": 131976,
-   "mtime_ns": 1785924345000000000,
-   "sha256": "330bfb5c755bf0f34ed9326264a9256f7f8f6dff274a93d546f3794b5b5548d5"
+  "outputs/goal_10/isobaths/validation_metrics.csv": {
+   "size": 17412,
+   "mtime_ns": 1796411382000000000,
+   "sha256": "00cfa82b353a457a8098e182d3ef9824bfa267e5f548dd43753f3762a8405220"
   },
-  "outputs/goal_22/validation_metrics.csv": {
-   "size": 131848,
-   "mtime_ns": 1785924357000000000,
-   "sha256": "cf4e6ffe6d75dfb1e9bddbf371598ae807dcd63705b630f538c17efd93522640"
+  "outputs/goal_11/buoys/validation_metrics.csv": {
+   "size": 160495,
+   "mtime_ns": 1796411387000000000,
+   "sha256": "e96c3e5b4efc91189f918c5a8ccdcf74e2eb898bdb6480c47f0d5b5ab0d60025"
   },
-  "outputs/goal_23/validation_metrics.csv": {
-   "size": 132132,
-   "mtime_ns": 1785924369000000000,
-   "sha256": "3b15f3b2cefdf609131cb30a91904e51c56c79dbea5243bc1d0a2bfcdf9ee7b6"
+  "outputs/goal_11/isobaths/validation_metrics.csv": {
+   "size": 17410,
+   "mtime_ns": 1796411401000000000,
+   "sha256": "ece243b4248654a5b3cc8b9d790b2a41b2f1c2b57b9c5e3f53e0dabd0dbb467d"
   },
-  "outputs/goal_24/validation_metrics.csv": {
-   "size": 132150,
-   "mtime_ns": 1785924381000000000,
-   "sha256": "b44fe004859e38a27b115798f95375efb7278b5e4b3d2d9b42de7293539facd2"
+  "outputs/goal_12/buoys/validation_metrics.csv": {
+   "size": 160466,
+   "mtime_ns": 1796411407000000000,
+   "sha256": "b41eae25fe12072d7462da7e7d48206e9f84690acd4e2d7e7a03c49f27d4a3c4"
   },
-  "outputs/goal_25/validation_metrics.csv": {
-   "size": 132066,
-   "mtime_ns": 1785924394000000000,
-   "sha256": "00eac09cd49b4f61845d9ea50917ef4053d9f6c2e143e5ded03121170e05cb4c"
+  "outputs/goal_12/isobaths/validation_metrics.csv": {
+   "size": 17415,
+   "mtime_ns": 1796411423000000000,
+   "sha256": "5f6bc77ded0b6170cec738ddf74a0ab47277f6a42236bf0c3696c21b480511ba"
   },
-  "outputs/goal_26/validation_metrics.csv": {
-   "size": 131930,
-   "mtime_ns": 1785924407000000000,
-   "sha256": "f6af189563cecad6a70e77c6d5778409b0ae9715b05f060b1d24813456eb8d3b"
+  "outputs/goal_13/buoys/validation_metrics.csv": {
+   "size": 160484,
+   "mtime_ns": 1796411428000000000,
+   "sha256": "fa4127e4ecccea667f480fd37d9dc3ca567d625ef602a5e589475df9250d6b5e"
   },
-  "outputs/metamodel_validation/linear_summation_2010-01.csv": {
-   "size": 33546,
-   "mtime_ns": 1788940984000000000,
-   "sha256": "d754f9145b7bdd85973fbaa5df67f97324e101bd2f2b1a6776e0044c9b3fd73c"
+  "outputs/goal_13/isobaths/validation_metrics.csv": {
+   "size": 17384,
+   "mtime_ns": 1796411443000000000,
+   "sha256": "168767f8f3319ecd2d8e9b3f017322ac05566b6790a1ed20360f5e2a8b9a3d9e"
   },
-  "outputs/buoy_validation/offshore_summary_2001-2011.csv": {
-   "size": 7824,
-   "mtime_ns": 1788948996000000000,
-   "sha256": "9370412c98a37ab62188e96ac635dbf8b546debd27ec29f12054723f494c89cc"
+  "outputs/goal_14/buoys/validation_metrics.csv": {
+   "size": 160566,
+   "mtime_ns": 1796411450000000000,
+   "sha256": "2249b617aab7725ec815fd1f752e0482162fb3fd2075a78f3037c974618f92dc"
   },
-  "outputs/buoy_validation/onshore_summary_2013-2017-2023.csv": {
-   "size": 48414,
-   "mtime_ns": 1788948958000000000,
-   "sha256": "bd8b473d76308685f5983f61d913c48d3c6edd68c68b565e4676dd0e57146070"
+  "outputs/goal_14/isobaths/validation_metrics.csv": {
+   "size": 17393,
+   "mtime_ns": 1796411464000000000,
+   "sha256": "2a4190c591fefc4078c3ebfb265f9eb327dc7d5b7b705315507e60a1c937e15d"
+  },
+  "outputs/goal_15/buoys/validation_metrics.csv": {
+   "size": 160586,
+   "mtime_ns": 1796411470000000000,
+   "sha256": "5b830baadb7f6cdfb2ceb9c51aebc9fce58c09617f5ffedbfc0280021b41a7d2"
+  },
+  "outputs/goal_15/isobaths/validation_metrics.csv": {
+   "size": 17369,
+   "mtime_ns": 1796411485000000000,
+   "sha256": "079fb3e7259912f1d2a3c6301eddc071867d82e96902e05e1385f2e28f36b9b3"
+  },
+  "outputs/goal_16/buoys/validation_metrics.csv": {
+   "size": 160362,
+   "mtime_ns": 1796411491000000000,
+   "sha256": "a54a0f3a83ab7f8ce8a3f6a76d553a37176c6b005fe0de41f41ea1854ac4aff4"
+  },
+  "outputs/goal_16/isobaths/validation_metrics.csv": {
+   "size": 17374,
+   "mtime_ns": 1796411506000000000,
+   "sha256": "fbe6345d216fd09c39228126013b4fe8aaf87bb888bb4a7e7462156f009ae78a"
+  },
+  "outputs/goal_17/buoys/validation_metrics.csv": {
+   "size": 160378,
+   "mtime_ns": 1796411511000000000,
+   "sha256": "0d2c13419ab293179d1aa0dec172069bb2026759c76a654c9034dba4cfa11efb"
+  },
+  "outputs/goal_17/isobaths/validation_metrics.csv": {
+   "size": 17424,
+   "mtime_ns": 1796411525000000000,
+   "sha256": "beb4d40ad119b306c512c697c9b65df594e60ff8b9bc990c47a3284145477d7c"
+  },
+  "outputs/goal_18/buoys/validation_metrics.csv": {
+   "size": 160355,
+   "mtime_ns": 1796411531000000000,
+   "sha256": "32cba1e48657615a254aefe92b0088a4d94e2d8e6d0750fc1f3f2d36f7cc1a74"
+  },
+  "outputs/goal_18/isobaths/validation_metrics.csv": {
+   "size": 17460,
+   "mtime_ns": 1796411545000000000,
+   "sha256": "81c3506171339b0fa59fd09afd94cf7a70f7755caa5cc10dc51135a96a1aed3d"
+  },
+  "outputs/goal_19/buoys/validation_metrics.csv": {
+   "size": 160284,
+   "mtime_ns": 1796411553000000000,
+   "sha256": "831eae316e24ed1498a8934d97fe117f75a3925bd04e940d0eaaeba03488eedb"
+  },
+  "outputs/goal_19/isobaths/validation_metrics.csv": {
+   "size": 17450,
+   "mtime_ns": 1796411566000000000,
+   "sha256": "9e52c42d74db8448b6f40fc91f11b5cc8199772950717213794f17dd78dec045"
+  },
+  "outputs/goal_20/buoys/validation_metrics.csv": {
+   "size": 160371,
+   "mtime_ns": 1796411572000000000,
+   "sha256": "7836c3101bc8b384f91ed81c9846aed243d8265b97cbfba4bbfc850ee9b4be25"
+  },
+  "outputs/goal_20/isobaths/validation_metrics.csv": {
+   "size": 17441,
+   "mtime_ns": 1796411587000000000,
+   "sha256": "cf88091f83cb7299684e88a2a47a395e5fe5d42b3a9293569ef4ac06820c3820"
+  },
+  "outputs/goal_21/buoys/validation_metrics.csv": {
+   "size": 160597,
+   "mtime_ns": 1796411593000000000,
+   "sha256": "b327e0d2799ae7bfa6093a55278c41cecc4f3c6d161126a56ea5ac37dc476624"
+  },
+  "outputs/goal_21/isobaths/validation_metrics.csv": {
+   "size": 17459,
+   "mtime_ns": 1796411606000000000,
+   "sha256": "f183dc0d4cb348cd77fdf6b8de41e653dcc85caac6049a669946b9cd060f91bc"
+  },
+  "outputs/goal_22/buoys/validation_metrics.csv": {
+   "size": 160575,
+   "mtime_ns": 1796411615000000000,
+   "sha256": "125df2ac8c1742aaaaa530e24e961616e3ed833a3654d1b013abcfa7b38a0d75"
+  },
+  "outputs/goal_22/isobaths/validation_metrics.csv": {
+   "size": 17389,
+   "mtime_ns": 1796411627000000000,
+   "sha256": "53e7c2e2d6915b75c70272ae852532c782bd77b5204b5839d1d13ca6aceae2d2"
+  },
+  "outputs/goal_23/buoys/validation_metrics.csv": {
+   "size": 160639,
+   "mtime_ns": 1796411633000000000,
+   "sha256": "f3f32bb39f5c5ea2be6e2ce745210c31f76caa25e261ed606673b54a3e1b68fd"
+  },
+  "outputs/goal_23/isobaths/validation_metrics.csv": {
+   "size": 17402,
+   "mtime_ns": 1796411646000000000,
+   "sha256": "1ae0b0a1d1f3a0bec4ccf4a34ab1dc873dcc9f81ee081584da8191264419ed5c"
+  },
+  "outputs/goal_24/buoys/validation_metrics.csv": {
+   "size": 161057,
+   "mtime_ns": 1796411652000000000,
+   "sha256": "73359bc03c9d29abda04afcb22db046fa441cbfe8b7d1160b9c80a525c50611f"
+  },
+  "outputs/goal_24/isobaths/validation_metrics.csv": {
+   "size": 17427,
+   "mtime_ns": 1796411666000000000,
+   "sha256": "804ff3004d503daaba30f0fbf1edffadf108056f73b91cd7f2f16bb61341fede"
+  },
+  "outputs/goal_25/buoys/validation_metrics.csv": {
+   "size": 160589,
+   "mtime_ns": 1796411671000000000,
+   "sha256": "bbcf9eb532d711d2194753ad3b1bf404705e5b42e5bbcb4179a32b5627f6dee4"
+  },
+  "outputs/goal_25/isobaths/validation_metrics.csv": {
+   "size": 17447,
+   "mtime_ns": 1796411684000000000,
+   "sha256": "79ceae22efed432ca791d12ec8bc841aea6fd0686e402400ef84fa530479934b"
+  },
+  "outputs/goal_26/buoys/validation_metrics.csv": {
+   "size": 160269,
+   "mtime_ns": 1796411689000000000,
+   "sha256": "807641c260f441e584b00c3331e96a04286928dc366deadc6dea4be3c94f629c"
+  },
+  "outputs/goal_26/isobaths/validation_metrics.csv": {
+   "size": 17413,
+   "mtime_ns": 1796411705000000000,
+   "sha256": "2699e7027faa7e096136feceed859f3b4705cc9eb95e34c2da4372d2241bf25c"
+  },
+  "outputs/metamodel_validation/linear_summation_buoys_2016.csv": {
+   "size": 24290,
+   "mtime_ns": 1796427426000000000,
+   "sha256": "ea5d91ac1998931b00ccc49db93dc3a8cf2c7eaab18c40af22ef552e2abc1489"
+  },
+  "outputs/metamodel_validation/linear_summation_isobaths_2016.csv": {
+   "size": 2771,
+   "mtime_ns": 1796427426000000000,
+   "sha256": "e26875ce41775c5b6131839ca7283960cf0905f274aea3ff3a876de2155d0a2a"
+  },
+  "outputs/buoy_validation/onshore_summary_2000-01-01-2018-12-31.csv": {
+   "size": 62879,
+   "mtime_ns": 1796727977000000000,
+   "sha256": "e7bd972cb30e7136208396bab95e6430763d8589d6495d8c6171e016a6f22cb6"
+  },
+  "outputs/buoy_validation/onshore_summary_2019-01-01-2026-01-31.csv": {
+   "size": 64525,
+   "mtime_ns": 1796727883000000000,
+   "sha256": "f3d08ce6e8d9b8506e100d0ec34cb26a696869a65eae2f4218a95eedaadc11ae"
   },
   "outputs/buoy_validation/figures/buoy_BatemansBay_Buoy.png": {
-   "size": 510095,
-   "mtime_ns": 1788949077000000000,
-   "sha256": "ba57f1e311d2814137c313e7c21b6c5e8240bfbd70425919a15e92ab11319d1f"
+   "size": 651837,
+   "mtime_ns": 1796727998000000000,
+   "sha256": "8ce2475f132c41d4a95eae50f2a6f0f6b312a491a3fd7d8f49243482959da3e8"
   },
   "outputs/buoy_validation/figures/buoy_Bengello_Buoy.png": {
-   "size": 459740,
-   "mtime_ns": 1788949089000000000,
-   "sha256": "ab43c9818dd4bd8e2fc4f8687a9745bd6c81dd2cadac4ef9eeaeed16f9e955e6"
+   "size": 631771,
+   "mtime_ns": 1796727919000000000,
+   "sha256": "90ae93652e3421840fad21390a3257bacb966fdbdcc2cae05d2776cee104077e"
   },
   "outputs/buoy_validation/figures/buoy_BoomerangA2_Buoy.png": {
-   "size": 455788,
-   "mtime_ns": 1788949091000000000,
-   "sha256": "41c7b9d1ee93bc88371e288a3624b802f3f4b6a8151ef152a3bac2b69c62b59a"
+   "size": 625487,
+   "mtime_ns": 1796727891000000000,
+   "sha256": "b07c21a18ef22f9b35358ef1b79df87140419c72377f3acb09bd7403d62f1dfb"
+  },
+  "outputs/buoy_validation/figures/buoy_BoomerangA_Buoy.png": {
+   "size": 693308,
+   "mtime_ns": 1796727889000000000,
+   "sha256": "2aa8b12f7920055c7f244c6317c5e9ea77e4a5a6569a657316b734a668d4f7ff"
   },
   "outputs/buoy_validation/figures/buoy_BoomerangB2_Buoy.png": {
-   "size": 462621,
-   "mtime_ns": 1788949092000000000,
-   "sha256": "6454ccd170b9dd3c8a52dfca1b10aa54f4f7fa0a74fe84bc5c694e2f5d0929dc"
+   "size": 659624,
+   "mtime_ns": 1796727895000000000,
+   "sha256": "ce9ec9c8abf520acbc67371aabf224f845ce15ea4f6dbad6d60da99cb3ec243b"
+  },
+  "outputs/buoy_validation/figures/buoy_BoomerangB_Buoy.png": {
+   "size": 572122,
+   "mtime_ns": 1796727893000000000,
+   "sha256": "5d3e28e5f9323264bc9a767db1f2056e25429e582d12d5b2ebc770c459151cc4"
+  },
+  "outputs/buoy_validation/figures/buoy_Bronte_Buoy.png": {
+   "size": 586659,
+   "mtime_ns": 1796728007000000000,
+   "sha256": "bb7a861c171689194d99982e51528500a8699697db898f0a853c8b9b3fe5e1d0"
   },
   "outputs/buoy_validation/figures/buoy_Broulee2_Buoy.png": {
-   "size": 415451,
-   "mtime_ns": 1788949095000000000,
-   "sha256": "97dab59894664b87d29b0cfc4bb888ee4cc97dc50316d14797e58da82025a9f0"
+   "size": 582531,
+   "mtime_ns": 1796727916000000000,
+   "sha256": "3fc368615d3f89e29f26670aa4845fd4408d5dd514bf7cb0b0ec12549bfc6d85"
   },
   "outputs/buoy_validation/figures/buoy_Broulee_Buoy.png": {
-   "size": 461193,
-   "mtime_ns": 1788949094000000000,
-   "sha256": "2f622c807cb3df5f6c6d32aacee3318f7315215ddc60d9e5ecab50be6691caef"
+   "size": 660721,
+   "mtime_ns": 1796727914000000000,
+   "sha256": "2aa4c79cae9050c9c9037e3ba30505555dbe67dc144734afafc411c63172e227"
   },
   "outputs/buoy_validation/figures/buoy_ByronBay_Buoy.png": {
-   "size": 601047,
-   "mtime_ns": 1788949079000000000,
-   "sha256": "1118a064abc8b49bebb85a88cc2b614d59d21af6e0998cca40c2429857b7ba95"
+   "size": 776199,
+   "mtime_ns": 1796727994000000000,
+   "sha256": "e06a14028467eaafd3b9c4cdb9a3f7187ab188d51d157b597ca674784e7de05f"
+  },
+  "outputs/buoy_validation/figures/buoy_CoffsHarbour_Buoy.png": {
+   "size": 747310,
+   "mtime_ns": 1796727991000000000,
+   "sha256": "af5e1e197d2d5b1c0aa75e50449b532b59f49e6c128af92d6b7e9429c4fdd4a8"
+  },
+  "outputs/buoy_validation/figures/buoy_Collaroy2_Buoy.png": {
+   "size": 414142,
+   "mtime_ns": 1796728006000000000,
+   "sha256": "b37b2f03b7af27f863a88a02dded7107454b3dfdd671248eafe8ffc8e0a1c6d3"
+  },
+  "outputs/buoy_validation/figures/buoy_Collaroy3_Buoy.png": {
+   "size": 563888,
+   "mtime_ns": 1796727901000000000,
+   "sha256": "ef1090197a55b058c358a1e1bfbf1506192bae5634e27de652c78954db167209"
   },
   "outputs/buoy_validation/figures/buoy_Collaroy4_Buoy.png": {
-   "size": 521098,
-   "mtime_ns": 1788949097000000000,
-   "sha256": "4645893d5451501bc6f9515d20a08a60fa481686f1d396fa49013f5a97fea9da"
+   "size": 649736,
+   "mtime_ns": 1796727903000000000,
+   "sha256": "85558c57469164615e5c4e121ad06b05f5eac9d91a213fe016856479823144c4"
   },
   "outputs/buoy_validation/figures/buoy_Collaroy5_Buoy.png": {
-   "size": 482010,
-   "mtime_ns": 1788949098000000000,
-   "sha256": "09e742e70b1976c3fcc7c13883df14e82d34d91aa8663384b28c90a20bf4056a"
+   "size": 611329,
+   "mtime_ns": 1796727906000000000,
+   "sha256": "68e2f2f8fe7d38bd097920e01c79091fcfb5b1c27c2dd16991ad2e4ef0bd583e"
+  },
+  "outputs/buoy_validation/figures/buoy_Collaroy_Buoy.png": {
+   "size": 699816,
+   "mtime_ns": 1796728004000000000,
+   "sha256": "a383c18e94bd30855da4b2e0686983028db1c93c2ac97fbeaee81a92f7c48856"
+  },
+  "outputs/buoy_validation/figures/buoy_CrowdyHead_Buoy.png": {
+   "size": 684658,
+   "mtime_ns": 1796727989000000000,
+   "sha256": "db5e8c080d4bc532fa614925e93ab9288de7f7f4d81d0d4fa2665e421eec59a3"
   },
   "outputs/buoy_validation/figures/buoy_Deeban2_Buoy.png": {
-   "size": 532714,
-   "mtime_ns": 1788949101000000000,
-   "sha256": "bcc41e59b6d825d52598190b749751049f4b0e9dfc8ff1a48e90af4a0cc833ed"
+   "size": 666824,
+   "mtime_ns": 1796727911000000000,
+   "sha256": "128da80a6c800b5b1c85a8c49c77e19e8502b7c41130850eb2e47bb7a4ee6074"
   },
   "outputs/buoy_validation/figures/buoy_Deeban_Buoy.png": {
-   "size": 539264,
-   "mtime_ns": 1788949099000000000,
-   "sha256": "eb2d8a2ccdb92099d6cacde4c84fb1cdc55fb91944239e7df2f66a52d1690b94"
+   "size": 712299,
+   "mtime_ns": 1796727908000000000,
+   "sha256": "df861446c4487c035e0949b5844b776b8aee356b8d13c73e692840d76cfdf10e"
   },
   "outputs/buoy_validation/figures/buoy_Eden_Buoy.png": {
-   "size": 408771,
-   "mtime_ns": 1788949102000000000,
-   "sha256": "157ff47d03bf5090958c5a3534ddc1b84e1dd1bbe451a2bca02060209afa0ecb"
+   "size": 796535,
+   "mtime_ns": 1796727996000000000,
+   "sha256": "d8d49f163b9d8778d968d4c1477ec05c58c426d7e9be79ab3bce799569cd60e1"
   },
   "outputs/buoy_validation/figures/buoy_FairyMeadow_Buoy.png": {
-   "size": 404976,
-   "mtime_ns": 1788949103000000000,
-   "sha256": "a36e6b0a39295de2fd2681435ec54f92ab212c5b382fc371a99d33bd015db536"
+   "size": 596749,
+   "mtime_ns": 1796728014000000000,
+   "sha256": "8a71281e4d836a2ef9ff53fd58470e4988f9762abefcfd5e53a8a05fbb9dacce"
   },
   "outputs/buoy_validation/figures/buoy_Farquhar_Buoy.png": {
-   "size": 463163,
-   "mtime_ns": 1788949105000000000,
-   "sha256": "fbbf33605ef835d119166a96c585c2e4fc4c6f3f11632a82d9a6a95b7bee9f66"
+   "size": 660792,
+   "mtime_ns": 1796727999000000000,
+   "sha256": "737e7f6a8a81eecee953fcd42ceb7e84d80d1439c9bc2e3cb3bf160d9da46227"
   },
   "outputs/buoy_validation/figures/buoy_Figure8Pools_Buoy.png": {
-   "size": 522519,
-   "mtime_ns": 1788949106000000000,
-   "sha256": "ba4858cf278af12f952aae489496b424842e192dadca3c187c0129b6252270aa"
+   "size": 674220,
+   "mtime_ns": 1796728011000000000,
+   "sha256": "5ef2d1d2dff82dcf8b613767371ffc6dbc63bb9c47326d7e2c934bc07d0348be"
+  },
+  "outputs/buoy_validation/figures/buoy_Gerroa_Buoy.png": {
+   "size": 605677,
+   "mtime_ns": 1796728015000000000,
+   "sha256": "d5f2027c02e14adc114528d65377d91ee0251207388f3caf4cd68f09e3b71055"
+  },
+  "outputs/buoy_validation/figures/buoy_Maroubra_Buoy.png": {
+   "size": 546990,
+   "mtime_ns": 1796728008000000000,
+   "sha256": "b5f71e71934edadedc4980d7382b640111f5b3aee226659623a95a6854d0fd81"
   },
   "outputs/buoy_validation/figures/buoy_Merimbula2_Buoy.png": {
-   "size": 451101,
-   "mtime_ns": 1788949109000000000,
-   "sha256": "a53031e9390b123511b0444592a9762185f7bcf617818428206640322050ca0a"
+   "size": 629976,
+   "mtime_ns": 1796727924000000000,
+   "sha256": "8eddc6750f2b6d47e5e1ef7f3b5cbb6cd774f3e5059b2f8be7684b1e6a3c29b9"
   },
   "outputs/buoy_validation/figures/buoy_Merimbula_Buoy.png": {
-   "size": 415019,
-   "mtime_ns": 1788949107000000000,
-   "sha256": "b611c8d50d75b780ef8e0ea2fa0a8679801452647298b96790ee0831199edfe6"
+   "size": 597145,
+   "mtime_ns": 1796727921000000000,
+   "sha256": "ba5f1cee9b294dbf4c1ac3705e5708a4a5f0b6935406776d2e8f4391600df2b3"
+  },
+  "outputs/buoy_validation/figures/buoy_Narrabeen_Buoy.png": {
+   "size": 648477,
+   "mtime_ns": 1796728003000000000,
+   "sha256": "1199298958964c2ba426ae8f742d08f96eb794ad44f47f62a43e50ffbdef7108"
   },
   "outputs/buoy_validation/figures/buoy_OldBarA_Buoy.png": {
-   "size": 454443,
-   "mtime_ns": 1788949110000000000,
-   "sha256": "9ad7e1de6f3047d8c2e9ac4f24fb9a60a2000225124d07e1c76e2ed0ce394f7a"
+   "size": 647767,
+   "mtime_ns": 1796728001000000000,
+   "sha256": "b36f4a64d4da944c713d033aa0cb99edfcfe4bd4782a3bd7c32f23de5ac5eb19"
+  },
+  "outputs/buoy_validation/figures/buoy_OldBarB_Buoy.png": {
+   "size": 581231,
+   "mtime_ns": 1796728002000000000,
+   "sha256": "67754441061b2ca9df2a5910128e9f89d7a54631393a2e7c57259ced6022ea2e"
+  },
+  "outputs/buoy_validation/figures/buoy_PortKembla_Buoy.png": {
+   "size": 682455,
+   "mtime_ns": 1796727987000000000,
+   "sha256": "d24d70f3015370586992a4bf14a8b9db65fa20750c3c8ffd6a276f094d67a986"
   },
   "outputs/buoy_validation/figures/buoy_Stockton_Buoy.png": {
-   "size": 475289,
-   "mtime_ns": 1788949111000000000,
-   "sha256": "1fa72fe4b970c8eb66cff4fe75d06d6af23c8491baed804cc3180f55158e03b8"
+   "size": 653273,
+   "mtime_ns": 1796727899000000000,
+   "sha256": "285c684816986d5d0f600b3ac671a29f943d4a267f6bee7234a92da2154164f9"
   },
   "outputs/buoy_validation/figures/buoy_Sydney_Buoy.png": {
-   "size": 493130,
-   "mtime_ns": 1788949080000000000,
-   "sha256": "0790d375e1d58710d42cb46239d4579b4a34389711a6bde27ccfde5d59974026"
+   "size": 692970,
+   "mtime_ns": 1796727985000000000,
+   "sha256": "b53d29765a66ff6c173f64aa461786eab9290b9f9169bc2604629e96656e0153"
   },
   "outputs/buoy_validation/figures/buoy_Woonona_Buoy.png": {
-   "size": 454678,
-   "mtime_ns": 1788949112000000000,
-   "sha256": "7ad7c4a03f4312ba2409b0a6b66d0ec8b0506753a0e3c87e9cc9ec7e43d48488"
+   "size": 662466,
+   "mtime_ns": 1796728012000000000,
+   "sha256": "a20e2d7d4cdb5ddf2bbc620cb0c257aae1f876dddb7b816bf856ea726b9d5ee7"
+  },
+  "outputs/buoy_validation/figures/buoy_Worimi_Buoy.png": {
+   "size": 604894,
+   "mtime_ns": 1796727896000000000,
+   "sha256": "3949efcbe1d81a40e7eec2d13f9f6ac1339c303aab438140342ff4d1c55ec6f4"
+  },
+  "outputs/swot_validation/cells.geojson": {
+   "size": 971693,
+   "mtime_ns": 1796439507000000000,
+   "sha256": "0c889e80966503a55efe01d3ba4050ef59dad35a3b38f89ed16b8522c29193e2"
+  },
+  "outputs/swot_validation/cells.csv": {
+   "size": 193923,
+   "mtime_ns": 1796439507000000000,
+   "sha256": "42023d4d1f9151dad42d02b3f862f8b7a65a65d36b418d09df1ef86c17681238"
+  },
+  "outputs/swot_validation/settings.json": {
+   "size": 609,
+   "mtime_ns": 1796439507000000000,
+   "sha256": "078927f5a3ea8f910e16d4ac3b1babeaa209332d661245424faf64a8c907517d"
+  },
+  "outputs/swot_validation/set_ranking.csv": {
+   "size": 502,
+   "mtime_ns": 1796439507000000000,
+   "sha256": "3832697b183e4fbab5c84091f77db8c19ecc24a7a470e99a7ec189857ed4c187"
+  },
+  "outputs/swot_validation/buoys/metrics_cells.csv": {
+   "size": 7792,
+   "mtime_ns": 1796439512000000000,
+   "sha256": "473e5d7714706e02662756d80749bffcd228a9c14d71cc1e277f832f98e3c3c8"
+  },
+  "outputs/swot_validation/isobaths/metrics_cells.csv": {
+   "size": 719490,
+   "mtime_ns": 1796439511000000000,
+   "sha256": "48aa72f29656bece4aca7ec5d294635d66dc45768e49e58e4bac488cf0e5c367"
+  },
+  "outputs/swot_validation/buoys/metrics_groups.csv": {
+   "size": 12805,
+   "mtime_ns": 1796439512000000000,
+   "sha256": "13210cc9a40e4f3d8015f2938a4ab0d9bb17f4731161b8c5f30cb2cc52da6f96"
+  },
+  "outputs/swot_validation/isobaths/metrics_groups.csv": {
+   "size": 30855,
+   "mtime_ns": 1796439511000000000,
+   "sha256": "7716c283a76903ecab4f4e142f16c247abc0a5688275179e4886e4d9833edeef"
   },
   "outputs/gui_figures/fig01_domain.png": {
-   "size": 903989,
-   "mtime_ns": 1790171005000000000,
-   "sha256": "fc772a24fa072e74cb3e2bcf07a22e58ca00fc9e4a28944d65090fce99ad3832"
+   "size": 904558,
+   "mtime_ns": 1796440672000000000,
+   "sha256": "e1a0ed6f1104cad4afd76591a1d4bfdb861f3d5f7d97d0b74652ba2abb645587"
   },
   "outputs/gui_figures/fig02_map_comparison.png": {
-   "size": 1834022,
-   "mtime_ns": 1790171032000000000,
-   "sha256": "e4bf3bdd5ac9f603015f0abaccc592d4c62b120892e8aa768289c5cdb15ed4c5"
+   "size": 3868608,
+   "mtime_ns": 1796440724000000000,
+   "sha256": "63d05d3bb68240ebbd27b4e8badf2b049e6b39f7bf9fe20d6dd1fcebf9cae410"
   },
   "outputs/gui_figures/fig03_metamodel.png": {
-   "size": 940142,
-   "mtime_ns": 1790171046000000000,
-   "sha256": "e662776b7795c80a992967113e946ad84d174060c91721281aceb5142046cebd"
+   "size": 970988,
+   "mtime_ns": 1796440732000000000,
+   "sha256": "460d3b4133ade06a7fe01b516296cd41bca1965ae9246401c5c6b73e29660a48"
   },
   "outputs/gui_figures/fig04_spectra_reconstruction.png": {
-   "size": 1664090,
-   "mtime_ns": 1790171080000000000,
-   "sha256": "9f6032b08806944e7553c4be47e5f2fd72accdc26651776a1107c6781ff01de7"
+   "size": 1101129,
+   "mtime_ns": 1796440839000000000,
+   "sha256": "574e45e49903147771bdfa881d644ee6aeaf1cb50e7ebafc619fd48eac0c198d"
   }
  },
  "source_patterns": [
-  "outputs/goal_*/validation_metrics.csv",
+  "outputs/goal_*/*/validation_metrics.csv",
   "outputs/metamodel_validation/*.csv",
   "outputs/buoy_validation/*_summary_*.csv",
   "outputs/buoy_validation/figures/*.png",
+  "outputs/swot_validation/cells.geojson",
+  "outputs/swot_validation/cells.csv",
+  "outputs/swot_validation/settings.json",
+  "outputs/swot_validation/set_ranking.csv",
+  "outputs/swot_validation/*/metrics_cells.csv",
+  "outputs/swot_validation/*/metrics_groups.csv",
+  "outputs/swot_validation/*/buoy_metrics.csv",
   "outputs/gui_figures/*.png"
  ]
 }

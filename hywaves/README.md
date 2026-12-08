@@ -102,6 +102,53 @@ so the sum of single-goal runs equals a run with every goal forced.
   hour by hour with every goal, wind and water level, against which the
   reconstruction is validated, and buoys are the final check.
 
+## Plan: periods, direction and spreading (2026-12-04, not built)
+
+Hs reconstructs well; tm01, direction and spreading less so. Per goal the
+metamodel is not the cause (holdout errors sit in near-zero-Hs cases), and
+the energy sum is exact for direction and spreading (they depend only on each
+contribution's energy and first circular moment; Cartwright with
+`s = 2/σ² − 1` reproduces the Kuik spread exactly). The losses are elsewhere,
+found by rebuilding the spectra at the goals as `reconstruct` does and
+comparing them with the hindcast's own bulk `t01`, `dir`, `spr` (no
+propagation; Netherlands 2013, Samoa 2016):
+
+1. **Spectral shape.** JONSWAP γ = 3.3 puts tm01 about +0.5 s high at the
+   goals in both cases; γ = 1 is close to unbiased (only 1, 2 and 3.3
+   tried). Samoa's spectral buoys show the same tm01 bias. Bulk mode cannot
+   give tm01 (one JONSWAP for a mixed sea). Plan: γ as a `reconstruction`
+   setting (rebuilds the stores, no re-fit).
+2. **Partition closure.** Scaling the partitions up to the bulk (07b) gives
+   the energy of the swells WHACS does not partition the directions of the
+   ones it does: in Samoa the rebuilt sea is ~4° narrower than the bulk at
+   the goals, the same as at Aunu'u, and worse the more energy is missing.
+   Plan: a *residual partition* instead (bulk minus partitions in energy,
+   first circular moment and m1, so period from `t01`, which 07a must then
+   extract). At the Samoa goals it removes the spreading bias and halves the
+   tm01 error; the mean direction stays poor in broad seas (spread > 50°),
+   not yet explained. Cost: one more contribution per goal.
+3. **Local sea (Netherlands).** At the buoys the reconstruction is rotated
+   towards the NW (SW and NE seas lost), a quarter of the records come from
+   the east (offshore wind, no goal can send it), spreading is too narrow and
+   Tp too long; there the spectral reconstruction is worse than the bulk one
+   and than the raw closest goal for direction and Tp. SW seas also run
+   parallel to the diagonal boundary of goals 2-5, so only their westward
+   half enters. The fix is the local-sea term of [`WIND.md`](WIND.md).
+4. **09b referee for periods.** SnapWave without wind uses one period for the
+   whole domain: the plain mean of the boundary Tp (`update_boundaries`,
+   `wind /= 1`). So 09b Tp is not a local period, and the dynamic run refracts
+   and breaks with that mean (matters on Samoa's ring boundary). Plan: drop Tp
+   from 09b, or test a zero `u10` field (switches `wind = 1`, which keeps one
+   period per node).
+5. **Scores.** Unweighted direction and spreading errors are dominated by
+   calm and broad seas, where the mean direction is ill-defined; add
+   Hs-weighted (or Hs > 1 m) scores to 06, 09b and 10a so gains in the hours
+   that matter show. Periods: validate on Rijkswaterstaat Tm02 (1980-2025)
+   rather than 1/fp (our spectral grid stops at 0.5 Hz, Tm02 goes to 1 Hz).
+
+Order: 1, 2, 5 and 4 are cheap; 3 is the largest gain in the Netherlands and
+the most work.
+
 ## Running it: resources and timings
 
 Fitting and reconstructing are the heavy steps. Before each, one call looks

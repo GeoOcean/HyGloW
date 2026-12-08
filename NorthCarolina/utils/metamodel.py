@@ -33,7 +33,8 @@ goal contributions with threads and sums the spectra in worker processes
   per site and calendar month in :func:`reconstruction_store`),
   :func:`load_reconstruction_spectra`.
 - Depth cap (``metamodel.reconstruction.depth_cap``): :func:`depth_ceiling`
-  (highest Hs / h of the training cases per site), :func:`apply_depth_cap`;
+  (highest Hs / h of the training cases per site and Tp band),
+  :func:`apply_depth_cap`;
   :func:`reconstruct` and :func:`load_reconstruction_spectra` return the
   capped sum, the cache keeps the plain one.
 
@@ -850,43 +851,55 @@ def sum_contributions(
 # ---------------------------------------------------------------------------
 
 
-def depth_ceiling() -> pd.Series:
+def depth_ceiling() -> xr.DataArray:
     """
-    Per ``ok`` output site, the highest Hs / h of any training case of any goal.
+    Per ``ok`` output site and boundary-Tp band, the highest Hs / h of any
+    training case of any goal.
 
     h = mesh depth + the case water level; cases with h <= 0.5 m do not
-    count (:func:`bluemath_tk.waves.hywaves.depth_cap.depth_ceiling`). It is
-    the depth-limited ceiling of one goal alone, from every model case (not
-    only the MDA ones), read again when a case file changes.
+    count; a band without a case at a site takes the site's highest
+    (:func:`bluemath_tk.waves.hywaves.depth_cap.depth_ceiling`, bands
+    :data:`~bluemath_tk.waves.hywaves.depth_cap.TP_BANDS`). It is the
+    depth-limited ceiling of one goal alone, from every model case (not only
+    the MDA ones), read again when a case file changes.
 
     Returns
     -------
-    pandas.Series
-        Ceiling indexed by site id; NaN where no case counts.
+    xarray.DataArray
+        ``(tp_band, sites)`` ceilings; NaN at sites no case counts.
 
     Raises
     ------
     ValueError
-        If ``wl`` is not an MDA input (the cases carry no water level).
+        If ``wl`` or ``tp`` is not an MDA input (the cases carry no water
+        level or period).
     """
-    if "wl" not in MDA_INPUTS:
-        raise ValueError("The depth cap needs the water level of the cases: add 'wl' to metamodel.mda_inputs")
+    missing = [name for name in ("wl", "tp") if name not in MDA_INPUTS]
+    if missing:
+        raise ValueError(f"The depth cap needs {missing} of the cases: add them to metamodel.mda_inputs")
     goals = tuple(_goals())
     return _depth_ceiling(goals, _fingerprint([cases_path(g) for g in goals])).copy()
 
 
 @lru_cache(maxsize=2)
-def _depth_ceiling(goals: tuple[str, ...], fingerprint: str) -> pd.Series:
+def _depth_ceiling(goals: tuple[str, ...], fingerprint: str) -> xr.DataArray:
     sites = site_meta()
-    ceiling = pd.Series(np.nan, index=sites["sites"].values.astype(str), name="ceiling")
+    site_ids = sites["sites"].values.astype(str)
+    column = pd.Series(np.arange(len(site_ids)), index=site_ids)
+    hs, depth, tp = [], [], []
     for goal in goals:
         cases = load_cases_goal(goal, apply_site_filter=False)
         ids = cases["sites"].values.astype(str)
         mesh = sites["site_mesh_depth"].sel(sites=ids).values
-        depth = mesh[None, :] + cases[forcing_columns()["wl"]].values[:, None]
-        hs = cases["hs"].transpose("case_num", "sites").values
-        ceiling = np.fmax(ceiling, pd.Series(hwc.depth_ceiling(hs, depth), index=ids).reindex(ceiling.index))
-    return ceiling
+        goal_hs = np.full((cases.sizes["case_num"], len(site_ids)), np.nan)
+        goal_hs[:, column.loc[ids].to_numpy()] = cases["hs"].transpose("case_num", "sites").values
+        goal_depth = np.full_like(goal_hs, np.nan)
+        goal_depth[:, column.loc[ids].to_numpy()] = mesh[None, :] + cases[forcing_columns()["wl"]].values[:, None]
+        hs.append(goal_hs)
+        depth.append(goal_depth)
+        tp.append(cases[forcing_columns()["tp"]].values)
+    ceiling = hwc.depth_ceiling(np.concatenate(hs), np.concatenate(depth), np.concatenate(tp))
+    return xr.DataArray(ceiling, dims=("tp_band", "sites"), coords={"sites": site_ids}, name="ceiling")
 
 
 def water_depth(times: pd.DatetimeIndex, site_ids: list[str], wl: WaterLevel) -> xr.DataArray:
@@ -913,7 +926,8 @@ def apply_depth_cap(
     spectra: xr.Dataset | None = None,
 ) -> tuple[xr.Dataset, xr.Dataset | None]:
     """
-    Cap a reconstruction at :func:`depth_ceiling` x :func:`water_depth`.
+    Cap a reconstruction at :func:`depth_ceiling` (the band of its Tp) x
+    :func:`water_depth`.
 
     Hs becomes ``min(Hs, cap)``; the other heights of *variables* scale with
     it, periods and directions are kept, and *spectra* are scaled by the
@@ -922,7 +936,8 @@ def apply_depth_cap(
     Parameters
     ----------
     bulk
-        Reconstruction on ``(time, sites)`` (the plain linear sum).
+        Reconstruction on ``(time, sites)`` (the plain linear sum), with the
+        ``hs`` and ``tp`` stats among *variables*.
     wl
         Its water level (as for :func:`reconstruct`).
     variables
@@ -937,10 +952,9 @@ def apply_depth_cap(
         Capped.
     """
     site_ids = [str(s) for s in bulk["sites"].values]
-    ceiling = xr.DataArray(depth_ceiling().reindex(site_ids).to_numpy(), dims="sites",
-                           coords={"sites": site_ids})
-    cap = ceiling * water_depth(bulk.get_index("time"), site_ids, wl).clip(min=0.0)
-    return hwc.apply_depth_cap(bulk, cap, dict(variables or RECONSTRUCTION["variables"]), spectra)
+    ceiling = depth_ceiling().reindex(sites=site_ids)
+    depth = water_depth(bulk.get_index("time"), site_ids, wl)
+    return hwc.apply_depth_cap(bulk, ceiling, depth, dict(variables or RECONSTRUCTION["variables"]), spectra)
 
 
 def _input_files(metamodel: str, n: int, goals: list[str], offshore_name: str, wl: WaterLevel) -> list[Path]:

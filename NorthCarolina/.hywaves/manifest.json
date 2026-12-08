@@ -1,11 +1,11 @@
 {
-  "hywaves_version": "0.17.0",
-  "source": "hywaves-template@0.17.0",
+  "hywaves_version": "0.19.0",
+  "source": "hywaves-template@0.19.0",
   "created": "2026-11-15T18:26:34+00:00",
   "bluemath_tk": {
     "version": "1.3.dev49",
-    "commit": "df296bf16a56658a14a87ed210080e3c6da06735",
-    "branch": "feature/hywaves-depth-cap",
+    "commit": "999e944d94e17d5e56b23e6605b27d70f021263a",
+    "branch": "feature/hywaves-swot",
     "dirty": true
   },
   "notebooks": [
@@ -27,14 +27,17 @@
   ],
   "engine_files": {
     "utils/__init__.py": "e67e21b00a58c9bd83407d426a468e1ff02a1f52888d47a4488e8cd97fb3361b",
-    "utils/calibration.py": "7edccab91bb10090bbad6e03df050c3199f7d964a737d08489b2983e130c7c4c",
-    "utils/config.py": "3b9ae68ca1540ecab1b3ec3535720df177d8ec09faabdb6617633e5716413dee",
+    "utils/breaking.py": "5fddbb35bdb8d802fbf4b289b89507984192528c8b43b57be287a64afff0d84b",
+    "utils/calibration.py": "b570c310c4c233ed4ae128611f1af5a8186741549b17cd1dc629572642c9c12e",
+    "utils/config.py": "e0712f222f97c4a4a3a8a20ffe589b88ad5f4abe908f25ae1ed83e1d4167e695",
     "utils/geometry.py": "af1883c8cc8ec50621f8659b45fddb833794fb58f1a1a718b043ba690b8f11a5",
-    "utils/metamodel.py": "4ce4e66c6d4f044dd8edbf3223023ee25d4afffa55c9369874ca78467811eba4",
+    "utils/metamodel.py": "5d117447503eb4277d3fbb8c5a5cf0eab84e08d76cbb4d8aa2ef90c03a777d09",
     "utils/onshore_sites.py": "8d4afa06663bcbde06c85a7b68877c5ed2530232bea644565fe85152771554ca",
-    "utils/simulation.py": "3ae8094818f53a84eea0b78c56c3b6a18770e736b0f087f0c71a02b672bab24c",
-    "utils/validation.py": "4c023ce54872a99d44c89d7250c668634b9fdfd13b359ea54944fec1b3dcdc27",
-    "utils/viz.py": "52e913ea8dc077e430788302fd3793ae5f6a2434bc71ec2d1f52dd4dab510f7e"
+    "utils/simulation.py": "837c6299431df117974867bc932a7b7998825ccbdca16cc3ec874b84df84f0eb",
+    "utils/swot.py": "d254a64cc13e7caea1b25f8621589f331dcb5db0b832d199aa9de8aafdc0ecee",
+    "utils/validation.py": "d451006ea031fb6a99b538d6c1564899b419fbc814c04ee8cdf67f324912f314",
+    "utils/viz.py": "60ab3687521e5c170507bedef7320938033f629a4fb0e44c643c5204af4cb1bc",
+    "utils/whacs.py": "ca89e97719213b2203ef81ce1fe844d40d90ee44a41e6d362e5b1941c790b515"
   },
-  "updated": "2026-11-16T09:01:56+00:00"
+  "updated": "2026-12-05T02:51:42+00:00"
 }

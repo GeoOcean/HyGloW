@@ -135,13 +135,21 @@ class TestCellPairs(unittest.TestCase):
         record = xr.Dataset({"hs": (("time", "sites"), np.full((72, 1), 2.5))},
                             coords={"time": t, "sites": ["buoy_x"]})
         pairs = sw.cell_pairs("buoys", 100, resources=None)
-        with mock.patch.object(sw.val, "load_buoy_observations", return_value=record):
+        with mock.patch.object(sw.val, "buoys_with_hs", side_effect=lambda period, sites: sites), \
+                mock.patch.object(sw.val, "load_buoy_observations", return_value=record):
             joined = sw.buoy_pairs(pairs)
             table = sw.buoy_metrics(pairs).set_index("comparison")
         np.testing.assert_allclose(joined["buoy_hs"], 2.5)
         self.assertEqual(set(table.index), {"swot~buoy", "mm_W~swot", "mm_W~buoy", "off_W~swot", "off_W~buoy"})
         self.assertAlmostEqual(table.loc["mm_W~buoy", "bias"], 2.5)  # 5.0 - 2.5
         self.assertAlmostEqual(table.loc["swot~buoy", "bias"], np.mean([2.0, 3.0]) - 2.5)
+
+    def test_buoy_metrics_without_buoy_data(self) -> None:
+        """No buoy has hs in the SWOT period: an empty table, not an error."""
+        pairs = sw.cell_pairs("buoys", 100, resources=None)
+        with mock.patch.object(sw.val, "buoys_with_hs", return_value=[]):
+            self.assertTrue(sw.buoy_pairs(pairs).empty)
+            self.assertTrue(sw.buoy_metrics(pairs).empty)
 
 
 class TestCoverage(unittest.TestCase):
