@@ -21,6 +21,10 @@
         {
             "name": "ERA5",
             "data_path": "inputs/ERA5/processed/NorthCarolina_ERA5_goal.zarr"
+        },
+        {
+            "name": "ERA5_delivery",
+            "data_path": "inputs/Delivery/processed/NorthCarolina_ERA5_delivery_goal.zarr"
         }
     ],
     "satellite": {

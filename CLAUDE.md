@@ -106,7 +106,7 @@ cd GUI && python app.py                              # http://localhost:8050
   `/lustre/geocean/DATA/CSIRO/WHACS/global-smc`, 1979 to 2026-01, ~1 min/year with 16 workers;
   or ERA5) -> 07b satellite calibration -> 07c CODEC water level (ends 2018) + ERA5 wind ->
   08 dynamic runs (08b storms and maps) -> 09a breaking ceiling check (SnapWave) -> 09b linear sum vs
-  dynamic -> 10a buoys -> 10b SWOT -> 11 spectra -> 12 GUI figures. Save cells of 06/09b/10a/10b/12 write the `outputs/` that `publish` bundles.
+  dynamic -> 10a buoys -> 10b SWOT -> 11 spectra -> 12 GUI figures. Save cells of 06/09a/09b/10a/10b/12 write the `outputs/` that `publish` bundles.
   Long chains are case scripts in `<Case>/tmp/run_*.sh` (the case README says which).
 - Conventions: directions nautical, coming-from, clockwise; goal `angles` = `[left, right]`
   (left may be negative across North); goal ids are string ints. **Metrics reference first**
@@ -215,14 +215,17 @@ r2`); the `metamodel`, `simulations` (bounds, `max_steepness`, model block,
 `output_sites_config`, `min_depth`), `forcing`, `satellite` blocks; the sites CSV (present,
 grid matches, every set selector names ok sites); the `swot` block (keys, `sets` are
 metamodel sets, `offshore` entries exist: a gap until 07b) and `outputs/swot_validation/`
-(`cells.csv`, `*/metrics_groups.csv` columns); `portal/` staleness.
+(`cells.csv`, `*/metrics_groups.csv` columns); `outputs/breaking/band_ceiling_summary.csv` columns
+(optional: a warning when absent); `portal/` staleness.
 
 **`portal/`** (`publish`): `case.json`, `goals.json`, `observations.json`, `aoi.geojson`,
 `isobaths.json`, `output_sites.json` (ok non-buoy sites), `validation_metrics.csv`,
 `metamodel_validation/`, `buoy_validation/` (`*_summary_*.csv`, prefix `onshore`/`offshore` =
 the GUI's buoy type; `figures/<site>.png`), `swot_validation/` (`cells.geojson`, `cells.csv`,
 `settings.json`, `set_ranking.csv`, `<set>/metrics_cells.csv`, `metrics_groups.csv`,
-`buoy_metrics.csv`; the GUI case map draws the cells), `gui_figures/` (fig01-fig04), `book/` (Jupyter
+`buoy_metrics.csv`; the GUI case map draws the cells), `depth_cap/band_ceiling_summary.csv`
+(09a: per site group and Tp band, `n_sites`, mean, p10, median, p90 of the Hs/h ceilings; GUI
+tab Depth Cap), `gui_figures/` (fig01-fig04), `book/` (Jupyter
 Book, git-ignored, copied to the server by hand), `manifest.json` (`hywaves_version`,
 `bluemath_tk`, `case`, `model`, `published_at`, `skipped`, `files`, `sources`). Missing
 sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case manifest
@@ -241,7 +244,8 @@ holdout at MDA 800; bit-identical where the plain Cholesky works) and the HyGloW
   `WHACS_cal`, new training bounds, `dw`); notebooks 09a/09b/10a/10b; snapshots `portal_sector180/`,
   `portal_2026-09/`. Samoa: the four USGS 2015 ADCPs are buoys (Hs only); 10a also over 2019-2026
   with `wl=0` (`tmp/run_10a_period.py`, notebook in `logs/`); 11 compares every buoy with spectra.
-  Old runs are kept as `*_sector180`, `*_2026-11-16`, `*_pre-usgs` (about 250 GB in the two cases).
+  Old runs deleted 2026-12-08 (Samoa and NewSouthWales; portal snapshots kept); evidence runs
+  kept: Samoa `*_wind1-gita2018`, `tmp/linearity_test`, NorthCarolina `tmp/dano_check`.
 - **Breaking settled (2026-12-03)**: the Tp-band cap stays (Settled decisions); `09a_Breaking`
   is the check (`utils/breaking.py`; `dw` in the joined case files, `POINT_VARS`). On Samoa's reef
   flats the training cases reach Hs/h far above SnapWave's own limit: without wind SnapWave limits
@@ -259,7 +263,7 @@ holdout at MDA 800; bit-identical where the plain Cholesky works) and the HyGloW
   `tmp/` (README): NewSouthWales re-trained (Tp 2.5-25 s, `max_steepness` 0.07: 19,890 cases),
   08 in 2016, 10a also 2019-2026 (`wl=0`), 0.9.0 portal kept as `portal_v0-9-0/`, no ERA5 wind
   (`EDH_API_KEY`). NorthCarolina (not a paper case) migrated to 0.19 on the 14,770 cases of
-  2026-11-16, 08 in 2018; next: compare with the delivered `snapwave_NC_his.nc`; 11 waits for the
-  CDIP spectra. 10b skips the buoy comparison when no buoy has Hs in the SWOT period
+  2026-11-16, 08 in 2018; compared with the delivered `snapwave_NC_his.nc` (13a-13d, 2026-12-11:
+  its boundary is daily means and its Tp a mean period; case README); 11 waits for the CDIP spectra. 10b skips the buoy comparison when no buoy has Hs in the SWOT period
   (`validation.buoys_with_hs`; NewSouthWales has only Collaroy5 there).
 - Chains wait on the whole SLURM queue of the user: one case's SLURM work at a time.

@@ -2,13 +2,13 @@
  "hywaves_version": "0.19.0",
  "bluemath_tk": {
   "version": "1.3.dev49",
-  "commit": "999e944d94e17d5e56b23e6605b27d70f021263a",
+  "commit": "c723a5cb882e3cb4d6d4cbc84121993a9807f837",
   "branch": "feature/hywaves-swot",
-  "dirty": true
+  "dirty": false
  },
  "case": "NorthCarolina",
  "model": "snapwave",
- "published_at": "2026-12-05T09:14:21+00:00",
+ "published_at": "2026-12-11T13:04:57+00:00",
  "max_image_px": 2400,
  "book": true,
  "book_url": "/case-book/northcarolina",
@@ -103,8 +103,12 @@
    "sha256": "40ce3323cd13671117f6ba296ddb792d1988bea62e40ac222d7cc64e66646ca3"
   },
   "case.json": {
-   "size": 7949,
-   "sha256": "e9021c2a896a67e548766bafa95411019cb5b3665924cdd7cc170ea41f19b396"
+   "size": 8098,
+   "sha256": "85152be66b59a251759dc1c6eb46c04ecaf438a2dc8070560fb3d03fe423e6d4"
+  },
+  "depth_cap/band_ceiling_summary.csv": {
+   "size": 1609,
+   "sha256": "769a1544492afd4c0c8cdb8923a0dec5c85504d5db921e03df3968bbc4fbb172"
   },
   "goals.json": {
    "size": 12163,
@@ -197,9 +201,9 @@
  },
  "sources": {
   "NorthCarolina.json": {
-   "size": 7949,
-   "mtime_ns": 1796387188000000000,
-   "sha256": "e9021c2a896a67e548766bafa95411019cb5b3665924cdd7cc170ea41f19b396"
+   "size": 8098,
+   "mtime_ns": 1796729720000000000,
+   "sha256": "85152be66b59a251759dc1c6eb46c04ecaf438a2dc8070560fb3d03fe423e6d4"
   },
   "inputs/Goals/NorthCarolina_Goals.json": {
    "size": 12163,
@@ -473,7 +477,7 @@
   },
   "outputs/buoy_validation/onshore_summary_1988-11-01-2018-12-31.csv": {
    "size": 42412,
-   "mtime_ns": 1796461931000000000,
+   "mtime_ns": 1796991942000000000,
    "sha256": "5040fabd16484316f5f0bfcef6212abe7aa58ae42e993c2a94ab568fc659dbb8"
   },
   "outputs/buoy_validation/onshore_summary_2019-01-01-2026-01-31.csv": {
@@ -483,37 +487,37 @@
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41013.png": {
    "size": 530892,
-   "mtime_ns": 1796461938000000000,
+   "mtime_ns": 1796992018000000000,
    "sha256": "1596a3adb3cc58c2f902d28a986ddfd29db8839faf35586d0e1d652bbdd04a91"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41025.png": {
    "size": 537266,
-   "mtime_ns": 1796461940000000000,
+   "mtime_ns": 1796992020000000000,
    "sha256": "866368731eb8161552a314e80c859cfc06bf5a2f19c620dd3f1af4c867361549"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41035.png": {
    "size": 580952,
-   "mtime_ns": 1796461941000000000,
+   "mtime_ns": 1796992022000000000,
    "sha256": "fc64918cf510fab552f22710ae0ee1f425268fb69e0a2826235fb320fd7b655f"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41036.png": {
    "size": 575908,
-   "mtime_ns": 1796461943000000000,
+   "mtime_ns": 1796992024000000000,
    "sha256": "b10177629774ed117c00adfb09d755f553d5e9c645373488159c674a7c3d896d"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41108.png": {
    "size": 524179,
-   "mtime_ns": 1796461944000000000,
+   "mtime_ns": 1796992026000000000,
    "sha256": "0ce5c2be48b7cd5a61fea75d984dfb3aab9c4ff3ddaa0ad5bc087c8f102485e4"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41109.png": {
    "size": 572574,
-   "mtime_ns": 1796461946000000000,
+   "mtime_ns": 1796992028000000000,
    "sha256": "e39ab5da867e8af657eba702853905d6f2e633b30330b312601e0241c6c4bb87"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41110.png": {
    "size": 544946,
-   "mtime_ns": 1796461947000000000,
+   "mtime_ns": 1796992030000000000,
    "sha256": "d3411e707791c6388f5048d4ea87b8d3f192a20c7bfa24b23d267d38f47ac445"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41119.png": {
@@ -528,47 +532,47 @@
   },
   "outputs/buoy_validation/figures/buoy_NDBC_41159.png": {
    "size": 561557,
-   "mtime_ns": 1796461949000000000,
+   "mtime_ns": 1796992032000000000,
    "sha256": "0450e0c973c095cd72d5201bb02b773dd031df23678c92491e21e7ff0f42150f"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_44014.png": {
    "size": 532963,
-   "mtime_ns": 1796461951000000000,
+   "mtime_ns": 1796992034000000000,
    "sha256": "2a514939558103681159fb7d9dc1ec3375146874398b4f5d41c448b3c73aa574"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_44056.png": {
    "size": 569342,
-   "mtime_ns": 1796461953000000000,
+   "mtime_ns": 1796992036000000000,
    "sha256": "97c5286a9855624611732da208bd56823496aca0939d38fbd8da85845e6573ac"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_44086.png": {
    "size": 486778,
-   "mtime_ns": 1796461954000000000,
+   "mtime_ns": 1796992037000000000,
    "sha256": "cbeb9648792baecc71daa33104c4c1f5765bce85c31730a9267a96d545fa7215"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_44088.png": {
    "size": 596880,
-   "mtime_ns": 1796461955000000000,
+   "mtime_ns": 1796992039000000000,
    "sha256": "c2a27049a7aa65be36308f8140c0e73e90e19789a7476958378f043b5323cf9d"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_44095.png": {
    "size": 575897,
-   "mtime_ns": 1796461957000000000,
+   "mtime_ns": 1796992041000000000,
    "sha256": "237de439159f3a11afe5f202e900d8c253ed739118ddb0ce88dde493d736a618"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_44100.png": {
    "size": 549438,
-   "mtime_ns": 1796461958000000000,
+   "mtime_ns": 1796992043000000000,
    "sha256": "9e01a9fed828f3b0e8064a468d9b39859962a9f3401be4e8a4c499f9f8ad8aef"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_dsln7.png": {
    "size": 442575,
-   "mtime_ns": 1796461959000000000,
+   "mtime_ns": 1796992044000000000,
    "sha256": "633610db4def7f72e08ff8f01440ac1921e055038518bdf8e54e8425b068d1b6"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_jprn7.png": {
    "size": 522807,
-   "mtime_ns": 1796461961000000000,
+   "mtime_ns": 1796992046000000000,
    "sha256": "c4a90eb7684fa21eb2bcfd02b665a80ed3373a604eaced37ef7b02e6656e5420"
   },
   "outputs/buoy_validation/figures/buoy_NDBC_ssbn7.png": {
@@ -626,6 +630,11 @@
    "mtime_ns": 1796460781000000000,
    "sha256": "0eef6a4dfd74d2d3b3ecb08841c8250b8831145af3e0df99e62cbf59f4efe452"
   },
+  "outputs/breaking/band_ceiling_summary.csv": {
+   "size": 1609,
+   "mtime_ns": 1796993689000000000,
+   "sha256": "769a1544492afd4c0c8cdb8923a0dec5c85504d5db921e03df3968bbc4fbb172"
+  },
   "outputs/gui_figures/fig01_domain.png": {
    "size": 1819415,
    "mtime_ns": 1796460812000000000,
@@ -659,6 +668,7 @@
   "outputs/swot_validation/*/metrics_cells.csv",
   "outputs/swot_validation/*/metrics_groups.csv",
   "outputs/swot_validation/*/buoy_metrics.csv",
+  "outputs/breaking/band_ceiling_summary.csv",
   "outputs/gui_figures/*.png"
  ]
 }
