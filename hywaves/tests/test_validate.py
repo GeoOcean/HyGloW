@@ -179,6 +179,16 @@ class TestValidateCase(unittest.TestCase):
         findings = validate_case(self.case_dir)
         self.assertIn("outputs.metrics", [f.code for f in _errors(findings)])
 
+    def test_depth_cap_summary_is_optional_but_checked(self) -> None:
+        self._write_config(_minimal_config())
+        findings = validate_case(self.case_dir, publish=True)
+        self.assertIn("outputs.depth_cap", [f.code for f in _warnings(findings)])
+        summary = self.case_dir / "outputs" / "breaking" / "band_ceiling_summary.csv"
+        summary.parent.mkdir(parents=True)
+        summary.write_text("source,group,mean\nisobath,5m,0.5\n")
+        findings = validate_case(self.case_dir)
+        self.assertIn("outputs.depth_cap", [f.code for f in _errors(findings)])
+
     def test_metamodel_absent_skips_engine_checks(self) -> None:
         self._write_config(_minimal_config())
         findings = validate_case(self.case_dir)

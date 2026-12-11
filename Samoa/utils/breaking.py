@@ -17,7 +17,9 @@ steepness range of the site's breaking cases (flat outside it).
 - :func:`breaking_points`, :func:`fit`, :func:`summary`, :func:`sensitivity`,
   :func:`band_ceiling_points` (the current Tp-band ceilings in the same
   axes), :func:`cap_by_tp` (the Hs / h each formula allows per Tp, next to the
-  band ceiling), :func:`save` (``outputs/breaking/``), plots.
+  band ceiling), :func:`save` (``outputs/breaking/``),
+  :func:`save_band_ceilings` (the Tp-band ceilings themselves, published to the
+  portal), plots.
 
 Method: :mod:`bluemath_tk.waves.hywaves.depth_cap`.
 """
@@ -234,6 +236,59 @@ def save(fits: pd.DataFrame) -> Path:
                 "formulas": sorted({*json.loads((out / "settings.json").read_text()).get("formulas", []), formula})
                 if (out / "settings.json").exists() else [formula]}
     (out / "settings.json").write_text(json.dumps(settings, indent=2))
+    return path
+
+
+def band_ceilings() -> pd.DataFrame:
+    """
+    The Tp-band ceilings that cap the reconstruction
+    (:func:`utils.metamodel.depth_ceiling`), one row per ``ok`` site and band:
+    ``site``, ``source``, ``group`` (site label), ``mesh_depth``, ``tp_min``,
+    ``tp_max`` (band edges, s; open ends 0 and inf) and ``ceiling`` (Hs / h).
+    """
+    ceiling = mm.depth_ceiling()
+    sites = ceiling["sites"].values.astype(str)
+    meta = site_meta(list(sites))
+    edges = (0.0, *hwc.TP_BANDS, np.inf)
+    frames = [
+        pd.DataFrame({
+            "site": sites,
+            "source": meta["site_source"].values.astype(str),
+            "group": meta["site_label"].values.astype(str),
+            "mesh_depth": meta["site_mesh_depth"].values,
+            "tp_min": edges[b],
+            "tp_max": edges[b + 1],
+            "ceiling": ceiling.isel(tp_band=b).values,
+        })
+        for b in range(len(edges) - 1)
+    ]
+    return pd.concat(frames, ignore_index=True)
+
+
+def band_ceiling_summary(ceilings: pd.DataFrame) -> pd.DataFrame:
+    """Per site group and Tp band of :func:`band_ceilings`: sites with a ceiling, mean, p10, median and p90."""
+    grouped = ceilings.dropna(subset=["ceiling"]).groupby(["source", "group", "tp_min", "tp_max"], sort=True)["ceiling"]
+    return pd.DataFrame({
+        "n_sites": grouped.size(),
+        "mean": grouped.mean(),
+        "p10": grouped.quantile(0.1),
+        "median": grouped.median(),
+        "p90": grouped.quantile(0.9),
+    }).round(4).reset_index()
+
+
+def save_band_ceilings() -> Path:
+    """
+    ``outputs/breaking/band_ceiling.csv`` (:func:`band_ceilings`) and
+    ``band_ceiling_summary.csv`` (:func:`band_ceiling_summary`, what
+    ``hywaves publish`` puts in ``portal/depth_cap/``); returns the summary path.
+    """
+    out = output_dir()
+    out.mkdir(parents=True, exist_ok=True)
+    ceilings = band_ceilings()
+    ceilings.to_csv(out / "band_ceiling.csv", index=False)
+    path = out / "band_ceiling_summary.csv"
+    band_ceiling_summary(ceilings).to_csv(path, index=False)
     return path
 
 

@@ -47,5 +47,25 @@ class TestFit(unittest.TestCase):
         self.assertEqual(br.labels(self.fits), ["5m", "20m"])
 
 
+class TestBandCeilingSummary(unittest.TestCase):
+    def test_stats_per_group_and_band_without_nan_sites(self) -> None:
+        import pandas as pd
+
+        ceilings = pd.DataFrame({
+            "site": ["a", "b", "c", "a", "b", "c"],
+            "source": "isobath",
+            "group": ["5m", "5m", "5m", "5m", "5m", "5m"],
+            "mesh_depth": 5.0,
+            "tp_min": [0.0, 0.0, 0.0, 7.0, 7.0, 7.0],
+            "tp_max": [7.0, 7.0, 7.0, np.inf, np.inf, np.inf],
+            "ceiling": [0.4, 0.6, np.nan, 0.5, 0.7, 0.9],
+        })
+        summary = br.band_ceiling_summary(ceilings).set_index("tp_min")
+        self.assertEqual(summary.loc[0.0, "n_sites"], 2)
+        self.assertAlmostEqual(summary.loc[0.0, "mean"], 0.5)
+        self.assertAlmostEqual(summary.loc[7.0, "median"], 0.7)
+        self.assertEqual(summary.loc[7.0, "tp_max"], np.inf)
+
+
 if __name__ == "__main__":
     unittest.main()
