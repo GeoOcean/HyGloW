@@ -9,6 +9,18 @@
     --accent: #22d3ee;
     --danger: #f87171;
     --header-h: 64px;
+    /* Dash 4 core components (dcc.Dropdown) read these */
+    --Dash-Fill-Inverse-Strong: #1e293b;
+    --Dash-Fill-Interactive-Strong: var(--accent);
+    --Dash-Fill-Interactive-Weak: rgba(34, 211, 238, 0.08);
+    --Dash-Fill-Primary-Hover: rgba(148, 163, 184, 0.14);
+    --Dash-Fill-Primary-Active: rgba(148, 163, 184, 0.22);
+    --Dash-Stroke-Strong: #334155;
+    --Dash-Stroke-Weak: rgba(148, 163, 184, 0.22);
+    --Dash-Text-Primary: var(--text);
+    --Dash-Text-Strong: #f8fafc;
+    --Dash-Text-Weak: var(--muted);
+    --Dash-Text-Disabled: #64748b;
 }
 
 * {
@@ -167,6 +179,8 @@ body {
     right: 1rem;
     width: min(260px, calc(100vw - 2rem));
     padding: 0.9rem 1rem;
+    /* Above the results drawer: the case menu opens down over it. */
+    z-index: 15;
 }
 
 .legend-panel {
@@ -361,7 +375,7 @@ body {
 .drawer-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem 0;
     border-bottom: 1px solid var(--glass-border);
@@ -370,18 +384,19 @@ body {
 
 .drawer-collapse-btn {
     flex-shrink: 0;
-    background: none;
-    border: none;
-    color: var(--muted);
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 8px;
+    color: var(--accent);
     font-size: 1rem;
     line-height: 1;
     cursor: pointer;
-    padding: 0.3rem 0.5rem;
+    padding: 0.3rem 0.6rem;
     margin-bottom: 0.4rem;
 }
 
 .drawer-collapse-btn:hover {
-    color: var(--accent);
+    background: rgba(34, 211, 238, 0.22);
 }
 
 .drawer-tabs .nav-link {
@@ -666,26 +681,21 @@ body {
     font-size: 0.8rem;
 }
 
-/* Dash dropdown dark theme */
-.hywaves-dropdown .Select-control,
-.hywaves-dropdown .Select-menu-outer {
-    background: #1e293b !important;
-    border-color: #334155 !important;
-    color: var(--text) !important;
-}
-
-.hywaves-dropdown .Select-value-label,
-.hywaves-dropdown .Select-placeholder {
-    color: var(--text) !important;
-}
-
-.hywaves-dropdown .VirtualizedSelectOption {
+/* Dash 4 dropdown (colours from the --Dash-* variables in :root). The menu
+   is as wide as its longest option: snapshot notes are long, so cap it and
+   let them wrap. */
+.hywaves-dropdown {
     background: #1e293b;
     color: var(--text);
 }
 
-.hywaves-dropdown .VirtualizedSelectFocusedOption {
-    background: #334155 !important;
+.dash-dropdown-content {
+    max-width: min(420px, 96vw);
+}
+
+.dash-dropdown-option {
+    white-space: normal;
+    font-size: 0.85rem;
 }
 
 @media (max-width: 900px) {

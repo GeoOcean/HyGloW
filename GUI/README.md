@@ -11,22 +11,24 @@ python app.py            # http://localhost:8050
 ```
 
 The landing page is a world map with every case's area; click one to open
-its maps and the validation tabs (holdout, linear summation, buoys, final
-plots, report). The same map draws and exports a new area of interest as a
+its map and the drawer of tabs at the bottom: Metamodel Validation (09b,
+linear sum vs dynamic run), Buoy Validation (10a, one panel per buoy type and
+period), Goals Validation (06 holdout), Depth Cap (09a, the Hs/h ceiling per
+boundary-Tp band and site group) and Final Plots (12); the header links the
+report. The same world map draws and exports a new area of interest as a
 shapefile for `inputs/AoI_Polygons/`. The case map also shows the SWOT
 validation cells (notebook 10b) when the bundle has them, coloured by the bias
-of the reconstruction against SWOT. Earlier versions of a case
-(`portal_<tag>/`, from `python -m hywaves snapshot`) appear in the case
-dropdown.
+MM − SWOT. Earlier versions of a case (`portal_<tag>/`, from
+`python -m hywaves snapshot`) appear in the case dropdown.
 
 ## Add a case
 
-1. Run its notebooks 06, 09, 10, 10b and 12 (their save cells), then
+1. Run its notebooks 06, 09a, 09b, 10a, 10b and 12 (their save cells), then
    `python -m hywaves publish {Case}/` and commit `{Case}/portal/`.
-2. Add it to `catalog/cases.yaml` (`case_dir`, `continent`, authors;
-   optionally `metamodel.mda_candidate`, the MDA size the tabs show, default
-   the largest).
-3. Restart the app.
+2. Add it to `catalog/cases.yaml` (`case_dir`, `continent`, authors). The
+   tabs show the MDA size the bundle's 09b and buoy exports were run at.
+3. Restart the app (also after a re-publish: the world map is built once per
+   process).
 
 ## Deploy
 

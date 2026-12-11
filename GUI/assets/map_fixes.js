@@ -20,6 +20,28 @@
 // with no exception thrown to explain why. Rather than ship something that
 // flickers unpredictably, the world view's zoom is just a fixed, reasonable
 // default (map_figure.py) instead.)
+//
+// Camera sync: going from the world view (zoom 1.1) to a case, Plotly sets
+// the new centre before the new zoom, so MapLibre clamps the latitude to what
+// fits at world zoom (~39°): the Netherlands (52.5°N) opened over Sardinia.
+// After each figure change, put the GL camera where the figure says when the
+// two disagree. A user pan/zoom writes back into gd.layout.map, so this never
+// undoes one (and it waits while the map is moving).
+function syncCamera(gd) {
+    const sub = gd._fullLayout && gd._fullLayout.map && gd._fullLayout.map._subplot;
+    const view = gd.layout && gd.layout.map;
+    if (!sub || !sub.map || !view || !view.center || sub.map.isMoving()) {
+        return;
+    }
+    const gl = sub.map.getCenter();
+    const off = Math.abs(gl.lat - view.center.lat) > 1e-3
+        || Math.abs(gl.lng - view.center.lon) > 1e-3
+        || Math.abs(sub.map.getZoom() - view.zoom) > 1e-3;
+    if (off) {
+        sub.map.jumpTo({ center: [view.center.lon, view.center.lat], zoom: view.zoom });
+    }
+}
+
 window.dash_clientside = Object.assign({}, window.dash_clientside, {
     map_fixes: {
         force_repaint: function () {
@@ -32,6 +54,7 @@ window.dash_clientside = Object.assign({}, window.dash_clientside, {
                 setTimeout(() => {
                     try {
                         window.Plotly.Plots.resize(gd);
+                        syncCamera(gd);
                     } catch (e) {
                         // Nothing useful to do if resize itself throws — the
                         // figure update already landed either way.

@@ -1,0 +1,3 @@
+# Playwright environment and run artefacts (setup_browser.sh, browser_check.py)
+.browser/
+shots/

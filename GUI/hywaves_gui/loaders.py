@@ -336,12 +336,35 @@ def load_buoy_validation(case: dict) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
+def load_depth_cap(case: dict) -> pd.DataFrame:
+    """Tp-band ceilings of the depth cap per site group (``portal/depth_cap/band_ceiling_summary.csv``, notebook 09a).
+
+    One row per ``source``, ``group`` and Tp band (``tp_min``, ``tp_max``):
+    ``n_sites``, ``mean``, ``p10``, ``median``, ``p90`` of the sites' Hs / h ceilings.
+    """
+    path = portal_root(case) / "depth_cap" / "band_ceiling_summary.csv"
+    return pd.read_csv(path) if path.is_file() else pd.DataFrame()
+
+
 def buoy_figures_dir(case: dict) -> Path:
     return portal_root(case) / "buoy_validation" / "figures"
 
 
 def gui_figures_dir(case: dict) -> Path:
     return portal_root(case) / "gui_figures"
+
+
+def published_mda(case: dict) -> int | None:
+    """MDA size the validation tabs show: the one the bundle's reconstruction ran at.
+
+    The linear-summation (09b) and buoy (10a) exports each hold one MDA, the
+    production one; a bundle with neither falls back to its largest holdout MDA.
+    A snapshot carries its own, so no setting can go stale.
+    """
+    for table in (load_metamodel_validation(case), load_buoy_validation(case), load_all_metrics(case)):
+        if not table.empty:
+            return int(table["mda_candidate"].max())
+    return None
 
 
 def book_dir(case: dict) -> Path:
@@ -364,17 +387,6 @@ def available_gui_figures(case: dict) -> set[str]:
     generated yet" message per figure instead of a broken ``<img>``.
     """
     return {p.stem for p in gui_figures_dir(case).glob("*.png")}
-
-
-def case_mda_candidate(case: dict) -> int | None:
-    """Fixed MDA train size for the validation tabs, from the catalog's ``metamodel.mda_candidate``.
-
-    Falls back to ``None`` for cases that haven't pinned one yet (e.g. still
-    exploring several candidates) — callers should fall back to
-    :func:`production_mda` in that case.
-    """
-    value = case.get("metamodel", {}).get("mda_candidate")
-    return int(value) if value is not None else None
 
 
 def book_available(case: dict) -> bool:
@@ -402,17 +414,6 @@ def region_bounds(
         "lon": [min(lons) - pad_lon, max(lons) + pad_lon],
         "lat": [min(lats) - pad_lat, max(lats) + pad_lat],
     }
-
-
-def mda_candidates(case: dict, config: dict, metrics: pd.DataFrame) -> list[int]:
-    if not metrics.empty and "mda_candidate" in metrics.columns:
-        return sorted(int(v) for v in metrics["mda_candidate"].unique())
-    meta = config.get("metamodel", {})
-    return [int(v) for v in meta.get("mda_candidates", [])]
-
-
-def production_mda(candidates: list[int]) -> int | None:
-    return candidates[-1] if candidates else None
 
 
 def offshore_names(config: dict) -> list[str]:
