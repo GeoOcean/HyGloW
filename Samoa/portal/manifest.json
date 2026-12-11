@@ -2,13 +2,13 @@
  "hywaves_version": "0.19.0",
  "bluemath_tk": {
   "version": "1.3.dev49",
-  "commit": "999e944d94e17d5e56b23e6605b27d70f021263a",
+  "commit": "c723a5cb882e3cb4d6d4cbc84121993a9807f837",
   "branch": "feature/hywaves-swot",
   "dirty": false
  },
  "case": "Samoa",
  "model": "snapwave",
- "published_at": "2026-12-04T10:09:38+00:00",
+ "published_at": "2026-12-11T13:00:40+00:00",
  "max_image_px": 2400,
  "book": true,
  "book_url": "/case-book/samoa",
@@ -57,6 +57,10 @@
   "case.json": {
    "size": 7551,
    "sha256": "ed4084751ffca14cf880be7d91b0a13a4eb426bdae527b780ee997309728f36a"
+  },
+  "depth_cap/band_ceiling_summary.csv": {
+   "size": 1594,
+   "sha256": "88f1c1bb66d7bc279309c2c36b6d13c0bc7c3fdd87cde870384804198b423d42"
   },
   "goals.json": {
    "size": 14250,
@@ -557,6 +561,11 @@
    "mtime_ns": 1796375157000000000,
    "sha256": "7d946817e6b27ed73900be63f7d3a1779c91c274ab28c65f54d4cdb23c7d549d"
   },
+  "outputs/breaking/band_ceiling_summary.csv": {
+   "size": 1594,
+   "mtime_ns": 1796993650000000000,
+   "sha256": "88f1c1bb66d7bc279309c2c36b6d13c0bc7c3fdd87cde870384804198b423d42"
+  },
   "outputs/gui_figures/fig01_domain.png": {
    "size": 1428125,
    "mtime_ns": 1796358093000000000,
@@ -590,6 +599,7 @@
   "outputs/swot_validation/*/metrics_cells.csv",
   "outputs/swot_validation/*/metrics_groups.csv",
   "outputs/swot_validation/*/buoy_metrics.csv",
+  "outputs/breaking/band_ceiling_summary.csv",
   "outputs/gui_figures/*.png"
  ]
 }

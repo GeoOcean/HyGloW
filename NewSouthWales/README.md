@@ -7,8 +7,8 @@ forced with CODEC water level.
 
 - 26 goals along the open boundary (north lateral, offshore side, south lateral);
   950 training samples each (Hs, Tp, direction, spreading, water level), steepness
-  up to 0.07 (the per-goal `WHACS_cal` reaches 0.079 in a few hours): 19,890 cases in
-  all, two SLURM arrays under the cluster's 20,000-record limit. MDA sizes up to 600.
+  up to 0.07: 19,890 cases in all, two SLURM arrays under the cluster's 10,000-record limit. 
+  MDA sizes up to 600.
 - Mesh (OCSmesh, 241k nodes) and its depths from the NSW 50 m blended bathymetry
   (`inputs/GEBCO/NewSouthWales_MAO.tiff`, the `paths.topobathy_file`); GEBCO only
   outside it.
@@ -24,8 +24,8 @@ forced with CODEC water level.
 - Offshore: WHACS and `WHACS_cal`. Only one deep buoy (Eden) is near a goal for the
   07b check, and there the calibration raises the mean bias while fixing the extreme
   tail: one buoy, so the choice stays open (notebook 10a compares both).
-- The 0.9.0 results are kept: `portal_v0-9-0/` (shown by the GUI as a version),
-  `SnapWave_CASES_*_v0.9.0/`, `outputs_v0.9.0/`, `inputs/WHACS/processed/*_goal_v0.9.0.zarr`.
+- The 0.9.0 results are kept as `portal_v0-9-0/` (shown by the GUI as a version); its
+  cases, outputs and offshore zarr were deleted on 2026-12-08.
 
 ## Where it stands and what to do next
 

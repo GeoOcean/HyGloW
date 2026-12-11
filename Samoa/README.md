@@ -23,8 +23,8 @@ Run with SnapWave; dynamic runs forced with CODEC water level and ERA5 wind.
 
 Run from this folder, in order. Re-run with the current setup: `tmp/run_chain.sh`, launched
 with an empty SLURM queue (`setsid nohup bash tmp/run_chain.sh > logs/chain.log 2>&1 < /dev/null &`;
-last launched 2026-12-03 19:51 with the ADCP sites; the earlier 05 and 08 of that day are
-`*_pre-usgs`). It keeps the 2026-11-16 run as `*_2026-11-16` / `outputs_2026-11-16/`, then runs 05 -> 06 || 08 (2018, `WHACS_cal`, wind off) -> the 2018 reconstruction -> 09a, 09b, 10a, 11,
+last launched 2026-12-03 19:51 with the ADCP sites; the earlier runs were deleted on 2026-12-08,
+the portal snapshot `portal_2026-09/` stays). It runs 05 -> 06 || 08 (2018, `WHACS_cal`, wind off) -> the 2018 reconstruction -> 09a, 09b, 10a, 11,
 12 -> 08b -> 08 with wind on (last). 10b is launched by hand. Buoys after CODEC (2019-2026, Aunu'u 2
 and King Poloa): `PYTHONPATH=. python tmp/run_10a_period.py 2019-01-01 2026-01-31 0` (10a with
 `wl = 0` into `logs/`, its own summary), then 10a again so the published figures are the main
