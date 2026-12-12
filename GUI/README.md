@@ -30,6 +30,18 @@ MM − SWOT. Earlier versions of a case (`portal_<tag>/`, from
 3. Restart the app (also after a re-publish: the world map is built once per
    process).
 
+## Tests
+
+```bash
+cd GUI
+python -m unittest discover -s tests -t .                  # every tab renders, every case and snapshot
+tests/setup_browser.sh                                      # once: Playwright + Chromium in tests/.browser/
+tests/.browser/venv/bin/python tests/browser_check.py      # click through it all (~20 min)
+```
+
+`browser_check.py` starts the app on port 8077 (or `--url` a running one),
+`--shots` saves screenshots in `tests/shots/`; exit status 1 if anything was flagged.
+
 ## Deploy
 
 ```bash
