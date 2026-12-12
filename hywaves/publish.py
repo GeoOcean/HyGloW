@@ -568,6 +568,12 @@ def publish_case(
             ),
             ("swot_validation", lambda: _publish_swot(bundle)),
             (
+                "depth_cap",
+                lambda: _publish_csvs(
+                    bundle, "outputs/breaking/band_ceiling_summary.csv", "depth_cap"
+                ),
+            ),
+            (
                 "gui_figures",
                 lambda: _publish_images(
                     bundle, "outputs/gui_figures/*.png", "gui_figures", max_image_px

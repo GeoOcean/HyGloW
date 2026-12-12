@@ -621,7 +621,16 @@ def load_buoy_observations(
             if name in ds:
                 ds[name].attrs.update(attrs)
         chunks.append(ds)
+    if not chunks:
+        raise ValueError(f"no buoy with hs in {period}")
     return attach_site_meta(xr.concat(chunks, dim="sites"))
+
+
+def buoys_with_hs(period: str | slice, sites: Iterable[str]) -> list[str]:
+    """The *sites* (buoys) whose processed record has ``hs`` in *period*."""
+    return [site for site in sites if int(_buoy_record(
+        resolve("inputs/Observations/processed") / f"{obs.instrument_id(site)}.nc", period, ["hs"]
+    )["hs"].notnull().sum()) > 0]
 
 
 def on_sites_of(run: xr.Dataset, like: xr.Dataset) -> xr.Dataset:

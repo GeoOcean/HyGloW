@@ -2,13 +2,13 @@
  "hywaves_version": "0.19.0",
  "bluemath_tk": {
   "version": "1.3.dev49",
-  "commit": "999e944d94e17d5e56b23e6605b27d70f021263a",
+  "commit": "c723a5cb882e3cb4d6d4cbc84121993a9807f837",
   "branch": "feature/hywaves-swot",
   "dirty": false
  },
  "case": "Netherlands",
  "model": "snapwave",
- "published_at": "2026-12-03T18:24:36+00:00",
+ "published_at": "2026-12-11T12:58:56+00:00",
  "max_image_px": 2400,
  "book": true,
  "book_url": "/case-book/netherlands",
@@ -133,6 +133,10 @@
   "case.json": {
    "size": 7644,
    "sha256": "213c7517fedac98db7303cd0b90ee5b964dd5bdfa52094e39c2f51c6252e5cf2"
+  },
+  "depth_cap/band_ceiling_summary.csv": {
+   "size": 1372,
+   "sha256": "cadd725776aa167f275ebcf09d4742fafddbd24b806dd18c5547f45e44cc1ae0"
   },
   "goals.json": {
    "size": 8432,
@@ -638,6 +642,11 @@
    "mtime_ns": 1796221538000000000,
    "sha256": "1fd90b88740a5ee8e2207871c86ad9f009dad540c5383b35c1aee39aa3be6397"
   },
+  "outputs/breaking/band_ceiling_summary.csv": {
+   "size": 1372,
+   "mtime_ns": 1796993636000000000,
+   "sha256": "cadd725776aa167f275ebcf09d4742fafddbd24b806dd18c5547f45e44cc1ae0"
+  },
   "outputs/gui_figures/fig01_domain.png": {
    "size": 1664447,
    "mtime_ns": 1796284443000000000,
@@ -671,6 +680,7 @@
   "outputs/swot_validation/*/metrics_cells.csv",
   "outputs/swot_validation/*/metrics_groups.csv",
   "outputs/swot_validation/*/buoy_metrics.csv",
+  "outputs/breaking/band_ceiling_summary.csv",
   "outputs/gui_figures/*.png"
  ]
 }

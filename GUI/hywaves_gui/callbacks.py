@@ -1,20 +1,22 @@
+import functools
 import io
 import json
 import zipfile
 
 import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import shapefile
 from dash import ALL, ClientsideFunction, Input, Output, Patch, State, ctx, dcc, get_relative_path, html, no_update
 import dash_bootstrap_components as dbc
 
-from .colors import CHART_LAYOUT, CHART_TEMPLATE, CONTOUR_COLORS, MODEL_COLORS
+from .colors import CHART_LAYOUT, CHART_TEMPLATE, CONTOUR_COLORS, CONTOUR_DEFAULT, MODEL_COLORS
 from .layout import _case_grid, _continent_grid, case_panel, legend_rows
 from .loaders import (
     all_case_aois,
     available_buoy_figures,
     available_gui_figures,
     book_available,
-    case_mda_candidate,
     case_model_label,
     case_options,
     catalog_by_continent,
@@ -27,6 +29,7 @@ from .loaders import (
     load_catalog,
     load_coastal_buffer_fill,
     load_coastal_buffer_line,
+    load_depth_cap,
     load_depth200_world,
     load_goals,
     load_isobaths,
@@ -34,11 +37,10 @@ from .loaders import (
     load_observations,
     load_output_sites,
     load_world_coastline,
-    mda_candidates,
-    production_mda,
+    published_mda,
     region_bounds,
 )
-from .map_figure import CASE_MAP_CONFIG, SANDBOX_MAP_CONFIG, build_map, build_sandbox_map
+from .map_figure import CASE_MAP_CONFIG, SANDBOX_LAYER_LABELS, SANDBOX_MAP_CONFIG, build_map, build_sandbox_map
 
 # WGS84 .prj sidecar for exported AoI shapefiles — same CRS every case's own
 # AoI_Polygons shapefiles already use.
@@ -48,7 +50,10 @@ WGS84_PRJ = (
 )
 
 VARIABLE_ORDER = ["Hs", "Tp", "Tm01", "Dir", "Spr"]
-MODEL_ORDER = ["Bulk metamodel", "Spectral metamodel", "WHACS (closest goal)"]
+MODEL_ORDER = ["WHACS (closest goal)", "WHACS_cal (closest goal)", "Metamodel WHACS", "Metamodel WHACS_cal"]
+#: Facets per row of the validation charts, and the height of each row (px).
+FACETS_PER_ROW = 4
+ROW_HEIGHT = 300
 
 
 def _sort_isobath_groups(groups) -> list[str]:
@@ -69,9 +74,22 @@ def _variable_order(labels) -> list[str]:
     return _ordered(labels, VARIABLE_ORDER)
 
 
-def _effective_mda(case: dict, config: dict, metrics) -> int | None:
-    """Fixed MDA train size for the validation tabs: catalog value, else the largest fitted candidate."""
-    return case_mda_candidate(case) or production_mda(mda_candidates(case, config, metrics))
+def _mda_alert(table, mda: int | None, what: str) -> dbc.Alert:
+    """No rows at the pinned MDA: name the MDA sizes the bundle does have."""
+    published = sorted(int(v) for v in table["mda_candidate"].unique()) if "mda_candidate" in table else []
+    return dbc.Alert(
+        f"No {what} rows at MDA={mda} (the MDA of the published reconstruction); "
+        f"this table has {published or 'none'}.",
+        color="secondary",
+        className="drawer-alert",
+    )
+
+
+def _fit_rows(fig, n_facets: int) -> None:
+    """Grow the figure with its rows of facets (a fixed height squeezes a second row of Tm01)."""
+    rows = -(-n_facets // FACETS_PER_ROW)
+    margin = CHART_LAYOUT["margin"]
+    fig.update_layout(height=margin["t"] + margin["b"] + ROW_HEIGHT * rows)
 
 
 def _facet_by_variable(fig):
@@ -83,13 +101,41 @@ def _facet_by_variable(fig):
     """
     fig.update_yaxes(matches=None, showticklabels=True)
     fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1], font={"size": 18}))
+    _fit_rows(fig, len(fig.layout.annotations))
     fig.update_xaxes(showticklabels=False, title=None)
     return fig
 
 
+@functools.lru_cache(maxsize=1)
+def _world_map() -> tuple[dict, dict[str, list[int]]]:
+    """The landing/sandbox world figure and its layer -> trace indices, built once.
+
+    Its layers and the cases' AoIs are static for the life of the process
+    (a new or re-published case needs an app restart anyway); building and
+    validating it took ~2 s on every "Back to explore".
+    """
+    fig, layer_indices = build_sandbox_map(
+        load_world_coastline(),
+        depth200=load_depth200_world(),
+        buffer_fill=load_coastal_buffer_fill(),
+        buffer_line=load_coastal_buffer_line(),
+        case_aois=all_case_aois(load_catalog()),
+        visible_layers=set(SANDBOX_LAYER_LABELS),
+    )
+    return fig.to_plotly_json(), layer_indices
+
+
+def _world_map_with(visible: set[str]) -> tuple[dict, dict[str, list[int]]]:
+    fig, layer_indices = _world_map()
+    data = [dict(trace) for trace in fig["data"]]
+    for key, indices in layer_indices.items():
+        for i in indices:
+            data[i]["visible"] = key in visible
+    return {**fig, "data": data}, layer_indices
+
+
 def _render_goals_validation(case: dict):
     """Holdout RMSE spread across every goal, one box per contour × variable."""
-    config = load_case_config(case)
     metrics = load_all_metrics(case)
     if metrics.empty:
         return dbc.Alert(
@@ -99,10 +145,10 @@ def _render_goals_validation(case: dict):
             className="drawer-alert",
         )
 
-    mda = _effective_mda(case, config, metrics)
+    mda = published_mda(case)
     subset = metrics[(metrics["site_source"] == "isobath") & (metrics["mda_candidate"] == mda)]
     if subset.empty:
-        return dbc.Alert(f"No isobath validation rows at MDA={mda}.", color="secondary", className="drawer-alert")
+        return _mda_alert(metrics, mda, "isobath holdout")
 
     fig = px.box(
         subset,
@@ -111,7 +157,7 @@ def _render_goals_validation(case: dict):
         color="group",
         points="all",
         facet_col="label",
-        facet_col_wrap=4,
+        facet_col_wrap=FACETS_PER_ROW,
         category_orders={
             "label": _variable_order(subset["label"].unique()),
             "group": _sort_isobath_groups(subset["group"].unique()),
@@ -137,13 +183,12 @@ def _render_metamodel_validation(case: dict):
             className="drawer-alert",
         )
 
-    mda = case_mda_candidate(case)
-    if mda is not None and "mda_candidate" in dyn.columns:
-        dyn = dyn[dyn["mda_candidate"] == mda]
-
+    mda = published_mda(case)
     subset = dyn[dyn["site_source"] == "isobath"]
+    if mda is not None:
+        subset = subset[subset["mda_candidate"] == mda]
     if subset.empty:
-        return dbc.Alert("No isobath rows in the metamodel validation export.", color="secondary", className="drawer-alert")
+        return _mda_alert(dyn, mda, "isobath linear-summation")
 
     fig = px.bar(
         subset,
@@ -151,7 +196,7 @@ def _render_metamodel_validation(case: dict):
         y="rmse",
         color="group",
         facet_col="label",
-        facet_col_wrap=4,
+        facet_col_wrap=FACETS_PER_ROW,
         category_orders={
             "label": _variable_order(subset["label"].unique()),
             "group": _sort_isobath_groups(subset["group"].unique()),
@@ -166,8 +211,8 @@ def _render_metamodel_validation(case: dict):
 
     meta = subset.iloc[0]
     caption = (
-        f"Period {meta['period']} · MDA={meta['mda_candidate']} · "
-        f"{int(meta['n_sites']):,} sites reconstructed in {meta['reconstruct_seconds']:.2f}s"
+        f"Period {meta['period']} · MDA={meta['mda_candidate']} · {meta['offshore_name']} · "
+        f"{int(subset.drop_duplicates('group')['n_sites'].sum()):,} isobath sites"
     )
     return html.Div(
         [html.Div(caption, className="chart-caption"), dcc.Graph(figure=fig, config={"displayModeBar": False})],
@@ -175,12 +220,14 @@ def _render_metamodel_validation(case: dict):
     )
 
 
+def _period_label(period: str) -> str:
+    """``2014-10-23-2018-12-31`` -> ``2014-10-23 to 2018-12-31`` (other labels as they are)."""
+    return f"{period[:10]} to {period[11:]}" if len(period) == 21 and period[10] == "-" else period
+
+
 def _buoy_section(subset, *, title: str):
     """One boxplot panel (RMSE across every buoy, faceted by variable) for one buoy subset."""
     n_buoys = subset["group"].nunique()
-    # str() each value — a numeric-looking period (e.g. "2020", unlike
-    # "2001-2011") round-trips through the CSV as an int64, not a str.
-    period = ", ".join(sorted(str(p) for p in subset["period"].unique()))
     fig = px.box(
         subset,
         x="model",
@@ -188,7 +235,7 @@ def _buoy_section(subset, *, title: str):
         color="model",
         points="all",
         facet_col="label",
-        facet_col_wrap=4,
+        facet_col_wrap=FACETS_PER_ROW,
         category_orders={
             "label": _variable_order(subset["label"].unique()),
             "model": _ordered(subset["model"].unique(), MODEL_ORDER),
@@ -200,12 +247,7 @@ def _buoy_section(subset, *, title: str):
     )
     _facet_by_variable(fig)
     fig.update_layout(**CHART_LAYOUT, legend_title_text="Model")
-    return html.Div(
-        [
-            html.Div(f"Period: {period}", className="chart-caption"),
-            dcc.Graph(figure=fig, config={"displayModeBar": False}),
-        ]
-    )
+    return html.Div(dcc.Graph(figure=fig, config={"displayModeBar": False}))
 
 
 def _render_buoy_validation(case: dict):
@@ -220,20 +262,95 @@ def _render_buoy_validation(case: dict):
             className="drawer-alert",
         )
 
-    mda = case_mda_candidate(case)
-    if mda is not None and "mda_candidate" in buoys.columns:
-        buoys = buoys[buoys["mda_candidate"] == mda]
-    if buoys.empty:
-        return dbc.Alert(f"No buoy validation rows at MDA={mda}.", color="secondary", className="drawer-alert")
+    mda = published_mda(case)
+    if mda is not None:
+        pinned = buoys[buoys["mda_candidate"] == mda]
+        if pinned.empty:
+            return _mda_alert(buoys, mda, "buoy validation")
+        buoys = pinned
 
+    # One panel per buoy type and period (10a writes one summary per period:
+    # pooling them would mix buoys of different years in one box).
+    buoys = buoys.assign(period=buoys["period"].astype(str))
     sections = [
-        _buoy_section(subset, title=buoy_type.title() + " buoys")
+        _buoy_section(subset, title=f"{buoy_type.title()} buoys, {_period_label(period)}")
         for buoy_type in ("offshore", "onshore")
-        if not (subset := buoys[buoys["buoy_type"] == buoy_type]).empty
+        for period in sorted(buoys.loc[buoys["buoy_type"] == buoy_type, "period"].unique())
+        if not (subset := buoys[(buoys["buoy_type"] == buoy_type) & (buoys["period"] == period)]).empty
     ]
     if not sections:
         return dbc.Alert("No buoy validation rows to plot.", color="secondary", className="drawer-alert")
     return html.Div(sections, className="drawer-charts")
+
+
+def _band_label(tp_min: float, tp_max: float) -> str:
+    if tp_min <= 0:
+        return f"< {tp_max:g} s"
+    if tp_max == float("inf"):
+        return f"> {tp_min:g} s"
+    return f"{tp_min:g}–{tp_max:g} s"
+
+
+def _depth_cap_groups(table) -> list[tuple[str, str]]:
+    """(source, group) panels: isobaths shallowest first, then mesh groups, then buoys."""
+    pairs = table[["source", "group"]].drop_duplicates()
+    isobaths = _sort_isobath_groups(pairs.loc[pairs["source"] == "isobath", "group"])
+    rest = pairs[pairs["source"] != "isobath"].sort_values(["source"], key=lambda c: c.eq("buoy"))
+    return [("isobath", g) for g in isobaths] + list(rest.itertuples(index=False, name=None))
+
+
+def _render_depth_cap(case: dict):
+    """Tp-band ceilings (Hs / h) of the depth cap, one panel per site group."""
+    table = load_depth_cap(case)
+    if table.empty:
+        return dbc.Alert(
+            "This snapshot was published before the depth-cap ceilings were."
+            if case.get("version")
+            else "No depth-cap ceilings published for this case yet. Run the save cell of "
+            "09a_Breaking.ipynb, then `python -m hywaves publish`.",
+            color="secondary" if case.get("version") else "warning",
+            className="drawer-alert",
+        )
+    table = table.sort_values("tp_min").assign(band=lambda t: [_band_label(a, b) for a, b in zip(t["tp_min"], t["tp_max"])])
+    groups = _depth_cap_groups(table)
+    titles = ["buoys" if source == "buoy" else group for source, group in groups]
+    rows = -(-len(groups) // FACETS_PER_ROW)
+    fig = make_subplots(rows=rows, cols=min(len(groups), FACETS_PER_ROW), subplot_titles=titles,
+                        horizontal_spacing=0.06, vertical_spacing=0.6 / rows / 2)
+    for k, (source, group) in enumerate(groups):
+        rows_g = table[(table["source"] == source) & (table["group"] == group)]
+        color = CONTOUR_COLORS.get(group, CONTOUR_DEFAULT)
+        where = {"row": k // FACETS_PER_ROW + 1, "col": k % FACETS_PER_ROW + 1}
+        hover = [f"{n:,} sites<br>p10 {a:.2f} · median {m:.2f} · p90 {b:.2f}<br>mean {mu:.2f}"
+                 for n, a, m, b, mu in rows_g[["n_sites", "p10", "median", "p90", "mean"]].itertuples(index=False)]
+        fig.add_trace(go.Scatter(
+            x=rows_g["band"], y=rows_g["median"], mode="lines+markers", name="median (bar: p10–p90)",
+            legendgroup="median", showlegend=k == 0, line={"color": color}, marker={"size": 9, "color": color},
+            error_y={"type": "data", "symmetric": False, "array": rows_g["p90"] - rows_g["median"],
+                     "arrayminus": rows_g["median"] - rows_g["p10"], "color": color},
+            text=hover, hovertemplate="%{x}<br>%{text}<extra></extra>",
+        ), **where)
+        fig.add_trace(go.Scatter(
+            x=rows_g["band"], y=rows_g["mean"], mode="markers", name="mean", legendgroup="mean",
+            showlegend=k == 0, marker={"size": 10, "symbol": "diamond-open", "color": color, "line": {"width": 2}},
+            hoverinfo="skip",
+        ), **where)
+    fig.update_yaxes(title_text="Hs / h", col=1)
+    fig.update_xaxes(title_text="boundary Tp", row=rows)
+    fig.update_annotations(font={"size": 18})
+    fig.update_layout(template=CHART_TEMPLATE, **CHART_LAYOUT, title="Depth-cap ceiling per boundary-Tp band",
+                      legend={"orientation": "h", "yref": "container", "y": 0.99, "yanchor": "top",
+                              "x": 1, "xanchor": "right"})
+    _fit_rows(fig, len(groups))
+    caption = (
+        "The summed sea is capped at Hs ≤ ceiling × depth, with the ceiling of the band of its Tp: per site, "
+        "the highest Hs / h of the training cases (depth = mesh depth + case water level). Per site group: "
+        "median and p10–p90 over its sites, and the mean."
+    )
+    return html.Div(
+        [html.Div(caption, className="chart-caption"), dcc.Graph(figure=fig, config={"displayModeBar": False})],
+        className="drawer-charts",
+    )
 
 
 # (filename stem, title, caption) — filenames match what 12_Final_Plots.ipynb
@@ -387,14 +504,7 @@ def register_callbacks(app):
         mode_changed = ctx.triggered_id == "app-mode"
 
         if mode == "sandbox":
-            fig, layer_indices = build_sandbox_map(
-                load_world_coastline(),
-                depth200=load_depth200_world(),
-                buffer_fill=load_coastal_buffer_fill(),
-                buffer_line=load_coastal_buffer_line(),
-                case_aois=all_case_aois(load_catalog()),
-                visible_layers=set(sandbox_layers or []),
-            )
+            fig, layer_indices = _world_map_with(set(sandbox_layers or []))
             return fig, (SANDBOX_MAP_CONFIG if mode_changed else no_update), layer_indices
 
         case = load_case(case_id)
@@ -446,6 +556,9 @@ def register_callbacks(app):
 
         if tab == "tab-metamodel":
             return _render_metamodel_validation(case)
+
+        if tab == "tab-depth-cap":
+            return _render_depth_cap(case)
 
         if tab == "tab-final":
             return _render_final_plots(case, case_id)

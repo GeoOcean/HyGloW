@@ -38,10 +38,13 @@ CONTOUR_COLORS: dict[str, str] = {
 CONTOUR_DEFAULT = MUTED
 
 # --- Buoy-validation models --------------------------------------------------
+# Hindcast at the closest goal (oranges) and the metamodel on it (blues);
+# the calibrated one darker in each pair.
 MODEL_COLORS: dict[str, str] = {
-    "Bulk metamodel": "#22d3ee",
-    "Spectral metamodel": "#a78bfa",
-    "WHACS (closest goal)": "#fb923c",
+    "WHACS (closest goal)": "#fdba74",
+    "WHACS_cal (closest goal)": "#ea580c",
+    "Metamodel WHACS": "#67e8f9",
+    "Metamodel WHACS_cal": "#0891b2",
 }
 
 # --- Basemap Map/Satellite toggle buttons -----------------------------------
@@ -57,5 +60,5 @@ CHART_LAYOUT = dict(
     paper_bgcolor="rgba(15, 23, 42, 0)",
     plot_bgcolor="rgba(15, 23, 42, 0.35)",
     font=dict(color=TEXT),
-    margin=dict(l=48, r=24, t=48, b=48),
+    margin=dict(l=48, r=24, t=84, b=48),
 )

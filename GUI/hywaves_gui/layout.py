@@ -132,6 +132,7 @@ def controls_panel(catalog: list[dict]) -> html.Div:
                 value=catalog[0]["id"],
                 clearable=False,
                 searchable=True,
+                maxHeight=420,
                 className="hywaves-dropdown",
             ),
         ],
@@ -197,25 +198,28 @@ def results_drawer() -> html.Div:
         [
             html.Div(
                 [
-                    dbc.Tabs(
-                        [
-                            dbc.Tab(label="Metamodel Validation", tab_id="tab-metamodel"),
-                            dbc.Tab(label="Buoy Validation", tab_id="tab-buoys"),
-                            dbc.Tab(label="Goals Validation", tab_id="tab-goals"),
-                            dbc.Tab(label="Final Plots", tab_id="tab-final"),
-                        ],
-                        id="main-tabs",
-                        active_tab="tab-metamodel",
-                        className="drawer-tabs",
-                    ),
                     # Starts collapsed (just the tab bar) so a freshly opened
                     # case shows its map first — see toggle_drawer_collapsed.
+                    # Left of the tabs: the bottom-right corner is where Dash's
+                    # debug menu sits.
                     html.Button(
                         "⌃",
                         id="drawer-collapse-btn",
                         n_clicks=0,
                         className="drawer-collapse-btn",
                         title="Expand",
+                    ),
+                    dbc.Tabs(
+                        [
+                            dbc.Tab(label="Metamodel Validation", tab_id="tab-metamodel"),
+                            dbc.Tab(label="Buoy Validation", tab_id="tab-buoys"),
+                            dbc.Tab(label="Goals Validation", tab_id="tab-goals"),
+                            dbc.Tab(label="Depth Cap", tab_id="tab-depth-cap"),
+                            dbc.Tab(label="Final Plots", tab_id="tab-final"),
+                        ],
+                        id="main-tabs",
+                        active_tab="tab-metamodel",
+                        className="drawer-tabs",
                     ),
                 ],
                 className="drawer-header",

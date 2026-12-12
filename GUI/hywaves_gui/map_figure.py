@@ -324,7 +324,7 @@ def _add_swot_cells(fig: go.Figure, geojson: dict, table: pd.DataFrame) -> None:
             lines.append(f"not scored: {row['reason']}")
         for name in sets:
             if pd.notna(row.get(f"bias_{name}")):
-                lines.append(f"{name}: bias {row[f'bias_{name}']:+.2f} m, rmse {row[f'rmse_{name}']:.2f} m, "
+                lines.append(f"{name}: bias (MM − SWOT) {row[f'bias_{name}']:+.2f} m, rmse {row[f'rmse_{name}']:.2f} m, "
                              f"n {int(row[f'n_{name}'])}")
         return "<br>".join(lines)
 
@@ -343,7 +343,13 @@ def _add_swot_cells(fig: go.Figure, geojson: dict, table: pd.DataFrame) -> None:
         fig.add_trace(go.Choroplethmap(
             locations=table.loc[scored, "cell"], z=bias[scored], text=text[scored], colorscale="RdBu_r",
             zmin=-limit, zmax=limit, marker_opacity=0.75, name="SWOT cells: bias",
-            colorbar={"title": {"text": "bias vs SWOT (m)"}, "thickness": 12, "len": 0.5},
+            # Inside the map (x <= 1 reserves no margin), bottom right: above
+            # the collapsed drawer and below the legend panel.
+            colorbar={"title": {"text": "Bias (m)<br>MM − SWOT", "font": {"color": TEXT, "size": 11}},
+                      "tickfont": {"color": TEXT, "size": 10}, "thickness": 12,
+                      "lenmode": "pixels", "len": 200, "x": 0.995, "xanchor": "right",
+                      "y": 0.09, "yanchor": "bottom", "bgcolor": "rgba(15, 23, 42, 0.85)",
+                      "bordercolor": "#334155", "borderwidth": 1},
             **common,
         ))
 

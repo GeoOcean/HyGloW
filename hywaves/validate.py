@@ -8,7 +8,7 @@ them to errors: a publish-clean case is ready for the portal.
 
 Checked, in order: the case config ``{Case}/{Case}.json`` (identity, paths,
 TODOs), the goals JSON, the observations GeoJSON, the offshore catalog, the
-holdout metrics in ``outputs/``, the ``metamodel`` / ``simulations`` /
+holdout metrics and the depth-cap summary in ``outputs/``, the ``metamodel`` / ``simulations`` /
 ``forcing`` / ``satellite`` blocks, the output sites (config and
 ``outputs/output_sites_{model}.csv``), the ``swot`` block and
 ``outputs/swot_validation/``, and whether ``portal/`` is up to date.
@@ -55,6 +55,8 @@ MODEL_BLOCK_KEYS = (
 # Columns of the SWOT validation outputs (``outputs/swot_validation/``).
 SWOT_CELLS_COLUMNS = {"cell", "i", "j", "lon", "lat", "group", "goal", "passes", "kept", "screened", "reason"}
 SWOT_GROUPS_COLUMNS = {"set", "by", "name", "cells", "estimate", "subset", "n", "bias", "rmse"}
+# Columns of the Tp-band depth-cap summary (``outputs/breaking/``, notebook 09a).
+BAND_CEILING_COLUMNS = {"source", "group", "tp_min", "tp_max", "n_sites", "mean", "p10", "median", "p90"}
 # Site selectors that take every site of one source (``metamodel.sets``).
 SITE_UMBRELLAS = ("buoy", "isobath", "mesh")
 
@@ -315,6 +317,15 @@ def _check_outputs(case_dir: Path, report: _Report) -> None:
         report.info(
             "outputs.ok", f"{len(metrics_files)} validation_metrics.csv file(s)"
         )
+
+    ceilings = case_dir / "outputs" / "breaking" / "band_ceiling_summary.csv"
+    if not ceilings.is_file():
+        report.warn("outputs.depth_cap", "no outputs/breaking/band_ceiling_summary.csv yet — run the save cell of 09a_Breaking")
+    else:
+        with ceilings.open(encoding="utf-8", newline="") as f:
+            missing = BAND_CEILING_COLUMNS - set(next(csv.reader(f), []))
+        if missing:
+            report.error("outputs.depth_cap", f"breaking/band_ceiling_summary.csv missing columns: {sorted(missing)}")
 
     figures = sorted((case_dir / "outputs" / "gui_figures").glob("fig*.png"))
     if not figures and report.publish:

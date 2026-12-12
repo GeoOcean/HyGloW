@@ -150,7 +150,13 @@ class TestPublishBasics(_CaseFixture):
         buoy = self.case_dir / "outputs" / "buoy_validation" / "offshore_summary_2020.csv"
         buoy.parent.mkdir(parents=True)
         buoy.write_text("a\n1\n")
+        ceilings = self.case_dir / "outputs" / "breaking" / "band_ceiling_summary.csv"
+        ceilings.parent.mkdir(parents=True)
+        ceilings.write_text("source,group,tp_min,tp_max,n_sites,mean,p10,median,p90\n")
+        (ceilings.parent / "band_ceiling.csv").write_text("site\n")
         self._publish()
+        self.assertTrue((self.portal / "depth_cap" / "band_ceiling_summary.csv").is_file())
+        self.assertFalse((self.portal / "depth_cap" / "band_ceiling.csv").exists())
         self.assertTrue((self.portal / "metamodel_validation" / "period_2020.csv").is_file())
         self.assertTrue((self.portal / "buoy_validation" / "offshore_summary_2020.csv").is_file())
 
