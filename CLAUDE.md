@@ -254,7 +254,7 @@ holdout at MDA 800; bit-identical where the plain Cholesky works) and the HyGloW
 - **SnapWave upstream PR pushed (2026-12-02)** (per-point boundary direction + strict sector
   check, commit 5afb281; text and tests above). Same results as the `b663c81-wind2` module at
   `sector = 360` (that module = upstream without #14 + the two lines). Next: open the issue
-  (`upstream_issue.md`, five points); after the merge, a module from the merged commit (keep wind2),
+  (`upstream_issue.md`, six points); after the merge, a module from the merged commit (keep wind2),
   then the `setup` line in the template and case JSONs. With `upwindref = 1` the directional grid
   is not periodic at `sector = 360` (seam at the mean direction + 180°): it pulls down the
   all-goals (dynamic) run, not the sum (`software/snapwave/pr_tests/seam_sweep.py`); in Samoa the

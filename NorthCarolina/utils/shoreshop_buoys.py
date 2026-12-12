@@ -4,7 +4,8 @@ The hourly bulk tables come from the ShoreShop pipeline
 (``01_BinWaves/inputs/buoy_data/buoy_<id>_bulk_parameters.pkl``: pandas frames
 with ``Hs_Buoy``, ``Tp_Buoy``, ``Dir_Buoy`` on an hourly index, downloaded from
 NDBC and cleaned there). They hold no directional spreading. ``Tp_Buoy`` and ``Dir_Buoy``
-are NDBC's ``DPD`` and ``MWD``, period and direction of the spectral peak; the hourly
+are NDBC's ``DPD`` and ``MWD``: the peak period and the mean direction of the peak-period
+band (not the mean over the whole spectrum that the models give); the hourly
 values are plain means of the 10-30 min records (directions too, so across North a few
 hours average to the south).
 """
