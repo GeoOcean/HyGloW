@@ -233,12 +233,14 @@ sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case man
 {version, commit, branch, dirty}`, `notebooks`, `engine_files` (hashes of `utils/`). Cases
 carry no `tests/`.
 
-## Where we are (2026-12-08)
+## Where we are (2026-12-12)
 
-hywaves **0.19.0** on `feature/swot-validation`; bluemath_tk on `feature/hywaves-swot` (from
-`feature/hywaves-depth-cap`, into `develop`); pushed 2026-12-04, local commits since: bluemath_tk
-c723a5c (GP prediction with the fit's Cholesky jitter, `CHOLESKY_JITTER`: fixed NorthCarolina's
-holdout at MDA 800; bit-identical where the plain Cholesky works) and the HyGloW results below.
+hywaves **0.19.0** merged into `main` (PR #15); bluemath_tk `feature/hywaves-swot` merged into
+`develop` (PR #173), including the GP prediction with the fit's Cholesky jitter
+(`CHOLESKY_JITTER`: fixed NorthCarolina's holdout at MDA 800; bit-identical where the plain
+Cholesky works) and `read_his_file` relabelling SnapWave's `tp`/`dir` (its his file calls the
+mean direction and the boundary-mean Tp "peak"; the existing case files were relabelled in place
+2026-12-12, data and mtimes unchanged).
 
 - **Netherlands and Samoa**: re-runs done and published (wind2, sector 360, spreading clip, per-goal
   `WHACS_cal`, new training bounds, `dw`); notebooks 09a/09b/10a/10b; snapshots `portal_sector180/`,
