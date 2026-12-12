@@ -18,7 +18,8 @@ with the ShoreShop work (`inputs/delivery_2026-11-15/`).
   NDBC buoys (set `buoys`).
 - **Buoys**: hourly Hs, Tp and direction from the ShoreShop NDBC tables
   (`utils/shoreshop_buoys.py`), no spreading. Tp and direction are NDBC's `DPD` and
-  `MWD`: period and direction of the spectral peak (the ShoreShop code calls `MWD` a mean).
+  `MWD`: the peak period and the mean direction of the peak-period band, not the mean over
+  the whole spectrum that SnapWave (`thetam`, labelled peak in its netCDF) and HyWaves give.
   The hourly values are plain means of the 10-30 min records, directions included: across
   North they average to the south (~0.1 % of hours flagged in 2018; dropping them changes
   the direction RMSE by 0.5°, kept as is). Ten of them are CDIP stations, whose
