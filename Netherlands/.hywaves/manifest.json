@@ -31,11 +31,11 @@
     "utils/viz.py": "60ab3687521e5c170507bedef7320938033f629a4fb0e44c643c5204af4cb1bc",
     "utils/whacs.py": "ca89e97719213b2203ef81ce1fe844d40d90ee44a41e6d362e5b1941c790b515"
   },
-  "updated": "2026-12-15T14:25:18+00:00",
+  "updated": "2026-12-15T14:39:09+00:00",
   "bluemath_tk": {
     "version": "1.3.dev49",
-    "commit": "faea1d8651b0ca85be56e672d106c8a07ec13946",
+    "commit": "28bff509089476b29e06c8c27a732101965be359",
     "branch": "fix/hywaves-land-crop",
-    "dirty": true
+    "dirty": false
   }
 }
