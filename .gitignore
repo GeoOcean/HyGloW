@@ -190,9 +190,6 @@ cython_debug/
 *CASES*/
 *outputs/
 *outputs*/
-Netherlands/numerical_tests/runs/
-Netherlands/dashboard/store*/
-Netherlands/outputs_OLDESITO/
 
 # MacOS
 *.DS_Store
@@ -207,9 +204,6 @@ QGIS/
 .vscode/
 .claude/
 
-# EuropePolygons still test
-EuropePolygons/
-
 # Some raw files
 NewSouthWales/inputs/Observations/
 NewSouthWales/tmp
@@ -217,6 +211,18 @@ Netherlands/inputs/Hindcasts/
 Netherlands/inputs/Observations/raw/
 Netherlands/inputs/HurryWave/
 Netherlands/inputs/FetchyWaves/
+Netherlands/numerical_tests/runs/
+Netherlands/dashboard/store*/
+Netherlands/outputs_OLDESITO/
+
+# Japan exploration
+ExploreJapan/
+
+# DeltaEbro: raw ICGC topobathymetry download (2.6 GB; case README says where from)
+DeltaEbro/inputs/Bathymetry/sources/
+
+# DeltaEbro: raw ICGC topobathymetry download (2.6 GB; case README says where from)
+DeltaEbro/inputs/Bathymetry/sources/
 
 # Portal bundles (`python -m hywaves publish`): commit {Case}/portal/, but
 # the built book is deployed by hand, and the .tmp/.old dirs are transient.

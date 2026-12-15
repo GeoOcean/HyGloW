@@ -325,5 +325,5 @@ mean direction and the boundary-mean Tp "peak"; the existing case files were rel
   2026-12-15 `tmp/run_extend.sh`: 1,600 samples/goal on top of the built cases (+1,955), MDA up to 800,
   first fit kept in `tmp/06_631cases/`. 06 done, MDA 800 for every set; `tmp/run_after06.sh` (reconstruction 2017,
   08b-10b, 12, publish; 10a 1992-2018 CODEC and 2019-2026 `wl=0`; 12 on Costera de Tarragona). Open: at the deep
-  Tarragona buoy in 2017 the sum exceeds the dynamic run (which follows the buoy) under E-SE seas, and misses the
-  NW offshore-wind sea (no wind in the reconstruction).
+  Tarragona buoy small seas come out too high (absolute-Hs metamodel, few small training seas; hywaves README plan), and the
+  NW offshore-wind sea is missing (no wind in the reconstruction).

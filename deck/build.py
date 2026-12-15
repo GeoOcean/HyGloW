@@ -34,6 +34,7 @@ REGIONS = {
     "Netherlands": "Belgian and Dutch coasts, North Sea",
     "Samoa": "Samoan archipelago, Pacific",
     "Balearic": "Balearic Islands, western Mediterranean",
+    "DeltaEbro": "Ebro delta, Catalan coast",
     "NorthCarolina": "Outer Banks, US Atlantic coast",
 }
 HYGLOW_MODEL = "Spectral metamodel"

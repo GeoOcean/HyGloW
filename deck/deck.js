@@ -16,6 +16,7 @@
     Netherlands: "var(--series-2)",
     Samoa: "var(--teal)",
     Balearic: "var(--violet)",
+    DeltaEbro: "var(--text-secondary)",
     NorthCarolina: "var(--ochre)",
   };
   const CASE_LABEL = {
@@ -23,6 +24,7 @@
     Netherlands: "Netherlands",
     Samoa: "Samoa",
     Balearic: "Balearic Islands",
+    DeltaEbro: "Ebro Delta",
     NorthCarolina: "North Carolina",
   };
   const label = (id) => CASE_LABEL[id] || id;

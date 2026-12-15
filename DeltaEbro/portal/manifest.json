@@ -1,0 +1,377 @@
+{
+ "hywaves_version": "0.19.0",
+ "bluemath_tk": {
+  "version": "1.3.dev49",
+  "commit": "faea1d8651b0ca85be56e672d106c8a07ec13946",
+  "branch": "fix/hywaves-land-crop",
+  "dirty": true
+ },
+ "case": "DeltaEbro",
+ "model": "snapwave",
+ "published_at": "2026-12-15T14:31:41+00:00",
+ "max_image_px": 2400,
+ "book": true,
+ "book_url": "/case-book/deltaebro",
+ "skipped": {},
+ "files": {
+  "aoi.geojson": {
+   "size": 58001,
+   "sha256": "4a6cb86949aa65c802954ec2b797b34e667d061eaf2d174263bec84e2acdbdf3"
+  },
+  "buoy_validation/figures/buoy_CosteraTarragona.png": {
+   "size": 351482,
+   "sha256": "4ed5504e3a39bd7a94182ad7dc24b8173fe5266009ca8eda73c3bc54fbe999f8"
+  },
+  "buoy_validation/figures/buoy_ICATMAR_Tarragona.png": {
+   "size": 436798,
+   "sha256": "160d1b88acd867ef93ad35f2c0629d868a320014e1d29f84d7451c95486bd883"
+  },
+  "buoy_validation/figures/buoy_Tarragona.png": {
+   "size": 400917,
+   "sha256": "da86f8ae6549c17c65e67732ece649430f851bdf5a211f6b56cf22d113ccc0bb"
+  },
+  "buoy_validation/onshore_summary_1992-11-01-2018-12-31.csv": {
+   "size": 4747,
+   "sha256": "8eaaf513524d5f9d1cd161b439f3856414d70c7f0205fb56df911109d3d6fcf9"
+  },
+  "buoy_validation/onshore_summary_2019-01-01-2026-01-31.csv": {
+   "size": 7068,
+   "sha256": "430feaca88a1e915a3388f5a8adc991f84e3dde9c8845ac6b301ce092526cd93"
+  },
+  "case.json": {
+   "size": 6282,
+   "sha256": "7a8b89f9322dac658f28c808d190748b8ee1f27f24637501d149215c1ebfdf0c"
+  },
+  "depth_cap/band_ceiling_summary.csv": {
+   "size": 1608,
+   "sha256": "89241dd524ca1720ee98cbd209796161886cf899614586dbec5225c8acca8e8c"
+  },
+  "goals.json": {
+   "size": 4325,
+   "sha256": "b37abf429c7e0789fd2d4b957d99ec67f3eef40fe8146b85d931b1da10d9e3ee"
+  },
+  "gui_figures/fig01_domain.png": {
+   "size": 1492558,
+   "sha256": "d93f08751961757babd920dd71cb8d2849e9e212960a9c5f3757adc77b097379"
+  },
+  "gui_figures/fig02_map_comparison.png": {
+   "size": 2997968,
+   "sha256": "e15db88cbf84407c4487113e83c1d41ff27f3ac3e89d116e53691c98d0dad39b"
+  },
+  "gui_figures/fig03_metamodel.png": {
+   "size": 952866,
+   "sha256": "bff7e066c41bcd2e9fb458d1edd74c0691dff7569533b3e56c8b4ed99466dc4c"
+  },
+  "gui_figures/fig04_spectra_reconstruction.png": {
+   "size": 1774571,
+   "sha256": "462c19f69f752ca49151b1f67d2782490aa8b62415ecbf36852f41cd90e5fe06"
+  },
+  "isobaths.json": {
+   "size": 7726,
+   "sha256": "9cb9be548169d3954e9b066ebd37a389053b912c956999051efdb538cdee8db9"
+  },
+  "metamodel_validation/linear_summation_buoys_2017.csv": {
+   "size": 2906,
+   "sha256": "439f60ddb7320efc77129fdd3b83c8a9f1c22255344c72adf4a95a4c8fb32de9"
+  },
+  "metamodel_validation/linear_summation_deltafront_2017.csv": {
+   "size": 844,
+   "sha256": "aec0436847d87cee9eba60282eb8dbcf7f44c2fccfa7b48d43e54440b0126f91"
+  },
+  "metamodel_validation/linear_summation_isobaths_2017.csv": {
+   "size": 2753,
+   "sha256": "3f57d31e809fdff8c1ad99cff56f642b2f2d828e3471508d5e171ccb0169153c"
+  },
+  "observations.json": {
+   "size": 1773,
+   "sha256": "6f2a32dfa64eb4bef1698fb45b5e858981ff1ae425e66670fe6d2d211b5f3e03"
+  },
+  "output_sites.json": {
+   "size": 168269,
+   "sha256": "7c0515a295e3e5d2ef436bb0626f6a933d0457779e23ad3d396e8d40daa3305b"
+  },
+  "swot_validation/buoys/buoy_metrics.csv": {
+   "size": 2681,
+   "sha256": "607651acd8c2371a60bd6c8b47aec5aa2453a8d366620459e1efe3589eaea01d"
+  },
+  "swot_validation/buoys/metrics_cells.csv": {
+   "size": 3136,
+   "sha256": "8525a046f89eccb23c6a0862056296a6486177198c8697c0751d5773af206381"
+  },
+  "swot_validation/buoys/metrics_groups.csv": {
+   "size": 4347,
+   "sha256": "5e6209069b5de201abea38f71c3e99305ba40c96a2dd34dd9b3535edb48d459e"
+  },
+  "swot_validation/cells.csv": {
+   "size": 29757,
+   "sha256": "552435a89183842f877187ab8d4d9936771b7ad3afed0517a1b37ede3b929574"
+  },
+  "swot_validation/cells.geojson": {
+   "size": 153972,
+   "sha256": "c8547bef170b118b52aca704dff4ed42a1ae7058d12809717dc876f379686df9"
+  },
+  "swot_validation/isobaths/metrics_cells.csv": {
+   "size": 97829,
+   "sha256": "01e3d538d9cfd37c604c8c7307a9e25e28891086c6601da72005fd6e3b7b6a20"
+  },
+  "swot_validation/isobaths/metrics_groups.csv": {
+   "size": 10061,
+   "sha256": "3fc404abb2c56be193d0348728dbcd2b50fc9c31e54bc4288e45685413437acc"
+  },
+  "swot_validation/settings.json": {
+   "size": 609,
+   "sha256": "2e67aa54bc3ffa52471559499ef906e89aaa060dbc36aa420360affa0ce8e28f"
+  },
+  "validation_metrics.csv": {
+   "size": 173409,
+   "sha256": "ca4bbaa241261a58b443cb70df271763aa95912ade91fd3302e263c74a7bd29c"
+  }
+ },
+ "sources": {
+  "DeltaEbro.json": {
+   "size": 6282,
+   "mtime_ns": 1797325487000000000,
+   "sha256": "7a8b89f9322dac658f28c808d190748b8ee1f27f24637501d149215c1ebfdf0c"
+  },
+  "inputs/Goals/DeltaEbro_Goals.json": {
+   "size": 4325,
+   "mtime_ns": 1797273308000000000,
+   "sha256": "b37abf429c7e0789fd2d4b957d99ec67f3eef40fe8146b85d931b1da10d9e3ee"
+  },
+  "inputs/Observations/DeltaEbro_observations.json": {
+   "size": 1773,
+   "mtime_ns": 1797267587000000000,
+   "sha256": "6f2a32dfa64eb4bef1698fb45b5e858981ff1ae425e66670fe6d2d211b5f3e03"
+  },
+  "inputs/AoI_Polygons/DeltaEbro_AoI.shp": {
+   "size": 49468,
+   "mtime_ns": 1797265659000000000,
+   "sha256": "c233295a118e93624b68f2a0962c006df6d7d00025b7d12be6032d8a2c52daf8"
+  },
+  "inputs/AoI_Polygons/DeltaEbro_AoI.shx": {
+   "size": 108,
+   "mtime_ns": 1797265659000000000,
+   "sha256": "218b7d79431268b0a2cf23f1b03b25ad5c57c478e9d04f23e8b69e60fa0512b4"
+  },
+  "inputs/AoI_Polygons/DeltaEbro_AoI.dbf": {
+   "size": 147,
+   "mtime_ns": 1797265659000000000,
+   "sha256": "69b340895e0922e75e80622048bdcba8ccce2fa92b671c750dcd46fd06656a32"
+  },
+  "inputs/AoI_Polygons/DeltaEbro_AoI.prj": {
+   "size": 145,
+   "mtime_ns": 1797265659000000000,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+  },
+  "inputs/Bathymetry/DeltaEbro_topobathy_1s.tiff": {
+   "size": 81411069,
+   "mtime_ns": 1797265686000000000,
+   "sha256": "54e47d295d80a7a99b56c41c2787f3b56153a1fba037bbfc740ba0aab9cb2531"
+  },
+  "inputs/GRID/DeltaEbro_mesh.nc": {
+   "size": 36949978,
+   "mtime_ns": 1797267102000000000,
+   "sha256": "1c06eccaa34965db255446c76f674a7ecf19e713325525047f16e04aee5095c9"
+  },
+  "outputs/output_sites_snapwave.csv": {
+   "size": 501732,
+   "mtime_ns": 1797267627000000000,
+   "sha256": "f2b0bd6f055db5a551bf562e7edc798f277dc2dba0c9d85224d5649f9d884fe8"
+  },
+  "outputs/goal_01/buoys/validation_metrics.csv": {
+   "size": 15903,
+   "mtime_ns": 1797333092000000000,
+   "sha256": "999f668aa674062910c7c4e7eb216c474dd334427df106f7cc74ad70f4a4adae"
+  },
+  "outputs/goal_01/deltafront/validation_metrics.csv": {
+   "size": 4114,
+   "mtime_ns": 1797333116000000000,
+   "sha256": "af51f44c721b3e5a4a9f83481fb1f70af6ba3af19e6f42c1f09747d8dee52a6b"
+  },
+  "outputs/goal_01/isobaths/validation_metrics.csv": {
+   "size": 14780,
+   "mtime_ns": 1797333101000000000,
+   "sha256": "7631a165e06ce6971725b88ed12e4e563156c130fbba4553b3c504ac7555a7c0"
+  },
+  "outputs/goal_02/buoys/validation_metrics.csv": {
+   "size": 15922,
+   "mtime_ns": 1797333121000000000,
+   "sha256": "dab903eb0d87dfef2cfd571a53775a0391cba24f999c7bf38b5f71ae0ef90e90"
+  },
+  "outputs/goal_02/deltafront/validation_metrics.csv": {
+   "size": 4119,
+   "mtime_ns": 1797333146000000000,
+   "sha256": "d0d57e5617c8894c746aeac3b750151b7e91fa48c3ffbdcaf9b84e35b213f560"
+  },
+  "outputs/goal_02/isobaths/validation_metrics.csv": {
+   "size": 14762,
+   "mtime_ns": 1797333132000000000,
+   "sha256": "75f36e96042f2f731df12b435fe04441e0fdfb467f6b97f3067e01b17d453888"
+  },
+  "outputs/goal_03/buoys/validation_metrics.csv": {
+   "size": 15880,
+   "mtime_ns": 1797333151000000000,
+   "sha256": "020a56540185873e5427fef85d761cb2ea59604e0c1d4d10f9da75857f9c9756"
+  },
+  "outputs/goal_03/deltafront/validation_metrics.csv": {
+   "size": 4118,
+   "mtime_ns": 1797333179000000000,
+   "sha256": "4192efb197ec8950839ca80f74aa065394421b1075dc03f3be0cf2a3a1bfd0cc"
+  },
+  "outputs/goal_03/isobaths/validation_metrics.csv": {
+   "size": 14797,
+   "mtime_ns": 1797333163000000000,
+   "sha256": "71d29f57a3ad13db0265eafe200a6666e41621fdfd0d80e4b31677ea6f5ad431"
+  },
+  "outputs/goal_04/buoys/validation_metrics.csv": {
+   "size": 15840,
+   "mtime_ns": 1797333183000000000,
+   "sha256": "bec54b334d453f045ebc79431592448f67e0752a26ae2e44bfc8788879b49e59"
+  },
+  "outputs/goal_04/deltafront/validation_metrics.csv": {
+   "size": 4117,
+   "mtime_ns": 1797333208000000000,
+   "sha256": "22e5ec42cda766c6662d3baffb4dcc4a7cec1a499dfa92292b7c3f12d57c152d"
+  },
+  "outputs/goal_04/isobaths/validation_metrics.csv": {
+   "size": 14798,
+   "mtime_ns": 1797333194000000000,
+   "sha256": "f9b14687b0c5330fe8ff619cdc74c754a6681f2cae727b4b0c399a443ed5c313"
+  },
+  "outputs/goal_05/buoys/validation_metrics.csv": {
+   "size": 15867,
+   "mtime_ns": 1797333212000000000,
+   "sha256": "9db677b5bfeffe87500b01e77b5050f22b586a41d36fef30403df276806c6637"
+  },
+  "outputs/goal_05/deltafront/validation_metrics.csv": {
+   "size": 4109,
+   "mtime_ns": 1797333238000000000,
+   "sha256": "5292137aa15ddbe832f4d4d171b4e67c79fd307aaab1d6759365905447b9a194"
+  },
+  "outputs/goal_05/isobaths/validation_metrics.csv": {
+   "size": 14770,
+   "mtime_ns": 1797333223000000000,
+   "sha256": "799008fd054afa4db789465880a3e3ee7fcaf206a12dbc6bb736d9fda821892d"
+  },
+  "outputs/metamodel_validation/linear_summation_buoys_2017.csv": {
+   "size": 2906,
+   "mtime_ns": 1797342317000000000,
+   "sha256": "439f60ddb7320efc77129fdd3b83c8a9f1c22255344c72adf4a95a4c8fb32de9"
+  },
+  "outputs/metamodel_validation/linear_summation_deltafront_2017.csv": {
+   "size": 844,
+   "mtime_ns": 1797342317000000000,
+   "sha256": "aec0436847d87cee9eba60282eb8dbcf7f44c2fccfa7b48d43e54440b0126f91"
+  },
+  "outputs/metamodel_validation/linear_summation_isobaths_2017.csv": {
+   "size": 2753,
+   "mtime_ns": 1797342317000000000,
+   "sha256": "3f57d31e809fdff8c1ad99cff56f642b2f2d828e3471508d5e171ccb0169153c"
+  },
+  "outputs/buoy_validation/onshore_summary_1992-11-01-2018-12-31.csv": {
+   "size": 4747,
+   "mtime_ns": 1797343728000000000,
+   "sha256": "8eaaf513524d5f9d1cd161b439f3856414d70c7f0205fb56df911109d3d6fcf9"
+  },
+  "outputs/buoy_validation/onshore_summary_2019-01-01-2026-01-31.csv": {
+   "size": 7068,
+   "mtime_ns": 1797342753000000000,
+   "sha256": "430feaca88a1e915a3388f5a8adc991f84e3dde9c8845ac6b301ce092526cd93"
+  },
+  "outputs/buoy_validation/figures/buoy_CosteraTarragona.png": {
+   "size": 351482,
+   "mtime_ns": 1797343736000000000,
+   "sha256": "4ed5504e3a39bd7a94182ad7dc24b8173fe5266009ca8eda73c3bc54fbe999f8"
+  },
+  "outputs/buoy_validation/figures/buoy_ICATMAR_Tarragona.png": {
+   "size": 436798,
+   "mtime_ns": 1797342761000000000,
+   "sha256": "160d1b88acd867ef93ad35f2c0629d868a320014e1d29f84d7451c95486bd883"
+  },
+  "outputs/buoy_validation/figures/buoy_Tarragona.png": {
+   "size": 400917,
+   "mtime_ns": 1797343734000000000,
+   "sha256": "da86f8ae6549c17c65e67732ece649430f851bdf5a211f6b56cf22d113ccc0bb"
+  },
+  "outputs/swot_validation/cells.geojson": {
+   "size": 153972,
+   "mtime_ns": 1797344227000000000,
+   "sha256": "c8547bef170b118b52aca704dff4ed42a1ae7058d12809717dc876f379686df9"
+  },
+  "outputs/swot_validation/cells.csv": {
+   "size": 29757,
+   "mtime_ns": 1797344227000000000,
+   "sha256": "552435a89183842f877187ab8d4d9936771b7ad3afed0517a1b37ede3b929574"
+  },
+  "outputs/swot_validation/settings.json": {
+   "size": 609,
+   "mtime_ns": 1797344227000000000,
+   "sha256": "2e67aa54bc3ffa52471559499ef906e89aaa060dbc36aa420360affa0ce8e28f"
+  },
+  "outputs/swot_validation/buoys/metrics_cells.csv": {
+   "size": 3136,
+   "mtime_ns": 1797344228000000000,
+   "sha256": "8525a046f89eccb23c6a0862056296a6486177198c8697c0751d5773af206381"
+  },
+  "outputs/swot_validation/isobaths/metrics_cells.csv": {
+   "size": 97829,
+   "mtime_ns": 1797344227000000000,
+   "sha256": "01e3d538d9cfd37c604c8c7307a9e25e28891086c6601da72005fd6e3b7b6a20"
+  },
+  "outputs/swot_validation/buoys/metrics_groups.csv": {
+   "size": 4347,
+   "mtime_ns": 1797344228000000000,
+   "sha256": "5e6209069b5de201abea38f71c3e99305ba40c96a2dd34dd9b3535edb48d459e"
+  },
+  "outputs/swot_validation/isobaths/metrics_groups.csv": {
+   "size": 10061,
+   "mtime_ns": 1797344228000000000,
+   "sha256": "3fc404abb2c56be193d0348728dbcd2b50fc9c31e54bc4288e45685413437acc"
+  },
+  "outputs/swot_validation/buoys/buoy_metrics.csv": {
+   "size": 2681,
+   "mtime_ns": 1797344228000000000,
+   "sha256": "607651acd8c2371a60bd6c8b47aec5aa2453a8d366620459e1efe3589eaea01d"
+  },
+  "outputs/breaking/band_ceiling_summary.csv": {
+   "size": 1608,
+   "mtime_ns": 1797342127000000000,
+   "sha256": "89241dd524ca1720ee98cbd209796161886cf899614586dbec5225c8acca8e8c"
+  },
+  "outputs/gui_figures/fig01_domain.png": {
+   "size": 1492558,
+   "mtime_ns": 1797344276000000000,
+   "sha256": "d93f08751961757babd920dd71cb8d2849e9e212960a9c5f3757adc77b097379"
+  },
+  "outputs/gui_figures/fig02_map_comparison.png": {
+   "size": 4185027,
+   "mtime_ns": 1797344318000000000,
+   "sha256": "35284cdaf1e615ef672c44df0c547fe1dc4fc63402ed9ce7f8c6c0516e9ca770"
+  },
+  "outputs/gui_figures/fig03_metamodel.png": {
+   "size": 914588,
+   "mtime_ns": 1797344324000000000,
+   "sha256": "d13b5bc660e49c303dbc565df92239288b7cfa4a60594ec3d55c54cf24d57698"
+  },
+  "outputs/gui_figures/fig04_spectra_reconstruction.png": {
+   "size": 1264341,
+   "mtime_ns": 1797344365000000000,
+   "sha256": "5bfbc1ec3910b829826c70e5b799d277e5e3935c89cb7eb0d781b2f923d76d75"
+  }
+ },
+ "source_patterns": [
+  "outputs/goal_*/*/validation_metrics.csv",
+  "outputs/metamodel_validation/*.csv",
+  "outputs/buoy_validation/*_summary_*.csv",
+  "outputs/buoy_validation/figures/*.png",
+  "outputs/swot_validation/cells.geojson",
+  "outputs/swot_validation/cells.csv",
+  "outputs/swot_validation/settings.json",
+  "outputs/swot_validation/set_ranking.csv",
+  "outputs/swot_validation/*/metrics_cells.csv",
+  "outputs/swot_validation/*/metrics_groups.csv",
+  "outputs/swot_validation/*/buoy_metrics.csv",
+  "outputs/breaking/band_ceiling_summary.csv",
+  "outputs/gui_figures/*.png"
+ ]
+}
