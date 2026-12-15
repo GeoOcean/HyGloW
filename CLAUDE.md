@@ -295,7 +295,7 @@ mean direction and the boundary-mean Tp "peak"; the existing case files were rel
   4 buoys (hs, tp, dir; no spectra; the Puertos del Estado ones from GLOBES 1, `/lustre/geocean/DATA/GLOBES`:
   PORTUS data plus depths and 2023-2026), Cala Millor polygon `fraction` 0.25, isobaths `smooth_m` 100.
   04: 20 goals at 30 km (bluemath_tk branch `fix/hywaves-land-crop`: `prepare_case_hindcasts` clips
-  the world land to the box; uncommitted). 2026-12-14 night: `tmp/run_night.sh` (07a, 07b, 07c
+  the world land to the box; with `waves.globes` and `topo_bathy.mesh_domain`, committed 2026-12-15, PR to `develop` pending). 2026-12-14 night: `tmp/run_night.sh` (07a, 07b, 07c
   water level) then `tmp/run_night2.sh` (`set_bounds.py`, 05, 08 in 2020); 06 waits for the user.
   2026-12-14: 07b failed overnight (no `WHACS_cal` entry yet); re-run with goal 11 at 15 km; 05 submitted
   (17,580 cases), 06 (`tmp/run_06.sh`, 75 % of the machine) and 08 follow automatically.
