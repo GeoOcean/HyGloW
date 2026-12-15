@@ -277,6 +277,11 @@
                 <use href="#i-buoy" />
               </svg><span>Buoys<small>vs the sea</small></span></button>
             <button class="hf-box" type="button"
+              data-text="The SWOT satellite maps wave height in 2 km pixels up to the coast: a check everywhere, not only at the buoys."><svg
+                class="ico">
+                <use href="#i-satellite" />
+              </svg><span>SWOT<small>vs space</small></span></button>
+            <button class="hf-box" type="button"
               data-text="The results go to an open web portal, and to this deck."><svg class="ico">
                 <use href="#i-globe" />
               </svg><span>Portal<small>open results</small></span></button>
@@ -320,6 +325,18 @@
             region needs.</li>
         </ul>
       </div>
+    </section>
+
+    <section data-depth="deep" class="slide">
+      <p class="kicker">Checked from space</p>
+      <h1>A satellite that sees the coast</h1>
+      <h2>Since 2023 the SWOT satellite maps wave height in 2 km pixels up to ~2 km from the shore. Every pass is
+        compared with HyWaves at that hour, and with the offshore data HyWaves started from.</h2>
+      <div class="body swot-row">
+        <div class="chart" id="swot-map"></div>
+        <div class="chart" id="swot-chart"></div>
+      </div>
+      <p class="chart-note" id="swot-note"></p>
     </section>
 
     <section data-depth="deep" class="slide">
@@ -426,6 +443,9 @@
         <span class="chip"><svg class="ico">
             <use href="#i-satellite" />
           </svg>IMOS altimetry</span>
+        <span class="chip"><svg class="ico">
+            <use href="#i-satellite" />
+          </svg>SWOT</span>
         <span class="chip"><svg class="ico">
             <use href="#i-cpu" />
           </svg>SnapWave</span>

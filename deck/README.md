@@ -26,8 +26,9 @@ and committing `portal/`, the online deck updates itself.
   arrow keys before moving on; click a flow box for its one-line explanation.
 - The short deck (default) is the talk, ~15 min: title, problem, idea, flow,
   linear sum, holdout, cases, portal, thanks. `s` (or the "Full/Short deck"
-  button) adds the slides marked `data-depth="deep"`: the featured buoy and
-  the limits in place, then the appendix (team, BlueMath, toolkit, wrappers,
+  button) adds the slides marked `data-depth="deep"`: SWOT (every case's
+  `swot_validation/isobaths`, the main case's cells on a map), the featured buoy
+  and the limits in place, then the appendix (team, BlueMath, toolkit, wrappers,
   training design, spectra, simplifications).
 - Icons are an inline SVG sprite at the top of `index.html` (`#i-*`, drawn
   with strokes so they follow the theme); the "Built on" strip on the last

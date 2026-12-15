@@ -225,6 +225,114 @@
   })();
 
   /* ---------------------------------------------------------------------
+   * Check 2 -- SWOT KaRIn: per-region RMSE offshore -> HyWaves (dumbbell)
+   * and the main case's cells coloured by which one is closer.
+   * ------------------------------------------------------------------- */
+  const SWOT_SUBSETS = { all: "All seas", "hs>=1": "SWOT Hs ≥ 1 m" };
+  const signed = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(2)}`;
+
+  (function renderSwotChart() {
+    const root = document.querySelector("#swot-chart");
+    const series = CASES.filter((c) => c.swot?.subsets?.all);
+    if (!root || !series.length) return;
+
+    function draw(sub) {
+      const rows = series.filter((c) => c.swot.subsets[sub]);
+      const W = 480, rowH = 34, m = { t: 8, r: 118, b: 34, l: 112 };
+      const H = m.t + rows.length * rowH + m.b;
+      const vals = rows.flatMap((c) => [c.swot.subsets[sub].hindcast.rmse, c.swot.subsets[sub].hyglow.rmse]);
+      const [x1, step] = niceMax(Math.max(...vals));
+      const X = (x) => m.l + (x / x1) * (W - m.l - m.r);
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" });
+      svg.setAttribute("aria-label", "Hs RMSE against SWOT per region: offshore hindcast and HyWaves");
+      const grid = svgEl("g", { class: "grid" });
+      const axis = svgEl("g", { class: "axis" });
+      for (let x = 0; x <= x1 + 1e-9; x += step) {
+        grid.appendChild(svgEl("line", { x1: X(x), x2: X(x), y1: m.t, y2: H - m.b }));
+        axis.appendChild(svgEl("text", { x: X(x), y: H - m.b + 16, "text-anchor": "middle" }, x.toFixed(2)));
+      }
+      axis.appendChild(svgEl("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle" }, "Hs RMSE against SWOT [m]"));
+      axis.appendChild(svgEl("text", { x: W - m.r + 12, y: m.t - 0, class: "lab" }, "bias [m]"));
+      svg.append(grid, axis);
+
+      rows.forEach((c, i) => {
+        const s = c.swot.subsets[sub];
+        const y = m.t + (i + 0.5) * rowH + 6;
+        const [xa, xb] = [X(s.hindcast.rmse), X(s.hyglow.rmse)];
+        svg.appendChild(svgEl("text", { x: m.l - 10, y: y + 4, "text-anchor": "end", class: "lab strong" }, label(c.id)));
+        svg.appendChild(svgEl("line", { x1: xa, x2: xb, y1: y, y2: y, style: "stroke:var(--text-muted)", "stroke-width": 2 }));
+        svg.appendChild(svgEl("circle", { cx: xa, cy: y, r: 5, style: "fill:var(--surface-2);stroke:var(--text-muted)", "stroke-width": 2 }));
+        svg.appendChild(svgEl("circle", { cx: xb, cy: y, r: 6, style: "fill:var(--series-1);stroke:var(--surface-2)", "stroke-width": 2 }));
+        svg.appendChild(
+          svgEl("text", { x: W - m.r + 12, y: y + 4, class: "lab" }, `${signed(s.hindcast.bias)} → ${signed(s.hyglow.bias)}`)
+        );
+        const hit = svgEl("rect", { x: m.l, y: y - rowH / 2, width: W - m.l, height: rowH, class: "hit" });
+        const nNote = s.hindcast.n === s.hyglow.n ? `${s.hyglow.n.toLocaleString("en-US")} pairs`
+          : `${s.hindcast.n.toLocaleString("en-US")} / ${s.hyglow.n.toLocaleString("en-US")} pairs`;
+        hit.dataset.tip = `${label(c.id)} · ${c.swot.n_cells} cells · ${nNote} · RMSE ${s.hindcast.rmse.toFixed(2)} → ${s.hyglow.rmse.toFixed(2)} m`;
+        svg.appendChild(hit);
+      });
+
+      root.querySelector("svg")?.remove();
+      root.appendChild(svg);
+      const better = rows.filter((c) => c.swot.subsets[sub].hyglow.rmse < c.swot.subsets[sub].hindcast.rmse).length;
+      root.querySelector(".chart-sub").textContent =
+        `Lower error with HyWaves in ${better} of ${rows.length} regions · lower is better`;
+    }
+
+    root.innerHTML = `<p class="chart-title">Every region: wave height against SWOT</p>
+      <p class="chart-sub"></p>
+      ${legendHtml([["offshore data", "var(--text-muted)"], ["HyWaves", "var(--series-1)"]])}`;
+    root.prepend(varToggle(Object.keys(SWOT_SUBSETS), "all", draw));
+    draw("all");
+
+    const s = MAIN?.swot || series[0].swot;
+    setText("#swot-note",
+      `SWOT KaRIn ${s.period}, each pixel screened against the satellite's own nadir altimeter; ${s.cell_km} km cells on ` +
+      `each region's depth contours, the median of HyWaves' nodes in the cell. Offshore data: ${s.hindcast_name} at the nearest goal.`);
+  })();
+
+  (function renderSwotMap() {
+    const root = document.querySelector("#swot-map");
+    const cells = MAIN?.swot?.cells;
+    if (!root || !cells?.length) return;
+    const lat0 = cells.reduce((a, c) => a + c.lat, 0) / cells.length;
+    const kx = Math.cos((lat0 * Math.PI) / 180);
+    const xs = cells.map((c) => c.lon * kx), ys = cells.map((c) => c.lat);
+    const [xa, xb, ya, yb] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const W = 420, pad = 10;
+    const scale = (W - 2 * pad) / Math.max(xb - xa, (yb - ya) * 1.0);
+    const H = Math.min(340, (yb - ya) * scale + 2 * pad);
+    const sc = Math.min(scale, (H - 2 * pad) / (yb - ya));
+    const ox = (W - (xb - xa) * sc) / 2, oy = (H - (yb - ya) * sc) / 2;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" });
+    svg.setAttribute("aria-label", `${label(MAIN.id)}: SWOT cells coloured by the change in Hs error`);
+    // gain = offshore RMSE - HyWaves RMSE; blue where HyWaves is closer to SWOT
+    const lim = 0.3;
+    cells
+      .slice()
+      .sort((a, b) => Math.abs(a.hindcast - a.hyglow) - Math.abs(b.hindcast - b.hyglow))
+      .forEach((c) => {
+        const g = c.hindcast - c.hyglow;
+        const t = Math.min(1, Math.abs(g) / lim);
+        const col = g >= 0 ? "var(--series-1)" : "var(--series-2)";
+        const dot = svgEl("circle", {
+          cx: ox + (c.lon * kx - xa) * sc,
+          cy: oy + (yb - c.lat) * sc,
+          r: 3.2,
+          style: `fill:color-mix(in srgb, ${col} ${Math.round(15 + 85 * t)}%, var(--border))`,
+        });
+        dot.dataset.tip = `${c.group} · ${c.n} passes · RMSE ${c.hindcast.toFixed(2)} → ${c.hyglow.toFixed(2)} m`;
+        svg.appendChild(dot);
+      });
+    const better = cells.filter((c) => c.hyglow < c.hindcast).length;
+    root.innerHTML = `<p class="chart-title">${escapeHtml(label(MAIN.id))}: cell by cell</p>
+      <p class="chart-sub">${cells.length} cells · HyWaves closer to SWOT in ${Math.round((100 * better) / cells.length)}%</p>
+      ${legendHtml([["HyWaves closer", "var(--series-1)"], ["offshore closer", "var(--series-2)"]])}`;
+    root.appendChild(svg);
+  })();
+
+  /* ---------------------------------------------------------------------
    * The whole flow -- stages revealed by the slide's steps, boxes explain
    * themselves in the detail bar.
    * ------------------------------------------------------------------- */
@@ -991,7 +1099,7 @@
     vars.forEach((v) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = VARS[v]?.name || v;
+      b.textContent = VARS[v]?.name || SWOT_SUBSETS[v] || v;
       b.classList.toggle("active", v === active);
       b.addEventListener("click", (e) => {
         e.stopPropagation();

@@ -170,6 +170,62 @@ def buoy_summary(portal: Path, case_dir: str, featured: str | None, offshore: st
     }
 
 
+SWOT_SET = "isobaths"
+SWOT_SUBSETS = ("all", "hs>=1")
+
+
+def swot_summary(portal: Path, offshore: str | None, cells: bool) -> dict | None:
+    """Hs against SWOT KaRIn on the ``SWOT_SET`` cells: offshore hindcast vs HyWaves.
+
+    Pooled bias and RMSE per subset (all seas, SWOT Hs >= 1 m) from
+    ``metrics_groups.csv``; with *cells*, the scored cells of the set with both
+    RMSEs (the main case's map). *offshore* picks the source (default the first).
+    """
+    folder = portal / "swot_validation"
+    groups = folder / SWOT_SET / "metrics_groups.csv"
+    if not groups.exists():
+        return None
+    settings = json.loads((folder / "settings.json").read_text())
+    name = offshore if offshore in settings["offshore"] else settings["offshore"][0]
+    est = {"hindcast": f"off_{name}", "hyglow": f"mm_{name}"}
+
+    def rnd(v: str | None, nd: int = 3) -> float | None:
+        x = fnum(v)
+        return round(x, nd) if x is not None else None
+
+    rows = [r for r in read_csv(groups) if r["by"] == "set"]
+    subsets = {}
+    for sub in SWOT_SUBSETS:
+        pick = {k: next((r for r in rows if r["estimate"] == e and r["subset"] == sub), None) for k, e in est.items()}
+        if all(pick.values()):
+            subsets[sub] = {k: {"n": int(r["n"]), "bias": rnd(r["bias"]), "rmse": rnd(r["rmse"])} for k, r in pick.items()}
+    out = {
+        "period": f"{settings['period'][0][:7]} to {settings['period'][1][:7]}",
+        "hindcast_name": name,
+        "mda": settings["mda_n"],
+        "cell_km": settings["cell_km"],
+        # cells behind the pooled numbers
+        "n_cells": int(rows[0]["cells"]),
+        "subsets": subsets,
+    }
+    if cells:
+        scored = {r["cell"]: r for r in read_csv(folder / "cells.csv") if not r["reason"]}
+        per = {}
+        for r in read_csv(folder / SWOT_SET / "metrics_cells.csv"):
+            if r["subset"] == "all" and r["cell"] in scored:
+                per.setdefault(r["cell"], {})[r["estimate"]] = r
+        out["cells"] = [
+            {
+                "lon": rnd(scored[c]["lon"], 4), "lat": rnd(scored[c]["lat"], 4), "group": scored[c]["group"],
+                "n": int(v[est["hyglow"]]["n"]),
+                "hindcast": rnd(v[est["hindcast"]]["rmse"]), "hyglow": rnd(v[est["hyglow"]]["rmse"]),
+            }
+            for c, v in per.items()
+            if all(e in v and fnum(v[e]["rmse"]) is not None for e in est.values())
+        ]
+    return out
+
+
 def case_entry(case_dir: str, continent: str, config: dict) -> dict:
     portal = REPO / case_dir / "portal"
     goals = json.loads((portal / "goals.json").read_text())["goals"]
@@ -195,6 +251,7 @@ def case_entry(case_dir: str, continent: str, config: dict) -> dict:
         "gui": {p.stem: image(p, f"assets/gui/{case_dir}/{p.stem}") for p in sorted(gui.glob("*.png"))} if gui else {},
         "convergence": convergence(portal),
         "buoys": buoys,
+        "swot": swot_summary(portal, config.get("offshore", {}).get(case_dir), case_dir == config["mainCase"]),
     }
 
 

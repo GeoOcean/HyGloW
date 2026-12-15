@@ -2436,3 +2436,21 @@ body.mode-short .slide[data-depth="deep"] {
 .ecosystem-badge .ico {
   color: var(--accent);
 }
+
+/* ---- SWOT slide: cell map + per-region dumbbell ---- */
+.swot-row {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.4rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .swot-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.swot-row #swot-map svg {
+  height: 34vh;
+}
