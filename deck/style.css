@@ -989,7 +989,10 @@ body.mode-short .slide[data-depth="deep"] {
 
 @media (max-height: 820px) {
   .case-card img {
-    height: 16vh;
+    height: 13vh;
+  }
+  .case-card .case-body {
+    padding: 0.7rem 0.8rem 0.8rem;
   }
 }
 
