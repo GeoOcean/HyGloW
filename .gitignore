@@ -221,9 +221,6 @@ ExploreJapan/
 # DeltaEbro: raw ICGC topobathymetry download (2.6 GB; case README says where from)
 DeltaEbro/inputs/Bathymetry/sources/
 
-# DeltaEbro: raw ICGC topobathymetry download (2.6 GB; case README says where from)
-DeltaEbro/inputs/Bathymetry/sources/
-
 # Portal bundles (`python -m hywaves publish`): commit {Case}/portal/, but
 # the built book is deployed by hand, and the .tmp/.old dirs are transient.
 **/book/
@@ -243,5 +240,6 @@ deck/_site/
 *.tgz
 *.zip
 *.pdf
+
 # Tyndall: planning notes kept outside the repo for now (may move to the project folder)
 Tyndall/
