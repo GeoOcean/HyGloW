@@ -15,8 +15,18 @@
     NewSouthWales: "var(--series-1)",
     Netherlands: "var(--series-2)",
     Samoa: "var(--teal)",
+    Balearic: "var(--violet)",
+    DeltaEbro: "var(--text-secondary)",
+    NorthCarolina: "var(--ochre)",
   };
-  const CASE_LABEL = { NewSouthWales: "New South Wales", Netherlands: "Netherlands", Samoa: "Samoa" };
+  const CASE_LABEL = {
+    NewSouthWales: "New South Wales",
+    Netherlands: "Netherlands",
+    Samoa: "Samoa",
+    Balearic: "Balearic Islands",
+    DeltaEbro: "Ebro Delta",
+    NorthCarolina: "North Carolina",
+  };
   const label = (id) => CASE_LABEL[id] || id;
 
   // Variables shown in the switchable charts; all scored as RMSE.
@@ -103,7 +113,11 @@
         grid.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: Y(y), y2: Y(y) }));
         axis.appendChild(svgEl("text", { x: m.l - 6, y: Y(y) + 4, "text-anchor": "end" }, v === "dir" ? Math.round(y) : y.toFixed(2)));
       }
+      // tick labels, skipping one that would touch the previous label
+      let lastTick = -Infinity;
       [...new Set(xs)].sort((a, b) => a - b).forEach((x) => {
+        if (X(x) - lastTick < 30) return;
+        lastTick = X(x);
         axis.appendChild(svgEl("text", { x: X(x), y: H - m.b + 16, "text-anchor": "middle" }, x));
       });
       axis.appendChild(
@@ -140,10 +154,24 @@
           hit.dataset.tip = `${label(c.id)} · ${c.convergence.mda[i]} runs · ${VARS[v].name} RMSE ${fmtVal(c.convergence[v][i], v)}`;
           svg.appendChild(hit);
         });
+        // Labels in one column right of the plot (cases end at different MDA sizes);
+        // a faint leader joins a label that had to move to its curve's end.
         const end = ends.find((e) => e.c === c);
         const lp = pts[pts.length - 1];
-        svg.appendChild(svgEl("text", { x: lp[0] + 10, y: end.y + 1, class: "lab strong" }, label(c.id)));
-        svg.appendChild(svgEl("text", { x: lp[0] + 10, y: end.y + 14, class: "lab" }, fmtVal(last(c), v)));
+        const lx = X(x1) + 10;
+        if (lx - lp[0] > 12 || Math.abs(end.y - 4 - lp[1]) > 6) {
+          svg.appendChild(
+            svgEl("polyline", {
+              points: `${lp[0] + 5},${lp[1]} ${lx - 3},${end.y - 4}`,
+              fill: "none",
+              style: `stroke:${color};opacity:0.45`,
+              "stroke-width": 1,
+              "stroke-dasharray": "2 2",
+            })
+          );
+        }
+        svg.appendChild(svgEl("text", { x: lx, y: end.y + 1, class: "lab strong" }, label(c.id)));
+        svg.appendChild(svgEl("text", { x: lx, y: end.y + 14, class: "lab" }, fmtVal(last(c), v)));
       });
 
       root.querySelector("svg")?.remove();
@@ -395,6 +423,7 @@
   (function renderCases() {
     const root = document.querySelector("#case-cards");
     if (!root) return;
+    root.style.setProperty("--n-cases", CASES.length);
     root.innerHTML = CASES.map((c) => {
       const fig = c.figures?.fig01_domain;
       const b = c.buoys;

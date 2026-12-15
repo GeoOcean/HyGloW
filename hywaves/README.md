@@ -149,6 +149,32 @@ propagation; Netherlands 2013, Samoa 2016):
 Order: 1, 2, 5 and 4 are cheap; 3 is the largest gain in the Netherlands and
 the most work.
 
+## Plan: training sectors and small seas (2026-12-15, not built)
+
+Two limits of the training design, found in the 2026 cases; both general.
+
+1. **Out-of-sector seas** (Balearic, `Balearic/README.md`). The
+   reconstruction drops a goal-hour whose offshore direction is outside the
+   goal's `angles` (`valid_timesteps`: no training there). On a closed ring
+   such seas still put energy in (spreading, along the boundary): the exact
+   sum of every goal equals the dynamic run, the sum of the in-sector goals
+   matches the GP sum, so the gap is the dropped goal-hours. SWAN lets part of
+   the sea in up to ~30° past the sector edge and next to nothing beyond, so
+   the drop is right far outside the sector and loses real energy just
+   outside it. Plan: widen the training sectors by a margin (~30°) in 04.
+2. **Small seas** (DeltaEbro, the deep Tarragona buoy, 2017). The metamodel
+   predicts absolute Hs, and the training Hs is uniform between the bounds, so
+   few cases are small seas. In deep water the energy ratio site / goal is
+   nearly constant, but the predicted ratio grows as the offshore Hs falls
+   (a few cm of absolute error on a 0.3 m sea): small seas come out too high,
+   and where they dominate the record (a sheltered or calm coast) the
+   reconstruction scores worse than the offshore node. The training cases
+   themselves conserve energy, and the holdout hides it (its test cases share
+   the uniform Hs). Plan: predict Hs / Hs at the goal (Tp, Dir, Spr
+   absolute; a re-fit, no new runs), tested first on DeltaEbro against the
+   current fit at Tarragona; or sample Hs log-uniformly (new runs, keeps the
+   absolute-error floor). Score 06 per Hs band so the holdout shows it.
+
 ## Running it: resources and timings
 
 Fitting and reconstructing are the heavy steps. Before each, one call looks

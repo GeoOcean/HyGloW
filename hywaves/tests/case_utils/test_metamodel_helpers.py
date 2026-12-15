@@ -132,6 +132,12 @@ class TestReconstructionStore(unittest.TestCase):
                 "isobaths_mda100_snapwave_spectral_wl-forcing_goals-1-2_spectra",
             )
 
+    def test_key_wl_is_one_setup_for_int_and_float(self) -> None:
+        import json
+
+        self.assertEqual(json.dumps(mm._key_wl(0)), json.dumps(mm._key_wl(0.0)))
+        self.assertEqual(mm._key_wl("forcing"), "forcing")
+
     def test_fingerprint_follows_the_files(self) -> None:
         import os
         import tempfile

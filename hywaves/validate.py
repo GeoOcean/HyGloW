@@ -626,6 +626,8 @@ def _check_engine(case_dir: Path, config: dict, report: _Report) -> None:
                 report.warn("engine.satellite", f"satellite.data_path missing: {path}")
             checks = {
                 "radius_km": lambda v: _is_number(v) and v > 0,
+                "radius_km_by_goal": lambda v: isinstance(v, dict)
+                and all(str(g).isdigit() and _is_number(r) and r > 0 for g, r in v.items()),
                 "min_depth": lambda v: _is_number(v) and v >= 0,
                 "train_fraction": lambda v: _is_number(v) and 0 < v <= 1,
                 "min_points": lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 1,
@@ -638,6 +640,7 @@ def _check_engine(case_dir: Path, config: dict, report: _Report) -> None:
             }
             expected = {
                 "radius_km": "a positive number (km)",
+                "radius_km_by_goal": 'a dict of goal id -> positive number (km), e.g. {"11": 15}',
                 "min_depth": "a number >= 0 (m)",
                 "train_fraction": "in (0, 1]",
                 "min_points": "an integer >= 1",

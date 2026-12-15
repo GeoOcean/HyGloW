@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "Puertos del Estado",
+        "recording": "2004-08 to 2026-08",
+        "measured_depth": 688.0,
+        "name": "Tarragona deep-water buoy (Puertos del Estado)",
+        "instrument_id": "Tarragona"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.47,
+          40.69
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "Puertos del Estado",
+        "recording": "1992-11 to 2026-08",
+        "measured_depth": 15.0,
+        "name": "Costera de Tarragona coastal buoy (Puertos del Estado)",
+        "instrument_id": "CosteraTarragona"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.19,
+          41.07
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "ICATMAR",
+        "recording": "2026-11 on",
+        "measured_depth": 66.0,
+        "name": "Boia Cap de Tortosa (ICATMAR)",
+        "instrument_id": "ICATMAR_CapTortosa"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.985183,
+          40.71485
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "ICATMAR",
+        "recording": "2025-12 on",
+        "measured_depth": 70.0,
+        "name": "Boia Tarragona (ICATMAR)",
+        "instrument_id": "ICATMAR_Tarragona"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1.346883,
+          41.076267
+        ]
+      }
+    }
+  ]
+}

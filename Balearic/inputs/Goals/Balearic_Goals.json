@@ -1,0 +1,604 @@
+{
+    "goals": {
+        "1": {
+            "target": {
+                "longitude": 0.930764,
+                "latitude": 39.168837
+            },
+            "angles": [
+                -145.9,
+                59.3
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 450,
+                    "longitude": 0.996,
+                    "latitude": 39.199,
+                    "distance_m": 6556.0
+                },
+                "era5": {
+                    "fid": 28,
+                    "longitude": 1.0,
+                    "latitude": 39.0,
+                    "distance_m": 19677.5
+                },
+                "whacs": {
+                    "fid": 1975,
+                    "longitude": 0.90625,
+                    "latitude": 39.15625,
+                    "distance_m": 2538.1
+                }
+            }
+        },
+        "2": {
+            "target": {
+                "longitude": 1.283457,
+                "latitude": 39.30748
+            },
+            "angles": [
+                -118.4,
+                83.5
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 452,
+                    "longitude": 1.26,
+                    "latitude": 39.229,
+                    "distance_m": 8943.9
+                },
+                "era5": {
+                    "fid": 41,
+                    "longitude": 1.5,
+                    "latitude": 39.5,
+                    "distance_m": 28363.0
+                },
+                "whacs": {
+                    "fid": 813,
+                    "longitude": 1.28125,
+                    "latitude": 39.28125,
+                    "distance_m": 2918.0
+                }
+            }
+        },
+        "3": {
+            "target": {
+                "longitude": 1.785071,
+                "latitude": 39.402342
+            },
+            "angles": [
+                -108.3,
+                66.2
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 318,
+                    "longitude": 1.729,
+                    "latitude": 39.434,
+                    "distance_m": 5970.7
+                },
+                "era5": {
+                    "fid": 42,
+                    "longitude": 2.0,
+                    "latitude": 39.5,
+                    "distance_m": 21436.7
+                },
+                "whacs": {
+                    "fid": 967,
+                    "longitude": 1.78125,
+                    "latitude": 39.40625,
+                    "distance_m": 544.4
+                }
+            }
+        },
+        "4": {
+            "target": {
+                "longitude": 2.153989,
+                "latitude": 39.712999
+            },
+            "angles": [
+                -141.9,
+                59.7
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 6,
+                    "longitude": 2.2560000000000002,
+                    "latitude": 39.756,
+                    "distance_m": 9959.8
+                },
+                "era5": {
+                    "fid": 42,
+                    "longitude": 2.0,
+                    "latitude": 39.5,
+                    "distance_m": 27086.6
+                },
+                "whacs": {
+                    "fid": 983,
+                    "longitude": 2.125,
+                    "latitude": 39.6875,
+                    "distance_m": 3766.6
+                }
+            }
+        },
+        "5": {
+            "target": {
+                "longitude": 2.634871,
+                "latitude": 39.989958
+            },
+            "angles": [
+                -133.6,
+                64.1
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 134,
+                    "longitude": 2.725,
+                    "latitude": 39.99,
+                    "distance_m": 7694.6
+                },
+                "era5": {
+                    "fid": 55,
+                    "longitude": 2.5,
+                    "latitude": 40.0,
+                    "distance_m": 11567.4
+                },
+                "whacs": {
+                    "fid": 1117,
+                    "longitude": 2.65625,
+                    "latitude": 40.03125,
+                    "distance_m": 4932.9
+                }
+            }
+        },
+        "6": {
+            "target": {
+                "longitude": 3.297521,
+                "latitude": 40.102478
+            },
+            "angles": [
+                -86.5,
+                101.5
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 220,
+                    "longitude": 3.237,
+                    "latitude": 40.005,
+                    "distance_m": 11987.6
+                },
+                "era5": {
+                    "fid": 57,
+                    "longitude": 3.5,
+                    "latitude": 40.0,
+                    "distance_m": 20679.9
+                },
+                "whacs": {
+                    "fid": 1315,
+                    "longitude": 3.3125,
+                    "latitude": 40.0625,
+                    "distance_m": 4617.4
+                }
+            }
+        },
+        "7": {
+            "target": {
+                "longitude": 3.730252,
+                "latitude": 40.206894
+            },
+            "angles": [
+                -124.6,
+                69.5
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 139,
+                    "longitude": 3.779,
+                    "latitude": 40.225,
+                    "distance_m": 4609.4
+                },
+                "era5": {
+                    "fid": 57,
+                    "longitude": 3.5,
+                    "latitude": 40.0,
+                    "distance_m": 30207.8
+                },
+                "whacs": {
+                    "fid": 1670,
+                    "longitude": 3.75,
+                    "latitude": 40.1875,
+                    "distance_m": 2731.3
+                }
+            }
+        },
+        "8": {
+            "target": {
+                "longitude": 4.179789,
+                "latitude": 40.243661
+            },
+            "angles": [
+                -85.2,
+                117.4
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 137,
+                    "longitude": 4.248,
+                    "latitude": 40.225,
+                    "distance_m": 6161.9
+                },
+                "era5": {
+                    "fid": 58,
+                    "longitude": 4.0,
+                    "latitude": 40.0,
+                    "distance_m": 31085.3
+                },
+                "whacs": {
+                    "fid": 2369,
+                    "longitude": 4.15625,
+                    "latitude": 40.28125,
+                    "distance_m": 4628.1
+                }
+            }
+        },
+        "9": {
+            "target": {
+                "longitude": 4.491664,
+                "latitude": 39.956844
+            },
+            "angles": [
+                -33.4,
+                170.6
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 86,
+                    "longitude": 4.482,
+                    "latitude": 39.99,
+                    "distance_m": 3772.1
+                },
+                "era5": {
+                    "fid": 59,
+                    "longitude": 4.5,
+                    "latitude": 40.0,
+                    "distance_m": 4843.4
+                },
+                "whacs": {
+                    "fid": 1699,
+                    "longitude": 4.4375,
+                    "latitude": 39.9375,
+                    "distance_m": 5101.8
+                }
+            }
+        },
+        "10": {
+            "target": {
+                "longitude": 4.401346,
+                "latitude": 39.655072
+            },
+            "angles": [
+                79.3,
+                273.1
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 87,
+                    "longitude": 4.482,
+                    "latitude": 39.756,
+                    "distance_m": 13166.0
+                },
+                "era5": {
+                    "fid": 47,
+                    "longitude": 4.5,
+                    "latitude": 39.5,
+                    "distance_m": 19186.4
+                },
+                "whacs": {
+                    "fid": 1575,
+                    "longitude": 4.40625,
+                    "latitude": 39.65625,
+                    "distance_m": 440.6
+                }
+            }
+        },
+        "11": {
+            "target": {
+                "longitude": 4.045123,
+                "latitude": 39.6124
+            },
+            "angles": [
+                64.8,
+                243.1
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 71,
+                    "longitude": 4.014,
+                    "latitude": 39.551,
+                    "distance_m": 7320.5
+                },
+                "era5": {
+                    "fid": 46,
+                    "longitude": 4.0,
+                    "latitude": 39.5,
+                    "distance_m": 13064.1
+                },
+                "whacs": {
+                    "fid": 1557,
+                    "longitude": 4.03125,
+                    "latitude": 39.65625,
+                    "distance_m": 5010.6
+                }
+            }
+        },
+        "12": {
+            "target": {
+                "longitude": 3.804408,
+                "latitude": 39.366808
+            },
+            "angles": [
+                30.3,
+                217.4
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 61,
+                    "longitude": 3.6910000000000003,
+                    "latitude": 39.287,
+                    "distance_m": 13191.3
+                },
+                "era5": {
+                    "fid": 46,
+                    "longitude": 4.0,
+                    "latitude": 39.5,
+                    "distance_m": 22403.4
+                },
+                "whacs": {
+                    "fid": 1467,
+                    "longitude": 3.78125,
+                    "latitude": 39.40625,
+                    "distance_m": 4810.4
+                }
+            }
+        },
+        "13": {
+            "target": {
+                "longitude": 3.251127,
+                "latitude": 39.132132
+            },
+            "angles": [
+                51.6,
+                229.7
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 219,
+                    "longitude": 3.237,
+                    "latitude": 39.229,
+                    "distance_m": 10818.9
+                },
+                "era5": {
+                    "fid": 33,
+                    "longitude": 3.5,
+                    "latitude": 39.0,
+                    "distance_m": 26049.5
+                },
+                "whacs": {
+                    "fid": 1331,
+                    "longitude": 3.28125,
+                    "latitude": 39.15625,
+                    "distance_m": 3733.6
+                }
+            }
+        },
+        "14": {
+            "target": {
+                "longitude": 2.881601,
+                "latitude": 38.978404
+            },
+            "angles": [
+                81.4,
+                290.4
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 206,
+                    "longitude": 3.0180000000000002,
+                    "latitude": 38.994,
+                    "distance_m": 11939.4
+                },
+                "era5": {
+                    "fid": 32,
+                    "longitude": 3.0,
+                    "latitude": 39.0,
+                    "distance_m": 10530.3
+                },
+                "whacs": {
+                    "fid": 1276,
+                    "longitude": 2.875,
+                    "latitude": 39.0,
+                    "distance_m": 2463.8
+                }
+            }
+        },
+        "15": {
+            "target": {
+                "longitude": 2.472107,
+                "latitude": 39.114018
+            },
+            "angles": [
+                87.8,
+                267.3
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 12,
+                    "longitude": 2.49,
+                    "latitude": 39.229,
+                    "distance_m": 12853.6
+                },
+                "era5": {
+                    "fid": 31,
+                    "longitude": 2.5,
+                    "latitude": 39.0,
+                    "distance_m": 12881.2
+                },
+                "whacs": {
+                    "fid": 1193,
+                    "longitude": 2.53125,
+                    "latitude": 39.15625,
+                    "distance_m": 6935.0
+                }
+            }
+        },
+        "16": {
+            "target": {
+                "longitude": 1.996754,
+                "latitude": 38.940919
+            },
+            "angles": [
+                35.2,
+                210.4
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 1,
+                    "longitude": 2.021,
+                    "latitude": 38.994,
+                    "distance_m": 6254.2
+                },
+                "era5": {
+                    "fid": 30,
+                    "longitude": 2.0,
+                    "latitude": 39.0,
+                    "distance_m": 6562.8
+                },
+                "whacs": {
+                    "fid": 941,
+                    "longitude": 2.03125,
+                    "latitude": 38.90625,
+                    "distance_m": 4873.1
+                }
+            }
+        },
+        "17": {
+            "target": {
+                "longitude": 1.903692,
+                "latitude": 38.637655
+            },
+            "angles": [
+                0.3,
+                192.1
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 511,
+                    "longitude": 1.963,
+                    "latitude": 38.76,
+                    "distance_m": 14524.2
+                },
+                "era5": {
+                    "fid": 18,
+                    "longitude": 2.0,
+                    "latitude": 38.5,
+                    "distance_m": 17428.8
+                },
+                "whacs": {
+                    "fid": 988,
+                    "longitude": 1.90625,
+                    "latitude": 38.65625,
+                    "distance_m": 2075.6
+                }
+            }
+        },
+        "18": {
+            "target": {
+                "longitude": 1.443731,
+                "latitude": 38.390632
+            },
+            "angles": [
+                76.3,
+                279.4
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 340,
+                    "longitude": 1.494,
+                    "latitude": 38.262,
+                    "distance_m": 14937.0
+                },
+                "era5": {
+                    "fid": 17,
+                    "longitude": 1.5,
+                    "latitude": 38.5,
+                    "distance_m": 13094.2
+                },
+                "whacs": {
+                    "fid": 695,
+                    "longitude": 1.40625,
+                    "latitude": 38.40625,
+                    "distance_m": 3704.2
+                }
+            }
+        },
+        "19": {
+            "target": {
+                "longitude": 1.125385,
+                "latitude": 38.547655
+            },
+            "angles": [
+                145.1,
+                337.7
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 338,
+                    "longitude": 1.025,
+                    "latitude": 38.525,
+                    "distance_m": 9106.1
+                },
+                "era5": {
+                    "fid": 16,
+                    "longitude": 1.0,
+                    "latitude": 38.5,
+                    "distance_m": 12146.0
+                },
+                "whacs": {
+                    "fid": 768,
+                    "longitude": 1.125,
+                    "latitude": 38.5625,
+                    "distance_m": 1648.2
+                }
+            }
+        },
+        "20": {
+            "target": {
+                "longitude": 0.868063,
+                "latitude": 38.9009
+            },
+            "angles": [
+                159.9,
+                358.7
+            ],
+            "hindcast": {
+                "codec": {
+                    "fid": 461,
+                    "longitude": 0.762,
+                    "latitude": 38.848,
+                    "distance_m": 10918.4
+                },
+                "era5": {
+                    "fid": 28,
+                    "longitude": 1.0,
+                    "latitude": 39.0,
+                    "distance_m": 15869.5
+                },
+                "whacs": {
+                    "fid": 1972,
+                    "longitude": 0.90625,
+                    "latitude": 38.90625,
+                    "distance_m": 3365.4
+                }
+            }
+        }
+    }
+}
