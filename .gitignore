@@ -243,3 +243,5 @@ deck/_site/
 *.tgz
 *.zip
 *.pdf
+# Tyndall: planning notes kept outside the repo for now (may move to the project folder)
+Tyndall/
