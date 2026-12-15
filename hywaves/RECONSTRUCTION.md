@@ -61,3 +61,14 @@ year.
 - **One site, spectral.** ~12 s of sum per year on one core; a worker pool
   kept between calls would roughly halve it.
 - **GPU.** Untested (the GP jobs then run in the main process).
+- **Seas just outside a goal's sector.** A goal-hour whose direction is
+  outside the goal's `angles` is dropped (`valid_timesteps`: no training
+  there). On a closed ring such seas still reach the coast through their
+  spreading and along the boundary, so the sum falls below an all-goals run
+  and below SWOT (Balearic 09b and 10b, 2026-12-15; `Balearic/tmp/linearity_test.py`:
+  the exact sum of all goals equals the dynamic run, that of the in-sector
+  goals equals the GP sum). SWAN (`Balearic/tmp/linearity_swan.py`) lets in
+  real energy within ~30° past the edge and next to nothing beyond, where
+  SnapWave still lets in a fair share. Candidate: train every goal over its
+  sector plus a margin (~30°). Pending the user's decision; other rings
+  (Samoa) not checked.

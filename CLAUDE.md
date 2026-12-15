@@ -14,7 +14,8 @@ and water level) validate the sum. No wind in the reconstruction.
 | Repo / path | Role |
 | --- | --- |
 | `hywaves/` | One module per command (`start`, `validate` = the case rules, `publish`, `snapshot`, `update`), `common.py`, `cli.py`, the case `template/` (canonical) |
-| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README only) |
+| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README only). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: in progress (01-08 done, 05 extended, 06 next) |
+| `ExploreJapan/` | Not a case: first look at Japan (candidate AoIs, bathymetry sources, NOWPHAS buoys in GLOBES; `explore_japan.py` rebuilds the table and map; Ryukyu checks: gauge exposure, raw WHACS vs gauges 1979-2024) |
 | `GUI/` | Dash results explorer, reads only `{Case}/portal/` |
 | `deck/` | Slide deck (GitHub Pages) built from the `portal/` bundles |
 | `~/BlueMath_tk` | **bluemath_tk**: all generic code (`waves/hywaves/`, `waves/{altimetry,calibration}`, wrappers `wrappers/{snapwave,swan}/` = `_wrapper/_utils/_plots.py`) |
@@ -57,7 +58,7 @@ python -m hywaves snapshot <Case>/ <tag> --note "…"  # portal/ -> portal_<tag>
 python -m hywaves update   <Case>/ [--dry-run]       # case utils/ <- template
 python -m unittest discover -s hywaves/tests -t .    # hywaves tests
 cd Netherlands && PYTHONPATH=. python -m unittest discover -s ../hywaves/tests/case_utils -t ../hywaves/tests/case_utils
-cd ~/BlueMath_tk && python -m unittest tests.waves.test_hywaves tests.waves.test_hywaves_plots tests.waves.test_hywaves_store tests.waves.test_hywaves_depth_cap tests.waves.test_hywaves_resources tests.waves.test_fetch tests.waves.test_altimetry tests.waves.test_calibration tests.core.test_resources tests.core.test_core_metrics
+cd ~/BlueMath_tk && python -m unittest tests.waves.test_hywaves tests.waves.test_hywaves_plots tests.waves.test_hywaves_store tests.waves.test_hywaves_depth_cap tests.waves.test_hywaves_resources tests.waves.test_fetch tests.waves.test_altimetry tests.waves.test_calibration tests.waves.test_globes tests.topo_bathy.test_mesh_domain tests.core.test_resources tests.core.test_core_metrics
 cd GUI && python app.py                              # http://localhost:8050
 ```
 
@@ -107,7 +108,11 @@ cd GUI && python app.py                              # http://localhost:8050
   or ERA5) -> 07b satellite calibration -> 07c CODEC water level (ends 2018) + ERA5 wind ->
   08 dynamic runs (08b storms and maps) -> 09a breaking ceiling check (SnapWave) -> 09b linear sum vs
   dynamic -> 10a buoys -> 10b SWOT -> 11 spectra -> 12 GUI figures. Save cells of 06/09a/09b/10a/10b/12 write the `outputs/` that `publish` bundles.
-  Long chains are case scripts in `<Case>/tmp/run_*.sh` (the case README says which).
+  Long chains are case scripts in `<Case>/tmp/run_*.sh` (the case README says which), launched
+  detached (`setsid nohup <script> > logs/<x>.log 2>&1 < /dev/null &`) so they outlive the agent
+  session. A chain that waits with `pgrep -f "<text>"` must not be launched by a command whose own
+  line contains that text (the launcher stays alive as its parent and the wait never ends): launch
+  with a one-line command, or wait on a PID.
 - Conventions: directions nautical, coming-from, clockwise; goal `angles` = `[left, right]`
   (left may be negative across North); goal ids are string ints. **Metrics reference first**
   (`bluemath_tk.core.metrics`): bias = estimate − reference, R² normalised by the reference,
@@ -115,12 +120,22 @@ cd GUI && python app.py                              # http://localhost:8050
 - Model: `simulations.model` (`snapwave`|`swan`) + `simulations.<model>` (`grid_file`,
   template and cases folders, `slurm`). Each model has its own cases folders; `split.json`
   records the model and artefacts refuse to mix. SWAN: predict `tp` (PCA target), not `"raw"`.
+- **Buoys** (03): look in **GLOBES** first (`/lustre/geocean/DATA/GLOBES/GLOBES1/GLOBES1_ALL`, ~1,700
+  stations of many providers, one text file each: header with position and buoy depth, hourly Hs, Tp,
+  Tm, Dir, Sp, keep flag `FL2`; bulk only; usage terms per header). Station list and reader:
+  `bluemath_tk.waves.globes` (`globes_stations(dir, bbox)`, `read_globes(path)`). Spectra: CDIP (`bluemath_tk.waves.cdip`) or the provider. Check which spreading
+  a buoy gives (peak or whole-band) before comparing it with `spr`.
 - **Output sites** (03, `geometry.output_sites`): isobaths traced on the topobathy blanked
   outside the mesh, mesh nodes in polygons, buoys; each gets `mesh_depth` and `status` (`ok`
   only if inside the mesh and `mesh_depth + bounds.wl[0] >= min_depth`). Saved once in
   `outputs/output_sites_{model}.csv` (`# grid:` header); everything reads its `ok` sites.
   `hs = 0` is a valid zero contribution. `site_filter` removes failing sites per goal
   (`split.json` `removed_sites`).
+- **Training cases** (05): `generate_cases` keeps the cases already built (`cases.csv` +
+  `cases.json` in the metamodel cases folder, `save_cases`): raising `num_samples_per_goal` draws
+  only the samples each goal lacks (appended, folders keep their row numbers), built and run alone
+  (`cases_to_build` / `cases_to_run`); other bounds, steepness or sectors refuse (new folder). Then
+  postprocess every case and refit 06 (`force_retrain=True`).
 - **Metamodel** (`utils/metamodel.py`): inputs `hs, tp, dir, spr, wl` (LHS, steep seas dropped
   by `max_steepness`); predicts absolute nearshore fields. **Sets** (`metamodel.sets`:
   `buoys`, `isobaths`, ...) = PCA + GP per site group on the same cases; every call names its
@@ -174,7 +189,10 @@ cd GUI && python app.py                              # http://localhost:8050
   Mínguez 2011 directional energy fit (sea/swell x 16 sectors), step 2 a `QuantileMapping`
   with a constant offset beyond the goal's tail quantile (`tail_quantile_for`, 5 passes above
   it). Judge it on the deep buoys (07b section 5) and per goal on SWOT KaRIn (07b section 6),
-  never on the IMOS passes. Use quantiles, not bins of observed Hs.
+  never on the IMOS passes. Use quantiles, not bins of observed Hs. Altimeter circle `radius_km`
+  (50 km); `radius_km_by_goal` narrows it for a goal sheltered by an island, where the wide
+  circle takes in a rougher open sea and the fit overshoots (Balearic goal 11, 15 km: SWOT
+  decided); `pairs.json` records the pair settings and `pairs.csv` is rebuilt when they change.
 - *ERA5 partition periods*: Tp / Tm-1,0 per case from hours with one dominant partition.
 - *Depth cap*: Hs <= ceiling(Tp) x depth (ceiling = highest Hs/h of the training cases whose
   boundary Tp is in the band of the summed sea's Tp, `depth_cap.TP_BANDS`; depth = mesh depth
@@ -269,3 +287,40 @@ mean direction and the boundary-mean Tp "peak"; the existing case files were rel
   its boundary is daily means and its Tp a mean period; case README); 11 waits for the CDIP spectra. 10b skips the buoy comparison when no buoy has Hs in the SWOT period
   (`validation.buoys_with_hs`; NewSouthWales has only Collaroy5 there).
 - Chains wait on the whole SLURM queue of the user: one case's SLURM work at a time.
+- **Balearic started (2026-12-13)**, branch `feature/balearic`: one closed ring around the archipelago,
+  sandbar-scale mesh at Cala Millor (20 m, `utils/balearic_mesh.py`), 08 in 2020 (Gloria, `wl=0`).
+  01 merged GEBCO 2025 + GSHHS coastline, EMODnet 2024 (LAT, -0.157 m) and the SOCIB Cala Millor
+  survey of 2023-06-15 (later surveys read 12-17 % shallow below 4 m; case README). bluemesh2d 0.2.1
+  installed `--no-deps` (a plain install upgrades numpy). 02: 170,625 nodes (20 m bay, 50 m band). 03:
+  4 buoys (hs, tp, dir; no spectra; the Puertos del Estado ones from GLOBES 1, `/lustre/geocean/DATA/GLOBES`:
+  PORTUS data plus depths and 2023-2026), Cala Millor polygon `fraction` 0.25, isobaths `smooth_m` 100.
+  04: 20 goals at 30 km (bluemath_tk branch `fix/hywaves-land-crop`: `prepare_case_hindcasts` clips
+  the world land to the box; uncommitted). 2026-12-14 night: `tmp/run_night.sh` (07a, 07b, 07c
+  water level) then `tmp/run_night2.sh` (`set_bounds.py`, 05, 08 in 2020); 06 waits for the user.
+  2026-12-14: 07b failed overnight (no `WHACS_cal` entry yet); re-run with goal 11 at 15 km; 05 submitted
+  (17,580 cases), 06 (`tmp/run_06.sh`, 75 % of the machine) and 08 follow automatically.
+  06 done, MDA 800 for every set; `tmp/run_after06.sh` (reconstruction 2020, 08b-10b, 12; 11 not run).
+  The AWAC's excess under SW/W offshore seas is SnapWave's (SWAN on the same mesh and boundary
+  keeps the bay in the lee, `tmp/swan_test.py`; README Known limit): 10a scores the AWAC per sector.
+  2026-12-15: chain done and published (portal, GUI catalog, deck). The sum sits below the dynamic run and
+  SWOT because `valid_timesteps` drops goal-hours outside the goal's `angles`, which on a closed ring still
+  put energy in (`tmp/linearity_test.py`: exact sum of all goals = dynamic; `tmp/linearity_swan.py`: real
+  within ~30° past the edge, SnapWave artefact beyond). Open (user): a sector margin (~30°) and retrain;
+  other rings (Samoa) may lose the same. Store keys: `_key_wl` (template `metamodel.py`, `wl` 0 = 0.0)
+  is in Balearic only until `hywaves update` (other template work in progress).
+- **DeltaEbro started (2026-12-14)**, same working tree: coast-normal box Altafulla-Alcossebre (laterals
+  are open boundary, NewSouthWales-style), 50 m mesh along the delta front, 08 in 2017 (January storm,
+  CODEC `wl`). 01 done: GEBCO 2025 + GSHHS under EMODnet 2024 (LAT, -0.166 m) under the ICGC
+  topobathymetric model v2r1 (1 m, 2022-2024, delta and both bays). 02 done: land = ICGC (> 0 m)
+  in its footprint, GSHHS south of the Sènia, sea split along the ICGC coastline (closes the Ebro mouth
+  and the La Banya salt pans); 50 m to 10 m depth and 100 m to 15 m around the delta (bays in): 126,908
+  nodes. 03: 4 buoys (GLOBES Tarragona and Costera de Tarragona; ICATMAR ERDDAP Cap de Tortosa and Tarragona, recent
+  only, Tp = `VGTPK_WAVE`), DeltaFront sites `fraction` 0.06. 04: 5 goals >= 40 km off the mainland (user: coastal goals had WHACS
+  at half the altimeter Hs and 07b doubled them, steepness up to 0.24). Mesh helpers for both:
+  `bluemath_tk.topo_bathy.mesh_domain` (`sea_domain`, `cap_size_function`). 2026-12-14: `tmp/run_chain.sh`
+  (07a, 07b, 07c wl, `set_bounds.py`, 05, 08 in 2017; stops before 06; `tmp/guard_bounds.sh`
+  stops it if WHACS_cal storm steepness > 0.1). `calibration.buoy_check` drops buoys without shared hours.
+  2026-12-14 evening: 07a-07c, bounds, 05 (3,155 cases) done; 08 2017 on SLURM; 06 (`tmp/run_06.sh`, 75 %)
+  stopped by the user until Balearic's after-06 chain ends. 06 (631 cases/goal) still improving at MDA 450:
+  2026-12-15 `tmp/run_extend.sh`: 1,600 samples/goal on top of the built cases (+1,955), MDA up to 800,
+  first fit kept in `tmp/06_631cases/`; 06 waits until no python/jupyter/`tmp/run_*.sh` works in Balearic/.

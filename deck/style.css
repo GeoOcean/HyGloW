@@ -10,6 +10,7 @@
   --accent: #2a78d6;
   --accent-soft: #e8f0fc;
   --teal: #1baf7a;
+  --ochre: #b7860b;
   --series-1: #2a78d6; /* HyWaves */
   --series-2: #eb6834;
   --violet: #7a5ad8; /* check & share */
@@ -33,6 +34,7 @@
     --accent: #3987e5;
     --accent-soft: #16243a;
     --teal: #199e70;
+    --ochre: #d4a72c;
     --series-1: #3987e5;
     --series-2: #d95926;
     --violet: #9c82f0;
@@ -51,6 +53,7 @@
   --accent: #3987e5;
   --accent-soft: #16243a;
   --teal: #199e70;
+  --ochre: #d4a72c;
   --series-1: #3987e5;
   --series-2: #d95926;
   --violet: #9c82f0;
@@ -958,7 +961,13 @@ body.mode-short .slide[data-depth="deep"] {
   opacity: 1;
 }
 
-/* Case cards with a figure thumbnail */
+/* Case cards with a figure thumbnail: one column per case (--n-cases, set by deck.js) */
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n-cases, 3), minmax(0, 1fr));
+  gap: 1rem;
+}
+
 .case-card {
   display: flex;
   flex-direction: column;
@@ -970,11 +979,18 @@ body.mode-short .slide[data-depth="deep"] {
   display: block;
   width: 100%;
   height: 24vh;
+  flex-shrink: 0;
   object-fit: cover;
   object-position: center;
   background: #fff;
   cursor: zoom-in;
   border-bottom: 1px solid var(--border);
+}
+
+@media (max-height: 820px) {
+  .case-card img {
+    height: 16vh;
+  }
 }
 
 .case-card .case-body {
@@ -1059,7 +1075,8 @@ body.mode-short .slide[data-depth="deep"] {
   .fig-grid,
   .cols-3,
   .cols-4,
-  .cols-5 {
+  .cols-5,
+  .case-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .wa-stage {
