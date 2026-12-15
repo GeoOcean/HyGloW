@@ -14,7 +14,7 @@ and water level) validate the sum. No wind in the reconstruction.
 | Repo / path | Role |
 | --- | --- |
 | `hywaves/` | One module per command (`start`, `validate` = the case rules, `publish`, `snapshot`, `update`), `common.py`, `cli.py`, the case `template/` (canonical) |
-| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README only). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: published (11 not run, no spectra) |
+| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README + `sketch/`; with HyTC, README). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: published (11 not run, no spectra) |
 | `ExploreJapan/` | Not a case: first look at Japan (candidate AoIs, bathymetry sources, NOWPHAS buoys in GLOBES; `explore_japan.py` rebuilds the table and map; Ryukyu checks: gauge exposure, raw WHACS vs gauges 1979-2024) |
 | `GUI/` | Dash results explorer, reads only `{Case}/portal/` |
 | `deck/` | Slide deck (GitHub Pages) built from the `portal/` bundles |
