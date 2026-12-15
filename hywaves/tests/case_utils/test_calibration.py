@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 import unittest
@@ -24,6 +25,19 @@ class TestCalibrationConfig(unittest.TestCase):
         self.assertEqual(cfg["radius_km"], 30)
         self.assertEqual(cfg["train_fraction"], 0.5)
         self.assertEqual(cfg["min_depth"], cal.DEFAULTS["min_depth"])
+
+    def test_radius_by_goal(self) -> None:
+        """radius_km_by_goal overrides radius_km for its goals only, and enters the pair settings."""
+        with mock.patch.dict(cal.SATELLITE, {"radius_km": 50, "radius_km_by_goal": {"11": 15}}, clear=True):
+            self.assertEqual(cal.goal_radius_km("11"), 15.0)
+            self.assertEqual(cal.goal_radius_km(11), 15.0)
+            self.assertEqual(cal.goal_radius_km("3"), 50.0)
+            with_override = cal.pair_settings()
+        with mock.patch.dict(cal.SATELLITE, {"radius_km": 50}, clear=True):
+            self.assertEqual(cal.goal_radius_km("11"), 50.0)
+            plain = cal.pair_settings()
+        self.assertNotEqual(with_override, plain)
+        self.assertEqual(with_override["radius_km_by_goal"], {"11": 15.0})
 
     def test_calibrated_entry_reuses_hindcast_nodes(self) -> None:
         """A calibrated entry names the goals JSON hindcast of its source."""
@@ -93,12 +107,13 @@ class TestPartitionEnergy(unittest.TestCase):
 
 class TestSatellitePairsCache(unittest.TestCase):
     def test_cache_rebuilt_when_hindcast_is_newer(self) -> None:
-        """pairs.csv is read only while it is newer than the offshore zarr."""
+        """pairs.csv is read only while it is newer than the offshore zarr and its settings hold."""
         with tempfile.TemporaryDirectory() as tmp:
             folder, source = Path(tmp), Path(tmp) / "w.zarr"
             pd.DataFrame({"goal": ["1"], "time": ["2020-01-01"], "sat_hs": [1.0]}).to_csv(
                 folder / "pairs.csv", index=False
             )
+            (folder / "pairs.json").write_text(json.dumps(cal.pair_settings()))
             source.mkdir()
             os.utime(source, (10, 10))
             os.utime(folder / "pairs.csv", (1, 1))  # older than the zarr
@@ -115,6 +130,9 @@ class TestSatellitePairsCache(unittest.TestCase):
                     cal.satellite_pairs("WHACS")
                 os.utime(folder / "pairs.csv", (20, 20))  # now newer
                 self.assertEqual(len(cal.satellite_pairs("WHACS")), 1)
+                with mock.patch.dict(cal.SATELLITE, {"radius_km_by_goal": {"1": 10}}):
+                    with self.assertRaisesRegex(RuntimeError, "rebuild"):  # other settings
+                        cal.satellite_pairs("WHACS")
             finally:
                 for patch in patches:
                     patch.stop()
@@ -152,3 +170,22 @@ class TestQuantileMappingPerGoal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBuoyCheck(unittest.TestCase):
+    def test_buoys_without_shared_hours_are_left_out(self) -> None:
+        time = pd.date_range("2025-01-01", periods=4, freq="h")
+        buoy = xr.DataArray(
+            [[1.0, np.nan], [1.2, np.nan], [np.nan, np.nan], [1.1, np.nan]],
+            coords={"time": time, "sites": ["deep", "recent"]},
+            dims=("time", "sites"),
+        )
+        estimates = {"raw": buoy.fillna(1.0) * 1.1, "cal": buoy.fillna(1.0)}
+        with self.assertLogs("hywaves.calibration", "WARNING"):
+            kept, est = cal._shared_sites(buoy, estimates)
+        self.assertEqual(kept["sites"].values.tolist(), ["deep"])
+        self.assertEqual(sorted(est), ["cal", "raw"])
+        self.assertEqual(est["raw"]["sites"].values.tolist(), ["deep"])
+        metrics = cal.buoy_check_metrics(kept, est)
+        self.assertEqual(metrics["n"].tolist(), [3, 3])
+

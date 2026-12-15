@@ -238,6 +238,7 @@ class TestValidateCase(unittest.TestCase):
             "flags": [1, "2"],
             "close_partitions": "yes",
             "tail_quantile": 0.9,
+            "radius_km_by_goal": {"11": 0},
         }
         self._write_config(config)
         messages = [
@@ -249,6 +250,7 @@ class TestValidateCase(unittest.TestCase):
         self.assertTrue(any("flags" in m for m in messages))
         self.assertTrue(any("close_partitions" in m for m in messages))
         self.assertTrue(any("tail_quantile" in m for m in messages))
+        self.assertTrue(any("radius_km_by_goal" in m for m in messages))
         self.assertFalse(any("data_path" in m for m in messages))  # URLs are not checked
 
     def test_swot_block(self) -> None:

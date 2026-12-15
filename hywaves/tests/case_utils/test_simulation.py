@@ -149,18 +149,51 @@ class TestGenerateCases(unittest.TestCase):
             "bounds": {"hs": [0.05, 8.0], "tp": [2, 15], "spr": [5, 40], "wl": [-1, 1]},
         }
         goals = {"1": {"angles": [-30, 30]}, "2": {"angles": [180, 270]}}
-        with mock.patch.dict(sws.SIMULATIONS, sim):
-            cases = sws.generate_cases(goals)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(sws.SIMULATIONS, sim), mock.patch.object(
+            sws, "cases_dir", return_value=Path(tmp)
+        ):
+            cases, new = sws.generate_cases(goals)
         self.assertEqual(
             list(cases.columns),
             ["goal", "active_node", "hs", "tp", "dir", "spr", "wl"],
         )
+        self.assertEqual(new, list(range(len(cases))))
         steepness = cases["hs"] / (9.81 * cases["tp"] ** 2 / (2 * np.pi))
         self.assertLessEqual(float(steepness.max()), 0.05)
         per_goal = cases.groupby("goal").size()
         self.assertTrue(((per_goal > 50) & (per_goal < 200)).all())
-        g2 = cases[cases["goal"] == "2"]
+        g2 = cases[cases["goal"] == 2]
         self.assertTrue(g2["dir"].between(180, 270).all())
+        self.assertTrue((g2["active_node"] == 2).all())
+
+    def test_more_samples_extend_the_built_cases(self) -> None:
+        """Built cases keep their rows; only the samples each goal lacks are added."""
+        sim = {
+            "model": "snapwave",
+            "num_samples_per_goal": 100,
+            "max_steepness": 0.05,
+            "bounds": {"hs": [0.05, 8.0], "tp": [2, 15], "spr": [5, 40], "wl": [-1, 1]},
+        }
+        goals = {"1": {"angles": [-30, 30]}, "2": {"angles": [180, 270]}}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(sws.SIMULATIONS, sim), mock.patch.object(
+            sws, "cases_dir", return_value=Path(tmp)
+        ):
+            first, _ = sws.generate_cases(goals)
+            first["save_map"] = False
+            sws.save_cases(first, goals)
+            sws.SIMULATIONS["num_samples_per_goal"] = 160
+            cases, new = sws.generate_cases(goals)
+            pd.testing.assert_frame_equal(cases.iloc[: len(first)], first, check_dtype=False)
+            self.assertEqual(new, list(range(len(first), len(cases))))
+            added = cases.loc[new].groupby("goal").size()
+            self.assertTrue(((added > 20) & (added < 60)).all())
+            sws.SIMULATIONS["num_samples_per_goal"] = 100
+            sws.save_cases(first, goals)
+            _, none_new = sws.generate_cases(goals)
+            self.assertEqual(none_new, [])
+            sws.SIMULATIONS["max_steepness"] = 0.06
+            with self.assertRaises(ValueError):
+                sws.generate_cases(goals)
 
     def test_snapwave_spread_limit(self) -> None:
         """SnapWave cannot take spreads above MAX_SPREAD (its spreading inverts)."""
