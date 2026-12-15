@@ -579,7 +579,8 @@ def buoy_check(
     -------
     buoy, estimates
         Hs on ``(time, sites)``; ``{offshore_name: ..., entry["name"]: ...}``
-        on the buoy hours.
+        on the buoy hours. Buoys with no hour in common with the hindcast are
+        left out (logged).
     """
     buoy = val.load_buoy_observations(period, sites["site"], variables=["hs"])["hs"]
     rows = sites.set_index("site").loc[buoy["sites"].values]
@@ -591,7 +592,23 @@ def buoy_check(
         hs = ds["hs"].sel(goal=rows["goal"].to_numpy()).rename(goal="sites")
         hs = hs.assign_coords(sites=rows.index.to_numpy()).drop_vars("seapoint", errors="ignore")
         estimates[name] = hs.reindex(time=buoy["time"]).transpose("time", "sites").load()
-    return buoy, estimates
+    return _shared_sites(buoy, estimates)
+
+
+def _shared_sites(
+    buoy: xr.DataArray, estimates: dict[str, xr.DataArray]
+) -> tuple[xr.DataArray, dict[str, xr.DataArray]]:
+    """Keep the sites where the buoy and every estimate share at least one hour."""
+    ok = buoy.notnull()
+    for hs in estimates.values():
+        ok = ok & hs.notnull()
+    shared = ok.any("time").values
+    if not shared.all():
+        logger.warning(
+            "buoys with no hour in common with the hindcast, left out: %s",
+            ", ".join(map(str, buoy["sites"].values[~shared])),
+        )
+    return buoy.isel(sites=shared), {k: v.isel(sites=shared) for k, v in estimates.items()}
 
 
 def buoy_check_metrics(

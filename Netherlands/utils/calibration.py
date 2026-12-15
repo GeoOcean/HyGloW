@@ -13,8 +13,11 @@ direction sector). This module is the case layer, driven by the
   ``close_partitions`` is false; every step below reads it, so the calibrated
   hindcast is closed (or not) accordingly;
 - :func:`satellite_pairs` — altimeter passes within ``radius_km`` of each
-  goal node (deeper than ``min_depth``), one median Hs per pass, with the
-  hindcast at the pass time (``outputs/calibration/{offshore}/pairs.csv``);
+  goal node (``radius_km_by_goal`` overrides it per goal, e.g. a goal sheltered
+  by an island, where a wide circle takes in passes over a rougher open sea),
+  deeper than ``min_depth``, one median Hs per pass, with the hindcast at the
+  pass time (``outputs/calibration/{offshore}/pairs.csv``, rebuilt when the
+  pair settings change);
 - :func:`fit_calibration` — one :class:`CalVal` per goal, fitted on
   ``train_fraction`` of the passes and validated on the rest
   (``calval_goal_XX.pkl``, ``coefficients.csv``, ``metrics.csv``);
@@ -69,6 +72,7 @@ logger = logging.getLogger("hywaves.calibration")
 DEFAULTS: dict[str, Any] = {
     "name": "altimeter",
     "radius_km": 50.0,
+    "radius_km_by_goal": {},
     "min_depth": 15.0,
     "flags": [1, 2],
     "max_time_diff": "30min",
@@ -88,6 +92,25 @@ DEFAULTS: dict[str, Any] = {
 def config() -> dict[str, Any]:
     """The ``satellite`` block over :data:`DEFAULTS`."""
     return {**DEFAULTS, **SATELLITE}
+
+
+#: Settings that change the pairs (``pairs.json`` records them next to ``pairs.csv``).
+PAIR_KEYS = ("name", "radius_km", "radius_km_by_goal", "min_depth", "flags", "max_gap", "min_points", "max_time_diff")
+
+
+def pair_settings() -> dict[str, Any]:
+    """The :data:`PAIR_KEYS` of :func:`config` (goal ids as strings)."""
+    cfg = config()
+    settings = {key: cfg[key] for key in PAIR_KEYS}
+    settings["radius_km_by_goal"] = {str(g): float(r) for g, r in cfg["radius_km_by_goal"].items()}
+    return settings
+
+
+def goal_radius_km(goal: str | int) -> float:
+    """Altimeter radius around *goal*'s node: ``radius_km_by_goal`` or ``radius_km``."""
+    cfg = config()
+    by_goal = {str(g): r for g, r in cfg["radius_km_by_goal"].items()}
+    return float(by_goal.get(str(goal), cfg["radius_km"]))
 
 
 def calibration_dir(offshore_name: str) -> Path:
@@ -191,7 +214,8 @@ def satellite_pairs(
         Goal ids (default all).
     refresh
         Recompute instead of reading ``pairs.csv`` (also recomputed when the
-        offshore zarr is newer than it).
+        offshore zarr is newer than it or the pair settings, ``pairs.json``,
+        changed).
 
     Returns
     -------
@@ -203,9 +227,11 @@ def satellite_pairs(
     """
     cfg = config()
     path = calibration_dir(offshore_name) / "pairs.csv"
+    settings_path = path.with_suffix(".json")
     wanted = [str(g) for g in goals] if goals is not None else None
     source = resolve(get_offshore_wave(offshore_name)["data_path"])
-    if path.exists() and not refresh and path.stat().st_mtime > source.stat().st_mtime:
+    same_settings = settings_path.exists() and json.loads(settings_path.read_text()) == pair_settings()
+    if path.exists() and same_settings and not refresh and path.stat().st_mtime > source.stat().st_mtime:
         pairs = pd.read_csv(path, parse_dates=["time"], dtype={"goal": str})
         return pairs if wanted is None else pairs[pairs["goal"].isin(wanted)]
 
@@ -220,7 +246,7 @@ def satellite_pairs(
             altimeter,
             node["lon"],
             node["lat"],
-            radius_km=float(cfg["radius_km"]),
+            radius_km=goal_radius_km(gid),
             flags=tuple(cfg["flags"]),
             min_depth=cfg["min_depth"],
         )
@@ -240,6 +266,7 @@ def satellite_pairs(
     out = out[["goal", *[c for c in out.columns if c != "goal"]]]
     if wanted is None:
         out.to_csv(path, index=False)
+        settings_path.write_text(json.dumps(pair_settings(), indent=1))
     return out
 
 
@@ -481,6 +508,7 @@ def write_calibrated_hindcast(
                 "partition_energy_share": ds.attrs.get("partition_energy_share"),
                 "tail_quantile": {g: m.tail_quantile for g, m in mappings.items()},
                 "radius_km": cfg["radius_km"],
+                "radius_km_by_goal": pair_settings()["radius_km_by_goal"],
                 "min_depth": cfg["min_depth"],
                 "train_fraction": cfg["train_fraction"],
             }
@@ -551,7 +579,8 @@ def buoy_check(
     -------
     buoy, estimates
         Hs on ``(time, sites)``; ``{offshore_name: ..., entry["name"]: ...}``
-        on the buoy hours.
+        on the buoy hours. Buoys with no hour in common with the hindcast are
+        left out (logged).
     """
     buoy = val.load_buoy_observations(period, sites["site"], variables=["hs"])["hs"]
     rows = sites.set_index("site").loc[buoy["sites"].values]
@@ -563,7 +592,23 @@ def buoy_check(
         hs = ds["hs"].sel(goal=rows["goal"].to_numpy()).rename(goal="sites")
         hs = hs.assign_coords(sites=rows.index.to_numpy()).drop_vars("seapoint", errors="ignore")
         estimates[name] = hs.reindex(time=buoy["time"]).transpose("time", "sites").load()
-    return buoy, estimates
+    return _shared_sites(buoy, estimates)
+
+
+def _shared_sites(
+    buoy: xr.DataArray, estimates: dict[str, xr.DataArray]
+) -> tuple[xr.DataArray, dict[str, xr.DataArray]]:
+    """Keep the sites where the buoy and every estimate share at least one hour."""
+    ok = buoy.notnull()
+    for hs in estimates.values():
+        ok = ok & hs.notnull()
+    shared = ok.any("time").values
+    if not shared.all():
+        logger.warning(
+            "buoys with no hour in common with the hindcast, left out: %s",
+            ", ".join(map(str, buoy["sites"].values[~shared])),
+        )
+    return buoy.isel(sites=shared), {k: v.isel(sites=shared) for k, v in estimates.items()}
 
 
 def buoy_check_metrics(
