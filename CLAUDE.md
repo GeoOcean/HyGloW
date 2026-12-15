@@ -14,7 +14,7 @@ and water level) validate the sum. No wind in the reconstruction.
 | Repo / path | Role |
 | --- | --- |
 | `hywaves/` | One module per command (`start`, `validate` = the case rules, `publish`, `snapshot`, `update`), `common.py`, `cli.py`, the case `template/` (canonical) |
-| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README only). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: in progress (01-08 done, 05 extended, 06 next) |
+| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README only). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: published (11 not run, no spectra) |
 | `ExploreJapan/` | Not a case: first look at Japan (candidate AoIs, bathymetry sources, NOWPHAS buoys in GLOBES; `explore_japan.py` rebuilds the table and map; Ryukyu checks: gauge exposure, raw WHACS vs gauges 1979-2024) |
 | `GUI/` | Dash results explorer, reads only `{Case}/portal/` |
 | `deck/` | Slide deck (GitHub Pages) built from the `portal/` bundles |
@@ -323,4 +323,7 @@ mean direction and the boundary-mean Tp "peak"; the existing case files were rel
   2026-12-14 evening: 07a-07c, bounds, 05 (3,155 cases) done; 08 2017 on SLURM; 06 (`tmp/run_06.sh`, 75 %)
   stopped by the user until Balearic's after-06 chain ends. 06 (631 cases/goal) still improving at MDA 450:
   2026-12-15 `tmp/run_extend.sh`: 1,600 samples/goal on top of the built cases (+1,955), MDA up to 800,
-  first fit kept in `tmp/06_631cases/`; 06 waits until no python/jupyter/`tmp/run_*.sh` works in Balearic/.
+  first fit kept in `tmp/06_631cases/`. 06 done, MDA 800 for every set; `tmp/run_after06.sh` (reconstruction 2017,
+  08b-10b, 12, publish; 10a 1992-2018 CODEC and 2019-2026 `wl=0`; 12 on Costera de Tarragona). Open: at the deep
+  Tarragona buoy in 2017 the sum exceeds the dynamic run (which follows the buoy) under E-SE seas, and misses the
+  NW offshore-wind sea (no wind in the reconstruction).
