@@ -1,0 +1,616 @@
+{
+ "hywaves_version": "0.19.0",
+ "bluemath_tk": {
+  "version": "1.3.dev49",
+  "commit": "faea1d8651b0ca85be56e672d106c8a07ec13946",
+  "branch": "fix/hywaves-land-crop",
+  "dirty": true
+ },
+ "case": "Balearic",
+ "model": "snapwave",
+ "published_at": "2026-12-15T12:49:47+00:00",
+ "max_image_px": 2400,
+ "book": true,
+ "book_url": "/case-book/balearic@snapwave",
+ "skipped": {},
+ "files": {
+  "aoi.geojson": {
+   "size": 1576,
+   "sha256": "f28045816114fc75e910827cb73950f5e4cc6100259253c13d16310923c608b4"
+  },
+  "buoy_validation/figures/buoy_CalaMillor_AWAC.png": {
+   "size": 429721,
+   "sha256": "3f3198f126ae1e53f0232dd1b0260d8c44d3b249da8451912ca150b2ad31e585"
+  },
+  "buoy_validation/figures/buoy_Capdepera.png": {
+   "size": 599264,
+   "sha256": "239ba203fca192dcdf64c3fee56b3b01a17dfd9944d96f09e62e87aab3f3a47b"
+  },
+  "buoy_validation/figures/buoy_Dragonera.png": {
+   "size": 514923,
+   "sha256": "cec83fa8bcc824f6324cf87b81fb4eade61142986b3aae5660a46aea3fc18bef"
+  },
+  "buoy_validation/figures/buoy_Mahon.png": {
+   "size": 475543,
+   "sha256": "a7bf030bb8dd89257f48717b187268b825700d3cb88d0abe43b67cb63af8d2bf"
+  },
+  "buoy_validation/onshore_summary_2011-01-01-2018-12-31.csv": {
+   "size": 9198,
+   "sha256": "a2d8d2b5561ad7a949d962cc34ca1f97f73a1b8b16795b201afebe10920eeb66"
+  },
+  "buoy_validation/onshore_summary_2019-01-01-2026-01-31.csv": {
+   "size": 6918,
+   "sha256": "317f23bd0ba8f951cd26ff7ab1da57b6a9581e2d2d00c7b7f7af6fcbab86eba8"
+  },
+  "case.json": {
+   "size": 7718,
+   "sha256": "364cb5385aee861f1b08faf22ac72f2e19b89451114c6a4e4da4596779af5928"
+  },
+  "depth_cap/band_ceiling_summary.csv": {
+   "size": 1628,
+   "sha256": "13caabb5bab0c36041741404ca9d19cef92f23dff5ebf58fdeff7461d321f6f8"
+  },
+  "goals.json": {
+   "size": 17263,
+   "sha256": "ad6471b19868ee4f06c7b97ca978a06a6d2d5b5e8cbc89497eea48e5993cf4ca"
+  },
+  "gui_figures/fig01_domain.png": {
+   "size": 1482290,
+   "sha256": "294939707977eda7ebd59083fb5a9bd2cc9a43259ee8cfee720817f11d0d905f"
+  },
+  "gui_figures/fig02_map_comparison.png": {
+   "size": 1462350,
+   "sha256": "544528334d5050c408d0aa55ac3b25ff33c96d5fcf80e2190a2db58b68a10ec0"
+  },
+  "gui_figures/fig03_metamodel.png": {
+   "size": 1253992,
+   "sha256": "c6d90dc01cc0d14930f0eda26cf40c75b03492b34243922178c7bb73d6c3d689"
+  },
+  "gui_figures/fig04_spectra_reconstruction.png": {
+   "size": 1346090,
+   "sha256": "b42ae3e6aa538bc6c1a1204afc84b742a03ad815441b88adcca917995c39aec6"
+  },
+  "isobaths.json": {
+   "size": 28745,
+   "sha256": "17f4d9c5fd423c42b2930814f2476cfdfd1578f8ccfbbfccd5dfcf6bde81d8a6"
+  },
+  "metamodel_validation/linear_summation_buoys_2020.csv": {
+   "size": 2806,
+   "sha256": "07fe06da0e2be2ec2f04f033899fe91ec389fc45e4736c8d648092dde4870152"
+  },
+  "metamodel_validation/linear_summation_calamillor_2020.csv": {
+   "size": 848,
+   "sha256": "f7f3f6739ccccc0ba58f5366e0aa1e427feacc673d0cdd234519d3b4d9de9079"
+  },
+  "metamodel_validation/linear_summation_isobaths_2020.csv": {
+   "size": 2783,
+   "sha256": "7eaaed811df0a887e12efb18611107fb8b2cced786c5be8df98b85382553f591"
+  },
+  "observations.json": {
+   "size": 1805,
+   "sha256": "50a9d97700cbdc89aee5c1dd1506d09a9922395a04a06b65cbba8189e88ac626"
+  },
+  "output_sites.json": {
+   "size": 214635,
+   "sha256": "4ecd69dc75ea542254d506f4ce5bfdceffb078b929ce350300791acb12623b1d"
+  },
+  "swot_validation/buoys/buoy_metrics.csv": {
+   "size": 2598,
+   "sha256": "026ab0ac6fe71746ac99571b9bd4233a567c373628f19bc16a6e673ed1c17186"
+  },
+  "swot_validation/buoys/metrics_cells.csv": {
+   "size": 2412,
+   "sha256": "29743160b7a91a275f2b72189226cff23f8b9a4452f3e727ec6bc269d8345d34"
+  },
+  "swot_validation/buoys/metrics_groups.csv": {
+   "size": 5406,
+   "sha256": "d6abe883ccf9ef87357fb0a815e92b04be7d79c761e90bc26d1feb1d94a71665"
+  },
+  "swot_validation/cells.csv": {
+   "size": 80387,
+   "sha256": "1d7dd707bc4ca9d6242334dce04a5fe4e56b6374aeb5cb7cce3e67bcaa7709be"
+  },
+  "swot_validation/cells.geojson": {
+   "size": 406453,
+   "sha256": "42b3a7179a7ba34299513fc04b36991d8d4270a6ff5fbd59b2ad2aa246467bfe"
+  },
+  "swot_validation/isobaths/metrics_cells.csv": {
+   "size": 205708,
+   "sha256": "b698ba2c849a9a04ae1541933ed47cca82f65fd819180b0c9fbd9a9f50a0a486"
+  },
+  "swot_validation/isobaths/metrics_groups.csv": {
+   "size": 25308,
+   "sha256": "e81a170014588aa08676290ec27be4b6df845cb23b4fdc5bfd45dd7ae122322d"
+  },
+  "swot_validation/settings.json": {
+   "size": 609,
+   "sha256": "2e67aa54bc3ffa52471559499ef906e89aaa060dbc36aa420360affa0ce8e28f"
+  },
+  "validation_metrics.csv": {
+   "size": 794928,
+   "sha256": "21976452337d8d7133adbcf4d77c4180152671c7924b4815cb12df03987cc35e"
+  }
+ },
+ "sources": {
+  "Balearic.json": {
+   "size": 7718,
+   "mtime_ns": 1797264420000000000,
+   "sha256": "364cb5385aee861f1b08faf22ac72f2e19b89451114c6a4e4da4596779af5928"
+  },
+  "inputs/Goals/Balearic_Goals.json": {
+   "size": 17263,
+   "mtime_ns": 1797202876000000000,
+   "sha256": "ad6471b19868ee4f06c7b97ca978a06a6d2d5b5e8cbc89497eea48e5993cf4ca"
+  },
+  "inputs/Observations/Balearic_observations.json": {
+   "size": 1805,
+   "mtime_ns": 1797203845000000000,
+   "sha256": "50a9d97700cbdc89aee5c1dd1506d09a9922395a04a06b65cbba8189e88ac626"
+  },
+  "inputs/AoI_Polygons/Balearic_AoI.shp": {
+   "size": 1388,
+   "mtime_ns": 1797198280000000000,
+   "sha256": "50498b1e014db0d341c975bc0626501a60123b1ed0516187e441c52b40900cc1"
+  },
+  "inputs/AoI_Polygons/Balearic_AoI.shx": {
+   "size": 108,
+   "mtime_ns": 1797198280000000000,
+   "sha256": "a665d9c4736f89ea758818bd028b463c52f6b0310f9a6ed8d880ef674e352348"
+  },
+  "inputs/AoI_Polygons/Balearic_AoI.dbf": {
+   "size": 147,
+   "mtime_ns": 1797198280000000000,
+   "sha256": "8b3c84b1eb8b8110915aca41b44bef900d681c71d7d5f6cb92266ff4bc21e068"
+  },
+  "inputs/AoI_Polygons/Balearic_AoI.prj": {
+   "size": 145,
+   "mtime_ns": 1797198280000000000,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+  },
+  "inputs/Bathymetry/Balearic_topobathy_1s.tiff": {
+   "size": 259599580,
+   "mtime_ns": 1797199344000000000,
+   "sha256": "79f00b3035b06589509119ea752b2e72223574cb4507ede2ded5971161d6ad21"
+  },
+  "inputs/GRID/Balearic_mesh.nc": {
+   "size": 49148778,
+   "mtime_ns": 1797201103000000000,
+   "sha256": "80f5a5f8317942d6858bc6c245fbc98e60efcc710248ea80250221b6e86cc95d"
+  },
+  "outputs/output_sites_snapwave.csv": {
+   "size": 640628,
+   "mtime_ns": 1797203944000000000,
+   "sha256": "0fc4abb127eb7999fe4d3a8620e39dcbe8d2e352940a068322d1534498002dd0"
+  },
+  "outputs/goal_01/buoys/validation_metrics.csv": {
+   "size": 17671,
+   "mtime_ns": 1797268577000000000,
+   "sha256": "017c497785f38c3f5055716c1ec7f1c98b3a2faf6ac62b43d4cc18ac05b0f6b4"
+  },
+  "outputs/goal_01/calamillor/validation_metrics.csv": {
+   "size": 4788,
+   "mtime_ns": 1797268620000000000,
+   "sha256": "fda421d6de7c602b509d04510731d1fe671953adf69ffbe9895463a82ae9fcd1"
+  },
+  "outputs/goal_01/isobaths/validation_metrics.csv": {
+   "size": 17144,
+   "mtime_ns": 1797268610000000000,
+   "sha256": "ddb0e4d3bdb5e7a20f2619a93062368243efd69e41817543da1f7f6ea836fe99"
+  },
+  "outputs/goal_02/buoys/validation_metrics.csv": {
+   "size": 17673,
+   "mtime_ns": 1797268624000000000,
+   "sha256": "42e9b487a890a443a175e52e11b63f463233a7fe9b01c0827aaae2e742eb95b1"
+  },
+  "outputs/goal_02/calamillor/validation_metrics.csv": {
+   "size": 4782,
+   "mtime_ns": 1797268674000000000,
+   "sha256": "867230745e1e4fb0648d9af57d667ccdd636c19937d005489f6080489d032b28"
+  },
+  "outputs/goal_02/isobaths/validation_metrics.csv": {
+   "size": 17169,
+   "mtime_ns": 1797268663000000000,
+   "sha256": "02f518c01085fc268d4cc526083862bb933256e57c3459c0d7abe5d1becbb428"
+  },
+  "outputs/goal_03/buoys/validation_metrics.csv": {
+   "size": 17751,
+   "mtime_ns": 1797268678000000000,
+   "sha256": "3342b5766823d895af48841084c1e8a78d55f2984dba96159971df44e78f2dec"
+  },
+  "outputs/goal_03/calamillor/validation_metrics.csv": {
+   "size": 4778,
+   "mtime_ns": 1797268726000000000,
+   "sha256": "8f1ae1e97240b291c987ae2a4dd015a9a4c5834384f859276b45e7ebafd7c470"
+  },
+  "outputs/goal_03/isobaths/validation_metrics.csv": {
+   "size": 17157,
+   "mtime_ns": 1797268716000000000,
+   "sha256": "8556989593b0992d58dc0f30ed073bd546adb837c1e59f78a9f5981e5bd49024"
+  },
+  "outputs/goal_04/buoys/validation_metrics.csv": {
+   "size": 17684,
+   "mtime_ns": 1797268730000000000,
+   "sha256": "47dda59861206231d1fdefc81f45478d0ff460dde1c1bcd17332e080c7ad2d6f"
+  },
+  "outputs/goal_04/calamillor/validation_metrics.csv": {
+   "size": 4800,
+   "mtime_ns": 1797268782000000000,
+   "sha256": "515c7b8100a902740baebfb882cbca8709e5df20bfd9b4168964bf558d8b3439"
+  },
+  "outputs/goal_04/isobaths/validation_metrics.csv": {
+   "size": 17177,
+   "mtime_ns": 1797268769000000000,
+   "sha256": "3389e08d909af49e13bae436a2b92049520672a75bce587730a126564a3e54f7"
+  },
+  "outputs/goal_05/buoys/validation_metrics.csv": {
+   "size": 17672,
+   "mtime_ns": 1797268786000000000,
+   "sha256": "dddb42032d7dfe88540c5d1295ec1f4dff47429af01eb8305a6a8ba5ed8d776b"
+  },
+  "outputs/goal_05/calamillor/validation_metrics.csv": {
+   "size": 4767,
+   "mtime_ns": 1797268843000000000,
+   "sha256": "c2f88cb7657ac56737ec84375a92292847902887a962cd39cfac2a7d9508a80d"
+  },
+  "outputs/goal_05/isobaths/validation_metrics.csv": {
+   "size": 17142,
+   "mtime_ns": 1797268833000000000,
+   "sha256": "0d114ddee0d0138d9802cdcca75dad55861af9c38f9c971b3957ab5669924ae3"
+  },
+  "outputs/goal_06/buoys/validation_metrics.csv": {
+   "size": 17723,
+   "mtime_ns": 1797268847000000000,
+   "sha256": "d9468506e16585f4d9d062865aa4c85d687d6ba5fd5f39caea7dde765fc0b621"
+  },
+  "outputs/goal_06/calamillor/validation_metrics.csv": {
+   "size": 4743,
+   "mtime_ns": 1797268896000000000,
+   "sha256": "8694d62aa26668b1625d381b88182393881827861fc5b298aba324fa3cbdd571"
+  },
+  "outputs/goal_06/isobaths/validation_metrics.csv": {
+   "size": 17149,
+   "mtime_ns": 1797268884000000000,
+   "sha256": "ee619f70aaeefdfd074ff18fa28e2f2175be4128e4ecbca87f06043313bc4eba"
+  },
+  "outputs/goal_07/buoys/validation_metrics.csv": {
+   "size": 17711,
+   "mtime_ns": 1797268899000000000,
+   "sha256": "4c0ace68aa65b36c49fe6c443e69bb3c853b5a89bfd71c2ac72fea9e85d174af"
+  },
+  "outputs/goal_07/calamillor/validation_metrics.csv": {
+   "size": 4734,
+   "mtime_ns": 1797268937000000000,
+   "sha256": "256dda06fac1f5b468a02c0ddc92bfe97bf03c00b762abf3da2f40f1f1ac7cda"
+  },
+  "outputs/goal_07/isobaths/validation_metrics.csv": {
+   "size": 17177,
+   "mtime_ns": 1797268929000000000,
+   "sha256": "6a941b525b6577922c7a331283d9dd2bd54d62976958956473d24b3ba337304c"
+  },
+  "outputs/goal_08/buoys/validation_metrics.csv": {
+   "size": 17661,
+   "mtime_ns": 1797268941000000000,
+   "sha256": "1d3d437c9195997c6f7deb2db83420c804400b1d0617db2e4e2d6b49aa262740"
+  },
+  "outputs/goal_08/calamillor/validation_metrics.csv": {
+   "size": 4783,
+   "mtime_ns": 1797268978000000000,
+   "sha256": "a0bd3165bb49bc29b27c142d102961b13c08d393579f1758b5b4f21481611356"
+  },
+  "outputs/goal_08/isobaths/validation_metrics.csv": {
+   "size": 17197,
+   "mtime_ns": 1797268971000000000,
+   "sha256": "1dbea37b0f2dff406c01843119bb7f057b3bc07ffef16b162cd4dd9ef70406e7"
+  },
+  "outputs/goal_09/buoys/validation_metrics.csv": {
+   "size": 17760,
+   "mtime_ns": 1797268982000000000,
+   "sha256": "86d8342eed05f41779342f2dcd0b138a33724b170e8716b4f5ea2ea655e55113"
+  },
+  "outputs/goal_09/calamillor/validation_metrics.csv": {
+   "size": 4786,
+   "mtime_ns": 1797269017000000000,
+   "sha256": "c1cd8fd42aa9591fad75077dcde7a2f3d9fc766e12230e404e274dc5cc44745c"
+  },
+  "outputs/goal_09/isobaths/validation_metrics.csv": {
+   "size": 17186,
+   "mtime_ns": 1797269010000000000,
+   "sha256": "edbfa5f3d2fbcd2636d491d175aa5642ca7b9cb35ff684d615130ff5799940ee"
+  },
+  "outputs/goal_10/buoys/validation_metrics.csv": {
+   "size": 17852,
+   "mtime_ns": 1797269021000000000,
+   "sha256": "ef8ac4b628c16b8486d2afea1b2d9a7c8d7b8fd5885678854579b69fbde1f1ec"
+  },
+  "outputs/goal_10/calamillor/validation_metrics.csv": {
+   "size": 4816,
+   "mtime_ns": 1797269057000000000,
+   "sha256": "1b058b9582e858708c8e1b3103320afeb6e10a0b6333445f139b551bda18a5fb"
+  },
+  "outputs/goal_10/isobaths/validation_metrics.csv": {
+   "size": 17272,
+   "mtime_ns": 1797269049000000000,
+   "sha256": "4cd94d7b0fe6999b9bb62e7a12f0821c1f409be9c2739c1e71d60e497d8c9f5f"
+  },
+  "outputs/goal_11/buoys/validation_metrics.csv": {
+   "size": 17832,
+   "mtime_ns": 1797269060000000000,
+   "sha256": "ef011f68e78a4eee7d2ade0fa38c66aa8ea43112084441022ea32ede0994df67"
+  },
+  "outputs/goal_11/calamillor/validation_metrics.csv": {
+   "size": 4773,
+   "mtime_ns": 1797269096000000000,
+   "sha256": "d865d30009a5d6a30882fef15949d486f1976962ab6293af127f4933a28820ec"
+  },
+  "outputs/goal_11/isobaths/validation_metrics.csv": {
+   "size": 17296,
+   "mtime_ns": 1797269089000000000,
+   "sha256": "e0d8fe4ca4f5c50c0b6c5d45119e3a62a50d50ed76a5e954504efcf85840595e"
+  },
+  "outputs/goal_12/buoys/validation_metrics.csv": {
+   "size": 17823,
+   "mtime_ns": 1797269099000000000,
+   "sha256": "0f81fe3593af0c279690ef1fb45ea0e632f7279166fa3f85835c68816de67c98"
+  },
+  "outputs/goal_12/calamillor/validation_metrics.csv": {
+   "size": 4798,
+   "mtime_ns": 1797269139000000000,
+   "sha256": "49d77c713ff9e43243e18f34d5077ebae815aa9c3a2f1ce8868a94ec9d747f46"
+  },
+  "outputs/goal_12/isobaths/validation_metrics.csv": {
+   "size": 17275,
+   "mtime_ns": 1797269130000000000,
+   "sha256": "fc6a727c6ecd6591f14dc92beadff8d3427bec07050dc2bc2e16c7dcc1f179f1"
+  },
+  "outputs/goal_13/buoys/validation_metrics.csv": {
+   "size": 17827,
+   "mtime_ns": 1797269142000000000,
+   "sha256": "b1b34ad8d9ad2a92f71e1bcc3a6001f7acc4616c81bcfc7d749bed1e7ca633c4"
+  },
+  "outputs/goal_13/calamillor/validation_metrics.csv": {
+   "size": 4789,
+   "mtime_ns": 1797269191000000000,
+   "sha256": "cd0ea8e323edadb384b3a222d7a07159c59be577432283d3245a717e990ae02e"
+  },
+  "outputs/goal_13/isobaths/validation_metrics.csv": {
+   "size": 17303,
+   "mtime_ns": 1797269183000000000,
+   "sha256": "0cc9555200f16b77191d5ea197baa11402000bcf80342418de4100959ad20235"
+  },
+  "outputs/goal_14/buoys/validation_metrics.csv": {
+   "size": 17814,
+   "mtime_ns": 1797269195000000000,
+   "sha256": "3ae94fecfa4fdd183e2e2b90b166dc9ec398f48f52a15662d2eae1cfe01cf3a8"
+  },
+  "outputs/goal_14/calamillor/validation_metrics.csv": {
+   "size": 4794,
+   "mtime_ns": 1797269240000000000,
+   "sha256": "d1572bf858ec9e7fb2a368f1896c33a6db9b755916a9c7b0879d9a31c4331685"
+  },
+  "outputs/goal_14/isobaths/validation_metrics.csv": {
+   "size": 17288,
+   "mtime_ns": 1797269231000000000,
+   "sha256": "e5c78adc8bb3e77896515e651e1a692adf59f0c43d02b9b7b4e5991220600c6b"
+  },
+  "outputs/goal_15/buoys/validation_metrics.csv": {
+   "size": 17789,
+   "mtime_ns": 1797269244000000000,
+   "sha256": "6ac9364240b9335788a196934d53ad16d5e71cbec6ec5d237b52806ba35de99f"
+  },
+  "outputs/goal_15/calamillor/validation_metrics.csv": {
+   "size": 4809,
+   "mtime_ns": 1797269291000000000,
+   "sha256": "9b6ef2e3d46c2d9c00b660154d782de6b10d8b19d326ef9df201ae465a9462b8"
+  },
+  "outputs/goal_15/isobaths/validation_metrics.csv": {
+   "size": 17275,
+   "mtime_ns": 1797269281000000000,
+   "sha256": "e0d17fc04cb5ced08503bed7b268633ddf5251d1afd4ec650f452fe0a619c12e"
+  },
+  "outputs/goal_16/buoys/validation_metrics.csv": {
+   "size": 17962,
+   "mtime_ns": 1797269295000000000,
+   "sha256": "4e13c0fed4365d3371eacd77aa81141a54289df9e0af70705467e3627c170c54"
+  },
+  "outputs/goal_16/calamillor/validation_metrics.csv": {
+   "size": 4883,
+   "mtime_ns": 1797269344000000000,
+   "sha256": "00ef206baba869a1043751d28c020f1d8dc93c125eadb12fd9c356dd2365357d"
+  },
+  "outputs/goal_16/isobaths/validation_metrics.csv": {
+   "size": 17308,
+   "mtime_ns": 1797269334000000000,
+   "sha256": "7d15ddf961961ff9a6a1d2339eb57c25c3a307fbe641ead7912283a99aec334e"
+  },
+  "outputs/goal_17/buoys/validation_metrics.csv": {
+   "size": 17977,
+   "mtime_ns": 1797269347000000000,
+   "sha256": "d821b4acfa6925e6e63597968913e771a77bfbbf295410c111b009ee19ae856c"
+  },
+  "outputs/goal_17/calamillor/validation_metrics.csv": {
+   "size": 4906,
+   "mtime_ns": 1797269389000000000,
+   "sha256": "c7ba6df7a031e802bd8a09642f698ef73a02c42e4f7a36f405f89740ae09b4e0"
+  },
+  "outputs/goal_17/isobaths/validation_metrics.csv": {
+   "size": 17260,
+   "mtime_ns": 1797269380000000000,
+   "sha256": "563032a7e9bce15862a4e6789c6dd54c5facfe3fb58ef0df50930758d8dd0448"
+  },
+  "outputs/goal_18/buoys/validation_metrics.csv": {
+   "size": 17922,
+   "mtime_ns": 1797269392000000000,
+   "sha256": "ffaee5d3fb048cd5f4094a057a9a89785dc9d61d6569726b749ae1ab2ed89e47"
+  },
+  "outputs/goal_18/calamillor/validation_metrics.csv": {
+   "size": 4856,
+   "mtime_ns": 1797269431000000000,
+   "sha256": "e50b601feb5c838ea0bebdc2c8d0fc042e7f114dba7e8711b64be15376290d76"
+  },
+  "outputs/goal_18/isobaths/validation_metrics.csv": {
+   "size": 17307,
+   "mtime_ns": 1797269423000000000,
+   "sha256": "87143d35ef549596146726ffbba52af8bb1398eca357501427a177b3d5b9b565"
+  },
+  "outputs/goal_19/buoys/validation_metrics.csv": {
+   "size": 17896,
+   "mtime_ns": 1797269435000000000,
+   "sha256": "38156c2d3006331a3e5d2fd2615e9a1f7bc88d30a429ecf89a39f3fe2274fbe2"
+  },
+  "outputs/goal_19/calamillor/validation_metrics.csv": {
+   "size": 4863,
+   "mtime_ns": 1797269475000000000,
+   "sha256": "0385b09ab6274bae1e6f66f4c936bc58211cbe3f127b3dc3e485bc2b6cf0715d"
+  },
+  "outputs/goal_19/isobaths/validation_metrics.csv": {
+   "size": 17298,
+   "mtime_ns": 1797269465000000000,
+   "sha256": "0b10d06bc7e553dece40704c7fc11d4d8a6b4af40fa0260a68ce50653010de3d"
+  },
+  "outputs/goal_20/buoys/validation_metrics.csv": {
+   "size": 17799,
+   "mtime_ns": 1797269478000000000,
+   "sha256": "cd4d316f08f34b2e434eca5ec81374bbb0db3b50fd3e5fd0683a2891b0845850"
+  },
+  "outputs/goal_20/calamillor/validation_metrics.csv": {
+   "size": 4804,
+   "mtime_ns": 1797269515000000000,
+   "sha256": "eeab43711be97909b9a64ad32f97eaff845526a00e7b31f044d74beabe2e0c3b"
+  },
+  "outputs/goal_20/isobaths/validation_metrics.csv": {
+   "size": 17264,
+   "mtime_ns": 1797269506000000000,
+   "sha256": "54fd64ab93ee739dad00b8ffa345a118c6e8e7868a9fa38473563c4f40cec0c9"
+  },
+  "outputs/metamodel_validation/linear_summation_buoys_2020.csv": {
+   "size": 2806,
+   "mtime_ns": 1797284196000000000,
+   "sha256": "07fe06da0e2be2ec2f04f033899fe91ec389fc45e4736c8d648092dde4870152"
+  },
+  "outputs/metamodel_validation/linear_summation_calamillor_2020.csv": {
+   "size": 848,
+   "mtime_ns": 1797284196000000000,
+   "sha256": "f7f3f6739ccccc0ba58f5366e0aa1e427feacc673d0cdd234519d3b4d9de9079"
+  },
+  "outputs/metamodel_validation/linear_summation_isobaths_2020.csv": {
+   "size": 2783,
+   "mtime_ns": 1797284196000000000,
+   "sha256": "7eaaed811df0a887e12efb18611107fb8b2cced786c5be8df98b85382553f591"
+  },
+  "outputs/buoy_validation/onshore_summary_2011-01-01-2018-12-31.csv": {
+   "size": 9198,
+   "mtime_ns": 1797324552000000000,
+   "sha256": "a2d8d2b5561ad7a949d962cc34ca1f97f73a1b8b16795b201afebe10920eeb66"
+  },
+  "outputs/buoy_validation/onshore_summary_2019-01-01-2026-01-31.csv": {
+   "size": 6918,
+   "mtime_ns": 1797323985000000000,
+   "sha256": "317f23bd0ba8f951cd26ff7ab1da57b6a9581e2d2d00c7b7f7af6fcbab86eba8"
+  },
+  "outputs/buoy_validation/figures/buoy_CalaMillor_AWAC.png": {
+   "size": 429721,
+   "mtime_ns": 1797324580000000000,
+   "sha256": "3f3198f126ae1e53f0232dd1b0260d8c44d3b249da8451912ca150b2ad31e585"
+  },
+  "outputs/buoy_validation/figures/buoy_Capdepera.png": {
+   "size": 599264,
+   "mtime_ns": 1797324577000000000,
+   "sha256": "239ba203fca192dcdf64c3fee56b3b01a17dfd9944d96f09e62e87aab3f3a47b"
+  },
+  "outputs/buoy_validation/figures/buoy_Dragonera.png": {
+   "size": 514923,
+   "mtime_ns": 1797324576000000000,
+   "sha256": "cec83fa8bcc824f6324cf87b81fb4eade61142986b3aae5660a46aea3fc18bef"
+  },
+  "outputs/buoy_validation/figures/buoy_Mahon.png": {
+   "size": 475543,
+   "mtime_ns": 1797324579000000000,
+   "sha256": "a7bf030bb8dd89257f48717b187268b825700d3cb88d0abe43b67cb63af8d2bf"
+  },
+  "outputs/swot_validation/cells.geojson": {
+   "size": 406453,
+   "mtime_ns": 1797327828000000000,
+   "sha256": "42b3a7179a7ba34299513fc04b36991d8d4270a6ff5fbd59b2ad2aa246467bfe"
+  },
+  "outputs/swot_validation/cells.csv": {
+   "size": 80387,
+   "mtime_ns": 1797327828000000000,
+   "sha256": "1d7dd707bc4ca9d6242334dce04a5fe4e56b6374aeb5cb7cce3e67bcaa7709be"
+  },
+  "outputs/swot_validation/settings.json": {
+   "size": 609,
+   "mtime_ns": 1797327828000000000,
+   "sha256": "2e67aa54bc3ffa52471559499ef906e89aaa060dbc36aa420360affa0ce8e28f"
+  },
+  "outputs/swot_validation/buoys/metrics_cells.csv": {
+   "size": 2412,
+   "mtime_ns": 1797327830000000000,
+   "sha256": "29743160b7a91a275f2b72189226cff23f8b9a4452f3e727ec6bc269d8345d34"
+  },
+  "outputs/swot_validation/isobaths/metrics_cells.csv": {
+   "size": 205708,
+   "mtime_ns": 1797327829000000000,
+   "sha256": "b698ba2c849a9a04ae1541933ed47cca82f65fd819180b0c9fbd9a9f50a0a486"
+  },
+  "outputs/swot_validation/buoys/metrics_groups.csv": {
+   "size": 5406,
+   "mtime_ns": 1797327830000000000,
+   "sha256": "d6abe883ccf9ef87357fb0a815e92b04be7d79c761e90bc26d1feb1d94a71665"
+  },
+  "outputs/swot_validation/isobaths/metrics_groups.csv": {
+   "size": 25308,
+   "mtime_ns": 1797327829000000000,
+   "sha256": "e81a170014588aa08676290ec27be4b6df845cb23b4fdc5bfd45dd7ae122322d"
+  },
+  "outputs/swot_validation/buoys/buoy_metrics.csv": {
+   "size": 2598,
+   "mtime_ns": 1797327830000000000,
+   "sha256": "026ab0ac6fe71746ac99571b9bd4233a567c373628f19bc16a6e673ed1c17186"
+  },
+  "outputs/breaking/band_ceiling_summary.csv": {
+   "size": 1628,
+   "mtime_ns": 1797283940000000000,
+   "sha256": "13caabb5bab0c36041741404ca9d19cef92f23dff5ebf58fdeff7461d321f6f8"
+  },
+  "outputs/gui_figures/fig01_domain.png": {
+   "size": 1482290,
+   "mtime_ns": 1797329953000000000,
+   "sha256": "294939707977eda7ebd59083fb5a9bd2cc9a43259ee8cfee720817f11d0d905f"
+  },
+  "outputs/gui_figures/fig02_map_comparison.png": {
+   "size": 1858123,
+   "mtime_ns": 1797330010000000000,
+   "sha256": "269fcb8117a89e7fc11c36bd6a9cd554bed9f066fd165a4be675ed55d6e79033"
+  },
+  "outputs/gui_figures/fig03_metamodel.png": {
+   "size": 1132418,
+   "mtime_ns": 1797330018000000000,
+   "sha256": "1cac5add42273ed45917ad6ad2aaa1627a5c3b6775c3a68959db15bb79d93435"
+  },
+  "outputs/gui_figures/fig04_spectra_reconstruction.png": {
+   "size": 1080811,
+   "mtime_ns": 1797330161000000000,
+   "sha256": "ad8aac010eb95d0a4a1e9508de6b653374a3b6258d0749bb0e94c796cec6e6e7"
+  }
+ },
+ "source_patterns": [
+  "outputs/goal_*/*/validation_metrics.csv",
+  "outputs/metamodel_validation/*.csv",
+  "outputs/buoy_validation/*_summary_*.csv",
+  "outputs/buoy_validation/figures/*.png",
+  "outputs/swot_validation/cells.geojson",
+  "outputs/swot_validation/cells.csv",
+  "outputs/swot_validation/settings.json",
+  "outputs/swot_validation/set_ranking.csv",
+  "outputs/swot_validation/*/metrics_cells.csv",
+  "outputs/swot_validation/*/metrics_groups.csv",
+  "outputs/swot_validation/*/buoy_metrics.csv",
+  "outputs/breaking/band_ceiling_summary.csv",
+  "outputs/gui_figures/*.png"
+ ],
+ "snapshot": {
+  "tag": "snapwave",
+  "note": "SnapWave run (wind2, sectors as in 04, MDA 800, WHACS_cal), published 2026-12-15, before the SWAN retrain",
+  "created": "2026-12-18T16:13:30+00:00"
+ }
+}

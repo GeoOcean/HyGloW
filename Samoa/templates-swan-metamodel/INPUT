@@ -5,7 +5,7 @@ $ Physics kept close to SnapWave (no wind, depth-induced breaking, bottom
 $ friction); SWAN also resolves frequency (Tp changes) and triads. Whitecapping
 $ is off: with no wind it removes the energy of steep seas (Hs ratio to SnapWave
 $ 0.75 -> 0.95). Friction 0.019, tested against buoys (Netherlands, 2013).
-PROJECT 'HyWaves' '{{ "%04d" % case_num }}'
+PROJECT 'HyWaves' '{{ "%04d" % (case_num % 10000) }}'
 MODE STATIONARY TWODIMENSIONAL
 COORDINATES SPHERICAL CCM
 SET LEVEL={{ wl }} DEPMIN={{ min_depth }} NAUTICAL

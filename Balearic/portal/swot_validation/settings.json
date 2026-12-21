@@ -1,6 +1,6 @@
 {
- "data_path": "https://geoocean.unican.es/zarr/SWOT/swot_karin_windwave.zarr",
- "nadir_path": "https://geoocean.unican.es/zarr/IMOS/imos_altimeter_dm00.zarr",
+ "data_path": "/lustre/geocean/DATA/NASA/SWOT/processed/swot_karin_windwave.zarr",
+ "nadir_path": "/lustre/geocean/DATA/IMOS/SRS/processed/imos_altimeter_dm00.zarr",
  "period": [
   "2023-07-01",
   "2026-01-31"
@@ -29,5 +29,5 @@
  "max_screened": 0.25,
  "hs_min": 1.0,
  "mda_n": 800,
- "model": "snapwave"
+ "model": "swan"
 }

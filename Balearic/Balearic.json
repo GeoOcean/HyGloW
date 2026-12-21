@@ -83,7 +83,7 @@
     },
     "simulations": {
         "goals_file": "inputs/Goals/Balearic_Goals.json",
-        "model": "snapwave",
+        "model": "swan",
         "snapwave": {
             "grid_file": "inputs/GRID/Balearic_mesh.nc",
             "metamodel_templates": "templates-snapwave-metamodel",
@@ -210,7 +210,12 @@
                 ],
                 "pca_variance": 0.99
             },
-            "tp": "raw",
+            "tp": {
+                "vars_to_stack": [
+                    "tp"
+                ],
+                "pca_variance": 0.99
+            },
             "dir": {
                 "vars_to_stack": [
                     "dir_u",
@@ -233,12 +238,14 @@
         "pca_preprocessing": {
             "nan_threshold_to_drop": {
                 "hs": 0.99,
+                "tp": 0.99,
                 "dir_u": 0.99,
                 "dir_v": 0.99,
                 "spr": 0.99
             },
             "value_to_replace_nans": {
                 "hs": 0.0,
+                "tp": 0.0,
                 "dir_u": 0.0,
                 "dir_v": 0.0,
                 "spr": 0.0
