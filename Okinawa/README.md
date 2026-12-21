@@ -64,6 +64,12 @@ level. Chains (logs in `logs/`):
 2. `tmp/run_after06.sh`: reconstruction 2018 → 08b, 09a, 09b → 10a 2019–2024
    (`wl = 0`, `tmp/run_10a_period.py`) and 1979–2018 → 10b → 12 → publish.
 
+Both chains done and published on 2026-12-21 (`portal/`). Known limits: Naha
+reads high in small seas under E/SE offshore seas (SnapWave's lee excess, as at
+Balearic's Cala Millor AWAC); dynamic-run sites shallower than ~2 m in the mesh
+reach unphysical Hs/h in typhoons (SnapWave stored energy; the depth cap corrects
+the reconstruction).
+
 `python -m hywaves validate Okinawa/` (from the HyGloW root) lists what is
 still missing at any point.
 

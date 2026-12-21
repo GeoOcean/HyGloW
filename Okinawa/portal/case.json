@@ -1,0 +1,243 @@
+{
+    "name": "Okinawa",
+    "description": "Okinawa Prefecture island groups (Okinawa Island, Keramas, Ie, Izena, Kume Islands): satellite-calibrated WHACS to the nearshore reef flats with SnapWave",
+    "paths": {
+        "aoi_file": "inputs/AoI_Polygons/Okinawa_AoI.shp",
+        "topobathy_file": "inputs/Bathymetry/Okinawa_topobathy_1s.tiff",
+        "mesh_file": "inputs/GRID/Okinawa_mesh.nc"
+    },
+    "onshore_waves": "inputs/Observations/Okinawa_observations.json",
+    "offshore_waves": [
+        {
+            "name": "WHACS",
+            "data_path": "inputs/WHACS/processed/Okinawa_WHACS_goal.zarr",
+            "archive": "/lustre/geocean/DATA/CSIRO/WHACS/global-smc"
+        },
+        {
+            "name": "WHACS_cal",
+            "data_path": "inputs/WHACS/processed/Okinawa_WHACS_goal_cal.zarr",
+            "hindcast": "WHACS"
+        }
+    ],
+    "satellite": {
+        "name": "IMOS altimeter",
+        "data_path": "https://geoocean.unican.es/zarr/IMOS/imos_altimeter_dm00.zarr",
+        "radius_km": 50,
+        "min_depth": 15,
+        "flags": [
+            1,
+            2
+        ],
+        "max_time_diff": "30min",
+        "min_points": 3,
+        "train_fraction": 0.75
+    },
+    "swot": {
+        "data_path": "https://geoocean.unican.es/zarr/SWOT/swot_karin_windwave.zarr",
+        "nadir_path": "https://geoocean.unican.es/zarr/IMOS/imos_altimeter_dm00.zarr",
+        "period": [
+            "2023-07-01",
+            "2026-01-31"
+        ],
+        "min_dist2coast_km": 2,
+        "nadir": {
+            "radius_km": 100,
+            "window": "15min",
+            "tol_m": 0.75,
+            "tol_rel": 0.25,
+            "min_depth": 10
+        },
+        "goal_radius_km": 5,
+        "cell_km": 2,
+        "sets": [
+            "isobaths",
+            "buoys"
+        ],
+        "offshore": [
+            "WHACS_cal",
+            "WHACS"
+        ],
+        "spectral": false,
+        "node_statistic": "median",
+        "min_passes": 20,
+        "max_screened": 0.25,
+        "hs_min": 1.0
+    },
+    "forcing": {
+        "water_level": {
+            "name": "CODEC",
+            "data_path": "inputs/CODEC/processed/Okinawa_CODEC_goal.zarr",
+            "variable": "waterlevel"
+        }
+    },
+    "simulations": {
+        "goals_file": "inputs/Goals/Okinawa_Goals.json",
+        "model": "snapwave",
+        "snapwave": {
+            "grid_file": "inputs/GRID/Okinawa_mesh.nc",
+            "metamodel_templates": "templates-snapwave-metamodel",
+            "dynamic_templates": "templates-snapwave-dynamic",
+            "metamodel_cases": "SnapWave_CASES_Metamodel",
+            "dynamic_cases": "SnapWave_CASES_Dynamic",
+            "slurm": {
+                "cpus_per_task": 2,
+                "mem": "4gb",
+                "setup": "module use /nfs/software/geocean/modulefiles\nmodule load snapwave/b663c81-wind2"
+            }
+        },
+        "swan": {
+            "grid_file": "inputs/GRID/Okinawa_mesh.grd",
+            "metamodel_templates": "templates-swan-metamodel",
+            "dynamic_templates": "templates-swan-dynamic",
+            "metamodel_cases": "SWAN_CASES_Metamodel",
+            "dynamic_cases": "SWAN_CASES_Dynamic",
+            "slurm": {
+                "mem": "4gb",
+                "extra_sbatch": [
+                    "--time=02:00:00"
+                ]
+            }
+        },
+        "num_samples_per_goal": 1600,
+        "max_steepness": 0.07,
+        "min_depth": 0.1,
+        "bounds": {
+            "hs": [0.05, 20.0],
+            "tp": [3.0, 20.0],
+            "spr": [
+                1,
+                55
+            ],
+            "wl": [-1.55, 1.7]
+        },
+        "output_sites_config": {
+            "isobaths": [
+                {
+                    "name": "5m",
+                    "level": -5.0,
+                    "smooth_m": 100.0,
+                    "min_length_m": 1000.0,
+                    "spacing_m": 2000.0
+                },
+                {
+                    "name": "10m",
+                    "level": -10.0,
+                    "smooth_m": 100.0,
+                    "min_length_m": 1000.0,
+                    "spacing_m": 2000.0
+                },
+                {
+                    "name": "20m",
+                    "level": -20.0,
+                    "smooth_m": 100.0,
+                    "min_length_m": 1000.0,
+                    "spacing_m": 2000.0
+                },
+                {
+                    "name": "50m",
+                    "level": -50.0,
+                    "smooth_m": 100.0,
+                    "min_length_m": 1000.0,
+                    "spacing_m": 2000.0
+                }
+            ],
+            "polygons": [],
+            "include_buoys": true,
+            "clip_to_aoi": true
+        }
+    },
+    "metamodel": {
+        "sets": {
+            "buoys": {
+                "sites": "buoy"
+            },
+            "isobaths": {
+                "sites": "isobath"
+            }
+        },
+        "mda_candidates": [
+            50,
+            100,
+            150,
+            250,
+            450,
+            600,
+            800
+        ],
+        "mda_inputs": [
+            "hs",
+            "tp",
+            "dir",
+            "spr",
+            "wl"
+        ],
+        "mda_directional_variables": [
+            "dir"
+        ],
+        "vars_to_predict": {
+            "hs": {
+                "vars_to_stack": [
+                    "hs"
+                ],
+                "pca_variance": 0.99
+            },
+            "tp": "raw",
+            "dir": {
+                "vars_to_stack": [
+                    "dir_u",
+                    "dir_v"
+                ],
+                "pca_variance": 0.99
+            },
+            "spr": {
+                "vars_to_stack": [
+                    "spr"
+                ],
+                "pca_variance": 0.99
+            }
+        },
+        "site_filter": {
+            "hs_ratio_max": 3.0,
+            "tp_min": 0.5,
+            "hs_nan_max": 0.01
+        },
+        "pca_preprocessing": {
+            "nan_threshold_to_drop": {
+                "hs": 0.99,
+                "dir_u": 0.99,
+                "dir_v": 0.99,
+                "spr": 0.99
+            },
+            "value_to_replace_nans": {
+                "hs": 0.0,
+                "dir_u": 0.0,
+                "dir_v": 0.0,
+                "spr": 0.0
+            }
+        },
+        "validation": {
+            "metrics_variables": [
+                "hs",
+                "tp",
+                "tm01",
+                "dir",
+                "spr"
+            ]
+        },
+        "reconstruction": {
+            "variables": {
+                "hs": "hs",
+                "tp": "tp",
+                "tm01": "tm01",
+                "dir": "dm",
+                "spr": "dspr"
+            },
+            "save_spectra": false,
+            "depth_cap": true
+        },
+        "paths": {
+            "pca_dir": "outputs/{goal}/{metamodel}/pca_{mda_candidate}",
+            "gp_dir": "outputs/{goal}/{metamodel}/gp_{mda_candidate}"
+        }
+    }
+}

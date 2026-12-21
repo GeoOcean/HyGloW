@@ -14,7 +14,7 @@ and water level) validate the sum. No wind in the reconstruction.
 | Repo / path | Role |
 | --- | --- |
 | `hywaves/` | One module per command (`start`, `validate` = the case rules, `publish`, `snapshot`, `update`), `common.py`, `cli.py`, the case `template/` (canonical) |
-| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README + `sketch/`; with HyTC, README). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: published (11 not run, no spectra). `Okinawa/`: in progress (2026-12-18, branch `feature/okinawa`; built with scripts in `tmp/`, not the notebooks) |
+| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README + `sketch/`; with HyTC, README). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: published (11 not run, no spectra). `Okinawa/`: published 2026-12-21 (branch `feature/okinawa`; inputs built with scripts in `tmp/`) |
 | `ExploreJapan/` | Not a case: first look at Japan (candidate AoIs, bathymetry sources, NOWPHAS buoys in GLOBES; `explore_japan.py` rebuilds the table and map; Ryukyu checks: gauge exposure, raw WHACS vs gauges 1979-2024) |
 | `GUI/` | Dash results explorer, reads only `{Case}/portal/` |
 | `deck/` | Slide deck (GitHub Pages) built from the `portal/` bundles |
@@ -354,17 +354,16 @@ mean direction and the boundary-mean Tp "peak"; the existing case files were rel
   08b-10b, 12, publish; 10a 1992-2018 CODEC and 2019-2026 `wl=0`; 12 on Costera de Tarragona). Open: at the deep
   Tarragona buoy small seas come out too high (absolute-Hs metamodel, few small training seas; hywaves README plan), and the
   NW offshore-wind sea is missing (no wind in the reconstruction).
-- **Okinawa started (2026-12-18)**, branch `feature/okinawa`, built with scripts in `tmp/`
-  (`make_domain`, `make_goals`, `make_whacs`, `make_codec`, `make_mesh`, `plot_mesh`; the case
-  README documents the resume order): closed ring (592 km, deep water on the boundary) around
-  Okinawa Island + Keramas + Ie/Izena + Kume Islands; Yoron (Kagoshima) out. Topobathy = GEBCO
-  2026 + GSHHS L1 (J-EGG500 dropped: 500 m grid, JODC page 404). 14 goals on the 5 km inner
-  ring. WHACS 1979-2026 and CODEC 1979-2018 at the goals done. Mesh 205,578 nodes / 405,879
-  triangles (user budget <= 300 k nodes: 40 m over the reef flat/bay — zones clipped to depth
-  > -25 m, `shallow_zone` in `tmp/make_mesh.py` — 120 m strait bands, depth rule 250-2500 m; a 30 m cap
-  on the whole zone box gave 579 k nodes: cap by depth, not by box). **No ERA5** (DestinE hub
-  refusing authenticated requests; `tmp/make_era5.py` + `run_era5.sh` ready) and **no wind**
-  (user decision) — JSON has neither. No buoys in the area: the two NOWPHAS fixed directional
-  gauges (Naha Port, Nakagusuku Bay Port, DWDM 1973-2024; `ExploreJapan/stations.csv` rows
-  63-64) are the observations. Dynamic runs limited to 1979-2018 (CODEC). Open (Monday): 03
-  observations + output sites -> 05 metamodel cases -> 06 -> 08 -> 08b-12.
+- **Okinawa published (2026-12-21)**, branch `feature/okinawa`, inputs built with scripts in `tmp/`
+  (case README: inputs table and resume order): closed ring (592 km) around Okinawa Island + Keramas +
+  Ie/Izena + Kume; GEBCO 2026 with the **OSM coastline** (`tmp/make_coastline.py`: GSHHS misses the
+  reclamations of Naha, Itoman, Kin Bay, Awase, 1-3 km); 14 goals on the 5 km inner ring; mesh 210 k
+  nodes (40 m reef flat/bay zones clipped to depth > -25 m, 120 m strait bands; cap by depth, not by
+  box). Observations: the two NOWPHAS seabed gauges from GLOBES (`utils/okinawa_gauges.py`: H1/3, no
+  Tp/spreading/spectra; 10a compares Hs, 11 not run). No ERA5, no wind (user). SnapWave, WHACS_cal,
+  1,018 cases/goal (14,252), MDA 800, 08 in 2018 (CODEC wl), 10a 1979-2018 (CODEC) and 2019-2024
+  (`wl=0`); chains `tmp/run_chain.sh`, `tmp/run_after06.sh`. 06 is slow: 2,089 sites, ~400 PCs/goal
+  (MDA 800 ~5.5 h per fit). Nakagusuku matches over 40 years; Naha is high in small seas under E/SE
+  offshore seas (the SnapWave lee excess of Balearic's AWAC; SWAN would be the test). Shallow sites
+  with mesh depth < 2 m reach Hs/h ~7 in the dynamic run (SnapWave stored energy, upstream point 5; the
+  cap corrects the sum). The public Zarr URL was unreachable: 07b and 10b ran on the cluster copies.
