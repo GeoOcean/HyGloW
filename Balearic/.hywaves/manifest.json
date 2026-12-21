@@ -4,9 +4,9 @@
   "created": "2026-12-13T21:41:44+00:00",
   "bluemath_tk": {
     "version": "1.3.dev49",
-    "commit": "28bff509089476b29e06c8c27a732101965be359",
+    "commit": "9338e748a2be7eb2cd04d556907d3f3b0a7153a1",
     "branch": "fix/hywaves-land-crop",
-    "dirty": true
+    "dirty": false
   },
   "notebooks": [
     "01_Generate_tiff_from_GEBCO.ipynb",

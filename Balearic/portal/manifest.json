@@ -2,13 +2,13 @@
  "hywaves_version": "0.19.0",
  "bluemath_tk": {
   "version": "1.3.dev49",
-  "commit": "28bff509089476b29e06c8c27a732101965be359",
+  "commit": "9338e748a2be7eb2cd04d556907d3f3b0a7153a1",
   "branch": "fix/hywaves-land-crop",
-  "dirty": true
+  "dirty": false
  },
  "case": "Balearic",
  "model": "swan",
- "published_at": "2026-12-21T09:42:49+00:00",
+ "published_at": "2026-12-21T09:45:23+00:00",
  "max_image_px": 2400,
  "book": true,
  "book_url": "/case-book/balearic",
