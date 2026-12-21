@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "Puertos del Estado",
+        "recording": "2006-11 to 2026-08",
+        "measured_depth": 141.0,
+        "name": "Dragonera deep-water buoy (Puertos del Estado)",
+        "instrument_id": "Dragonera"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1,
+          39.56
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "Puertos del Estado",
+        "recording": "1989-05 to 2014-04",
+        "measured_depth": 48.0,
+        "name": "Capdepera deep-water buoy (Puertos del Estado)",
+        "instrument_id": "Capdepera"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          3.48,
+          39.65
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "Puertos del Estado",
+        "recording": "1993-04 to 2026-08",
+        "measured_depth": 300.0,
+        "name": "Mah\u00f3n deep-water buoy (Puertos del Estado)",
+        "instrument_id": "Mahon"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.42,
+          39.71
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "SOCIB",
+        "recording": "2011-05 to 2025-11",
+        "measured_depth": null,
+        "name": "Cala Millor AWAC 600 kHz, fixed benthic node (SOCIB)",
+        "instrument_id": "CalaMillor_AWAC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          3.39974,
+          39.59236
+        ]
+      }
+    }
+  ]
+}

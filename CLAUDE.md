@@ -14,7 +14,7 @@ and water level) validate the sum. No wind in the reconstruction.
 | Repo / path | Role |
 | --- | --- |
 | `hywaves/` | One module per command (`start`, `validate` = the case rules, `publish`, `snapshot`, `update`), `common.py`, `cli.py`, the case `template/` (canonical) |
-| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README + `sketch/`; with HyTC, README). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: published (11 not run, no spectra) |
+| `Netherlands/`, `Samoa/`, `NewSouthWales/` | The paper cases (Netherlands = reference, latest code). `NorthCarolina/`: not a paper case. `Tyndall/`: planned (README + `sketch/`; with HyTC, README). `Balearic/`: published 2026-12-15, sector margin open. `DeltaEbro/`: published (11 not run, no spectra). `Okinawa/`: in progress (2026-12-18, branch `feature/okinawa`; built with scripts in `tmp/`, not the notebooks) |
 | `ExploreJapan/` | Not a case: first look at Japan (candidate AoIs, bathymetry sources, NOWPHAS buoys in GLOBES; `explore_japan.py` rebuilds the table and map; Ryukyu checks: gauge exposure, raw WHACS vs gauges 1979-2024) |
 | `GUI/` | Dash results explorer, reads only `{Case}/portal/` |
 | `deck/` | Slide deck (GitHub Pages) built from the `portal/` bundles |
@@ -40,7 +40,10 @@ and water level) validate the sum. No wind in the reconstruction.
   needs `GDAL_DATA=$HOME/miniforge3/envs/bluemath-312/share/gdal`.
 - Models run as SLURM arrays (`wrapper.run_cases_slurm(**sim.slurm_kwargs())`); arrays <= 9999
   tasks and 20000 job records (bigger runs in `OFFSET` blocks). SWAN: one serial `swan.exe` per
-  task (module `swan/4151`; MPI misplaces `BOUNDSPEC ... VARIABLE PAR` on unstructured grids).
+  task (module `swan/4151`; MPI misplaces `BOUNDSPEC ... VARIABLE PAR` on unstructured grids),
+  partition `geocean` only: that build dies with "Illegal instruction" on the `sci` nodes. The
+  `PROJECT` number takes 4 characters (templates write `case_num % 10000`): longer, SWAN stops at
+  once with no output while SLURM reports COMPLETED; check `output_sites.tab` before postprocessing.
   SnapWave: module `snapwave/b663c81-wind2` (boundary spectra centred on each point's
   direction; the default since 2026-11-16), loaded by name in the case JSON. Upstream
   (danoroelvink/SnapWave), in `/lustre/geocean/WORK/users/javiert/software/snapwave/`: the
@@ -48,6 +51,24 @@ and water level) validate the sum. No wind in the reconstruction.
   `pr_tests/`) and the follow-up issue `upstream_issue.md`.
 - `/lustre/geocean/WORK` has two pools; if writes fail with a full disk, check `lfs df` and
   `lfs getstripe -d` (NorthCarolina README).
+- **bluemath-312 library versions** (bit of a mishmash — check before assuming the API):
+  rioxarray is old (`rio.transformer()` does not exist; `rio.transform()` is wrong after
+  `sel` — build the affine from the coordinate arrays; `clip_box` has no `crop=` kwarg),
+  rasterio 1.5 (`features.shapes()` yields `(GeoJSON dict, value)` tuples; wrap with
+  `shapely.geometry.shape`), shapely 2.1 (plain geometries have no `.crs`/`.to_crs` —
+  `shapely.ops.transform` with a pyproj `Transformer`). `open_rasterio` gives descending
+  `y`: a label `sel(y=slice(lo, hi))` on it is **empty** — slice `hi..lo`. Xarray scalars
+  (`ds.x.min()`) are 0-d DataArrays: wrap in `float()` before `np.clip`. matplotlib
+  `tripcolor` takes no `add_colorbar=` (xarray `.plot.imshow` does).
+- **The shared terminal**: the user's VS Code terminal (also the agent's) freezes mid-session;
+  foreground commands then queue invisibly. Long jobs: `nohup <cmd> > /tmp/<name>.log 2>&1 &`
+  (prints are block-buffered to the file — poll the log and `pgrep -af <script>`, don't wait
+  for intermediate output); `read_files` on the log works even when the terminal is stuck.
+- **DestinE EDH** (ERA5): `data.earthdatahub.destine.eu` hung *every* authenticated request
+  (server-side, even a bogus key) on 2026-12-18; the EDH key lives in `~/.netrc`
+  (`machine api.earthdatahub.destine.eu`) — extract with awk, never echo it. The JODC
+  J-EGG500 file page (`/jodcweb/vpage/…`) 404s (site reorganization) — J-EGG500 is a 500 m
+  grid anyway.
 - Heavy data (`*.nc`, `*.zarr`, `*.tiff`, `*_CASES_*`, `outputs/`, `logs/`, `tmp/`) is
   git-ignored and huge: don't scan it recklessly.
 
@@ -106,7 +127,7 @@ cd GUI && python app.py                              # http://localhost:8050
   offshore (`07a_Offshore_WHACS`: `utils/whacs.py` reads the goal nodes from the archive
   `/lustre/geocean/DATA/CSIRO/WHACS/global-smc`, 1979 to 2026-01, ~1 min/year with 16 workers;
   or ERA5) -> 07b satellite calibration -> 07c CODEC water level (ends 2018) + ERA5 wind ->
-  08 dynamic runs (08b storms and maps) -> 09a breaking ceiling check (SnapWave) -> 09b linear sum vs
+  08 dynamic runs (08b storms and maps) -> 09a breaking ceiling check (section 0, the Tp-band ceilings of the portal, any model; the rest SnapWave) -> 09b linear sum vs
   dynamic -> 10a buoys -> 10b SWOT -> 11 spectra -> 12 GUI figures. Save cells of 06/09a/09b/10a/10b/12 write the `outputs/` that `publish` bundles.
   Long chains are case scripts in `<Case>/tmp/run_*.sh` (the case README says which), launched
   detached (`setsid nohup <script> > logs/<x>.log 2>&1 < /dev/null &`) so they outlive the agent
@@ -251,7 +272,7 @@ sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case man
 {version, commit, branch, dirty}`, `notebooks`, `engine_files` (hashes of `utils/`). Cases
 carry no `tests/`.
 
-## Where we are (2026-12-12)
+## Where we are (2026-12-18)
 
 hywaves **0.19.0** merged into `main` (PR #15); bluemath_tk `feature/hywaves-swot` merged into
 `develop` (PR #173), including the GP prediction with the fit's Cholesky jitter
@@ -305,9 +326,15 @@ mean direction and the boundary-mean Tp "peak"; the existing case files were rel
   2026-12-15: chain done and published (portal, GUI catalog, deck). The sum sits below the dynamic run and
   SWOT because `valid_timesteps` drops goal-hours outside the goal's `angles`, which on a closed ring still
   put energy in (`tmp/linearity_test.py`: exact sum of all goals = dynamic; `tmp/linearity_swan.py`: real
-  within ~30° past the edge, SnapWave artefact beyond). Open (user): a sector margin (~30°) and retrain;
-  other rings (Samoa) may lose the same. Store keys: `_key_wl` (template `metamodel.py`, `wl` 0 = 0.0)
-  is in Balearic only until `hywaves update` (other template work in progress).
+  within ~30° past the edge, SnapWave artefact beyond).
+  **2026-12-18/21: SWAN version** (user: same cases, sectors, calibration and MDA 800 as SnapWave; only `tp`
+  predicted): `tmp/run_swan.sh` / `run_swan_resume.sh`, published (`portal/` = SWAN, `portal_snapwave/` = the
+  SnapWave version; both in the GUI dropdown); SnapWave outputs and notebooks in `tmp/outputs_snapwave/`,
+  `tmp/notebooks_snapwave/`; tables `logs/swan_vs_snapwave.txt`. SWAN fixes the lee excess and its sum matches
+  its dynamic run; every third hour of 2020 scores the buoys like the full year. Open (user, not now): a sector
+  margin (with SWAN the energy past the edge is real: Mahón, `tmp/mahon_check.py`); SWAN reads lower than SWOT
+  (no wind sea; `tmp/run_swan_wind.py`: ERA5 wind closes the AWAC deficit under N-W seas, not at the deep buoys).
+  Depth cap with SWAN: boundary-Tp bands kept (`tmp/cap_consistency.py`).
 - **DeltaEbro started (2026-12-14)**, same working tree: coast-normal box Altafulla-Alcossebre (laterals
   are open boundary, NewSouthWales-style), 50 m mesh along the delta front, 08 in 2017 (January storm,
   CODEC `wl`). 01 done: GEBCO 2025 + GSHHS under EMODnet 2024 (LAT, -0.166 m) under the ICGC
@@ -327,3 +354,17 @@ mean direction and the boundary-mean Tp "peak"; the existing case files were rel
   08b-10b, 12, publish; 10a 1992-2018 CODEC and 2019-2026 `wl=0`; 12 on Costera de Tarragona). Open: at the deep
   Tarragona buoy small seas come out too high (absolute-Hs metamodel, few small training seas; hywaves README plan), and the
   NW offshore-wind sea is missing (no wind in the reconstruction).
+- **Okinawa started (2026-12-18)**, branch `feature/okinawa`, built with scripts in `tmp/`
+  (`make_domain`, `make_goals`, `make_whacs`, `make_codec`, `make_mesh`, `plot_mesh`; the case
+  README documents the resume order): closed ring (592 km, deep water on the boundary) around
+  Okinawa Island + Keramas + Ie/Izena + Kume Islands; Yoron (Kagoshima) out. Topobathy = GEBCO
+  2026 + GSHHS L1 (J-EGG500 dropped: 500 m grid, JODC page 404). 14 goals on the 5 km inner
+  ring. WHACS 1979-2026 and CODEC 1979-2018 at the goals done. Mesh 205,578 nodes / 405,879
+  triangles (user budget <= 300 k nodes: 40 m over the reef flat/bay — zones clipped to depth
+  > -25 m, `shallow_zone` in `tmp/make_mesh.py` — 120 m strait bands, depth rule 250-2500 m; a 30 m cap
+  on the whole zone box gave 579 k nodes: cap by depth, not by box). **No ERA5** (DestinE hub
+  refusing authenticated requests; `tmp/make_era5.py` + `run_era5.sh` ready) and **no wind**
+  (user decision) — JSON has neither. No buoys in the area: the two NOWPHAS fixed directional
+  gauges (Naha Port, Nakagusuku Bay Port, DWDM 1973-2024; `ExploreJapan/stations.csv` rows
+  63-64) are the observations. Dynamic runs limited to 1979-2018 (CODEC). Open (Monday): 03
+  observations + output sites -> 05 metamodel cases -> 06 -> 08 -> 08b-12.
