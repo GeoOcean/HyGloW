@@ -27,7 +27,17 @@ pip install "git+https://github.com/GeoOcean/BlueMath_tk.git@develop"
 ```
 
 and the wave model, [SnapWave](https://github.com/danoroelvink/snapwave/) or
-SWAN, on your PATH (or on a SLURM cluster), from notebook 05 on.
+SWAN, on your PATH (or on a SLURM cluster), from notebook 05 on; the case JSON
+loads it (`simulations.<model>.slurm.setup`).
+
+**SnapWave build.** HyGloW needs each boundary point's spectrum centred on its
+own direction: with SnapWave's one mean direction for the whole boundary, the
+run forced by all goals is not the sum of the goal runs. Until that change is
+merged upstream, build the branch `perpoint-boundary-direction` of
+[tausiaj/SnapWave](https://github.com/tausiaj/SnapWave/tree/perpoint-boundary-direction)
+(upstream `main` plus that one commit). On the GeoOcean cluster it is the module
+`snapwave/b663c81-wind2` (the same results at `sector = 360`, the HyGloW
+setting).
 
 **Offshore data.** WHACS is read from a local copy of its global archive
 (`archive` in the WHACS `offshore_waves` entry; one folder per variable with

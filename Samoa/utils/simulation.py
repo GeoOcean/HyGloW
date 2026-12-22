@@ -9,7 +9,8 @@ module turns the case JSON into their inputs:
 
 - :func:`generate_cases` — Latin Hypercube per goal within its sector
   (``simulations.bounds``, ``num_samples_per_goal``), keeping plausible sea
-  states (``simulations.max_steepness``);
+  states (``simulations.max_steepness``), on top of the cases already built
+  (:func:`save_cases`, :func:`saved_cases`: ``cases.csv`` in the cases folder);
 - :func:`templates_dir`, :func:`cases_dir` (:func:`dynamic_run`), :func:`grid_file`,
   :func:`slurm_kwargs` — the ``simulations.<model>`` block;
 - :class:`HyWavesWrapperSetup` — goals as boundary nodes (goal id = 1-based
@@ -19,14 +20,17 @@ module turns the case JSON into their inputs:
 
 Typical use (``05_Metamodel_Cases_Generation.ipynb``)::
 
-    setup = sim.HyWavesWrapperSetup.from_case(goals)
-    wrapper = setup.metamodel_wrapper(sim.generate_cases(goals))
-    wrapper.build_cases(...)
-    wrapper.run_cases_slurm(**sim.slurm_kwargs())
+    cases, new = sim.generate_cases(goals)
+    wrapper = sim.HyWavesWrapperSetup.from_case(goals).metamodel_wrapper(cases)
+    wrapper.build_cases(cases_to_build=new, ...)
+    sim.save_cases(cases, goals)
+    wrapper.run_cases_slurm(cases_to_run=new, **sim.slurm_kwargs())
+    wrapper.postprocess_cases()  # every case
 """
 
 from __future__ import annotations
 
+import json
 import logging
 from dataclasses import dataclass
 from functools import cached_property
@@ -86,16 +90,72 @@ WRAPPERS = {
 CASE_KINDS = ("metamodel", "dynamic")
 
 
-def generate_cases(goals: Mapping[str, Mapping]) -> pd.DataFrame:
-    """Generate the metamodel cases of each goal: LHS, then plausible sea states.
+#: The metamodel case table (one row per case, in ``case_num`` order) and its sampling
+#: record, in the metamodel cases folder (:func:`save_cases`).
+CASES_TABLE = "cases.csv"
+CASES_RECORD = "cases.json"
 
-    ``num_samples_per_goal`` Latin Hypercube samples of ``hs``, ``tp``,
-    ``dir``, ``spr`` and ``wl`` within ``simulations.bounds`` are drawn per
-    goal; samples steeper than ``simulations.max_steepness`` (``hs / L0``, see
+
+def _sampling_settings(goals: Mapping[str, Mapping]) -> dict[str, Any]:
+    """What the LHS samples depend on, besides their number."""
+    return {
+        "model": SIMULATIONS["model"],
+        "bounds": {k: [float(x) for x in v] for k, v in SIMULATIONS["bounds"].items()},
+        "max_steepness": float(SIMULATIONS["max_steepness"]),
+        "angles": {str(g): [float(x) for x in goal["angles"]] for g, goal in goals.items()},
+    }
+
+
+def _lhs_cases(goal_id: str, angles: list[float], n: int) -> pd.DataFrame:
+    """*n* LHS samples of one goal, the plausible ones (``max_steepness``)."""
+    names = list(FORCING_VARS)
+    sampled = {**SIMULATIONS["bounds"], "dir": angles}
+    lhs_df = LHS(num_dimensions=len(names)).generate(
+        dimensions_names=names,
+        lower_bounds=[sampled[v][0] for v in names],
+        upper_bounds=[sampled[v][1] for v in names],
+        num_samples=n,
+    )
+    lhs_df["dir"] = np.mod(lhs_df["dir"], 360.0)
+    lhs_df = filter_by_steepness(lhs_df, SIMULATIONS["max_steepness"]).reset_index(drop=True)
+    lhs_df.insert(0, "active_node", int(goal_id))
+    lhs_df.insert(0, "goal", int(goal_id))
+    return lhs_df
+
+
+def saved_cases() -> tuple[pd.DataFrame | None, dict[str, Any] | None]:
+    """The case table and sampling record of the built metamodel cases (:func:`save_cases`), or ``(None, None)``."""
+    folder = cases_dir("metamodel")
+    table, record = folder / CASES_TABLE, folder / CASES_RECORD
+    if not (table.exists() and record.exists()):
+        return None, None
+    return pd.read_csv(table), json.loads(record.read_text())
+
+
+def save_cases(cases: pd.DataFrame, goals: Mapping[str, Mapping]) -> Path:
+    """Write the case table and its sampling record into the metamodel cases folder (after building them)."""
+    folder = cases_dir("metamodel")
+    folder.mkdir(parents=True, exist_ok=True)
+    cases.to_csv(folder / CASES_TABLE, index=False)
+    record = {"num_samples_per_goal": int(SIMULATIONS["num_samples_per_goal"]), **_sampling_settings(goals)}
+    (folder / CASES_RECORD).write_text(json.dumps(record, indent=1) + "\n")
+    return folder / CASES_TABLE
+
+
+def generate_cases(goals: Mapping[str, Mapping]) -> tuple[pd.DataFrame, list[int]]:
+    """The metamodel case table and the rows still to build and run.
+
+    Each goal gets ``num_samples_per_goal`` Latin Hypercube samples of ``hs``,
+    ``tp``, ``dir``, ``spr`` and ``wl`` within ``simulations.bounds``; samples
+    steeper than ``simulations.max_steepness`` (``hs / L0``, see
     :func:`bluemath_tk.waves.steepness.filter_by_steepness`) are dropped, so
-    each goal keeps fewer cases than requested.
-    SnapWave cases need ``bounds.spr`` up to
-    :data:`bluemath_tk.wrappers.snapwave.MAX_SPREAD` at most.
+    each goal keeps fewer cases than requested. SnapWave cases need
+    ``bounds.spr`` up to :data:`bluemath_tk.wrappers.snapwave.MAX_SPREAD` at most.
+
+    Cases already built (:func:`saved_cases`) are kept, row for row: raising
+    ``num_samples_per_goal`` draws only the samples each goal lacks (a second
+    LHS on the same bounds) and appends them, so the existing case folders
+    (numbered by row) keep their numbers and outputs.
 
     Offshore wave direction ``dir`` is sampled in nautical degrees (wave-from,
     clockwise from North) within each goal's ``angles`` sector. Bounds are
@@ -110,15 +170,18 @@ def generate_cases(goals: Mapping[str, Mapping]) -> pd.DataFrame:
     Raises
     ------
     ValueError
-        If ``bounds.spr`` goes beyond what SnapWave can take.
+        If ``bounds.spr`` goes beyond what SnapWave can take, or the saved
+        cases were drawn with other bounds, steepness, model or goal sectors,
+        or with more samples than asked (start a new cases folder).
 
     Returns
     -------
-    pandas.DataFrame
-        Columns ``goal``, ``active_node``, ``hs``, ``tp``, ``dir``, ``spr``,
-        ``wl``, one row per kept sample. ``active_node`` (= goal id) is the
-        1-based boundary node where ``hs`` is applied. ``dir`` is in
-        ``[0, 360)`` after normalization.
+    cases, new
+        Columns ``goal`` (int), ``active_node``, ``hs``, ``tp``, ``dir``,
+        ``spr``, ``wl`` (and the saved ``save_map``), one row per case (the
+        built ones first); the row numbers of the new cases. ``active_node``
+        (= goal id) is the 1-based boundary node where ``hs`` is applied.
+        ``dir`` is in ``[0, 360)``.
     """
     bounds = SIMULATIONS["bounds"]
     if SIMULATIONS["model"] == "snapwave" and bounds["spr"][1] > MAX_SPREAD:
@@ -126,30 +189,26 @@ def generate_cases(goals: Mapping[str, Mapping]) -> pd.DataFrame:
             f"simulations.bounds.spr reaches {bounds['spr'][1]} deg: SnapWave takes at most "
             f"{MAX_SPREAD} (bluemath_tk.wrappers.snapwave.MAX_SPREAD)"
         )
-    n = SIMULATIONS["num_samples_per_goal"]
-    names = list(FORCING_VARS)
-
-    frames: list[pd.DataFrame] = []
-    for _goal_id, goal in goals.items():
-        sampled = {**bounds, "dir": goal["angles"]}
-        lhs_df = LHS(num_dimensions=len(names)).generate(
-            dimensions_names=names,
-            lower_bounds=[sampled[v][0] for v in names],
-            upper_bounds=[sampled[v][1] for v in names],
-            num_samples=n,
-        )
-        lhs_df["dir"] = np.mod(lhs_df["dir"], 360.0)
-        lhs_df = filter_by_steepness(lhs_df, SIMULATIONS["max_steepness"])
-        frames.append(lhs_df.reset_index(drop=True))
-
-    cases = (
-        pd.concat(frames, keys=list(goals.keys()))
-        .reset_index()
-        .rename(columns={"level_0": "goal"})
-        .drop(columns=["level_1"])
-    )
-    cases.insert(1, "active_node", cases["goal"].astype(int))
-    return cases
+    n = int(SIMULATIONS["num_samples_per_goal"])
+    saved, record = saved_cases()
+    drawn = 0
+    if saved is not None:
+        settings = _sampling_settings(goals)
+        changed = [k for k in settings if record.get(k) != settings[k]]
+        if changed:
+            raise ValueError(
+                f"the cases in {cases_dir('metamodel')} were drawn with other {', '.join(changed)}: "
+                "start a new cases folder"
+            )
+        drawn = int(record["num_samples_per_goal"])
+        if n < drawn:
+            raise ValueError(f"{drawn} samples per goal already drawn, num_samples_per_goal is {n}")
+    frames = [_lhs_cases(g, goal["angles"], n - drawn) for g, goal in goals.items()] if n > drawn else []
+    new = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["goal", "active_node", *FORCING_VARS])
+    if saved is None:
+        return new, list(range(len(new)))
+    cases = pd.concat([saved, new], ignore_index=True)
+    return cases, list(range(len(saved), len(cases)))
 
 
 #: Output-points file written into every case (SnapWave ``obsfile``, SWAN ``POINTS``).
@@ -718,6 +777,8 @@ class HyWavesWrapperSetup:
 
 
 __all__ = [
+    "CASES_RECORD",
+    "CASES_TABLE",
     "CASE_KINDS",
     "FORCING_VARS",
     "HyWavesWrapperSetup",
@@ -728,6 +789,8 @@ __all__ = [
     "dynamic_run",
     "generate_cases",
     "grid_file",
+    "save_cases",
+    "saved_cases",
     "slurm_kwargs",
     "templates_dir",
 ]
