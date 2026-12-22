@@ -460,7 +460,7 @@ def register_callbacks(app):
         case = load_case(case_id)
         if book_available(case):
             return (
-                get_relative_path(f"/case-book/{case_id}/index.html"),
+                get_relative_path(f"/case-book/{case_id}/"),
                 "header-link header-link-book",
                 "Open the rendered notebook report",
             )

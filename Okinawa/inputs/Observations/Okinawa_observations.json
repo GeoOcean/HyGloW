@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "NOWPHAS (MLIT / PARI)",
+        "recording": "1973-01 to 2024-12",
+        "measured_depth": 51.0,
+        "name": "Naha Port wave gauge (NOWPHAS 702, DWDM)",
+        "instrument_id": "Naha"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.647778,
+          26.258056
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "waves",
+        "institution": "NOWPHAS (MLIT / PARI)",
+        "recording": "1973-01 to 2024-12",
+        "measured_depth": 42.6,
+        "name": "Nakagusuku Bay Port wave gauge (NOWPHAS 701, DWDM)",
+        "instrument_id": "Nakagusuku"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.965278,
+          26.242222
+        ]
+      }
+    }
+  ]
+}

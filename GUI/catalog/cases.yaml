@@ -120,3 +120,23 @@ cases:
       whacs: done
       hindcast: done
       buoy_validation: done
+
+  - id: okinawa
+    case_dir: Okinawa
+    continent: Asia
+    institution: GeoOcean
+    authors:
+      - name: tausiaj
+        github: https://github.com/tausiaj
+        role: downscaling & metamodel
+    repository: https://github.com/GeoOcean/HyGloW
+    updated: "2026-12-21"
+    pipeline:
+      aoi: done
+      mesh: done
+      goals: done
+      lhs: done
+      fit: done
+      whacs: done
+      hindcast: done
+      buoy_validation: done

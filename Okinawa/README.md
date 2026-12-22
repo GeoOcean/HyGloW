@@ -9,76 +9,67 @@ Islands. Validation: the two NOWPHAS fixed directional gauges (Naha Port and
 Nakagusuku Bay Port, DWDM, 1973–2024). There are **no buoys** in the area —
 these two gauges are the observations.
 
-## Case status (2026-12-18) and next steps
+## Case status (2026-12-21)
 
-### What exists
+### Inputs
 
 | Piece | File | How it was made |
 | --- | --- | --- |
-| AoI (592 km ring, deep water only on the boundary) | `inputs/AoI_Polygons/Okinawa_AoI.shp` | `tmp/make_domain.py` (ring logic: `utils/okinawa_aoi.py`) |
-| Topobathy, 1 arc-second, 30 m | `inputs/Bathymetry/Okinawa_topobathy_1s.tiff` (+ `_source.tiff`) | `tmp/make_domain.py`: GEBCO 2026 + GSHHS L1 coastline (land ≥ +0.5 m, sea ≤ −0.5 m) |
+| AoI (592 km ring, deep water only on the boundary) | `inputs/AoI_Polygons/Okinawa_AoI.shp` | `tmp/make_domain.py` (ring logic: `utils/okinawa_aoi.py`, drawn from GSHHS 25 km out) |
+| Land: OSM coastline | `inputs/Coastline/Okinawa_land_osm.gpkg` (+ the Overpass download `osm_coastline_raw.json`, ODbL) | `tmp/make_coastline.py` |
+| Topobathy, 1 arc-second | `inputs/Bathymetry/Okinawa_topobathy_1s.tiff` (+ `_source.tiff`) | `tmp/make_domain.py`: GEBCO 2026 + OSM land (land ≥ +0.5 m, sea ≤ −0.5 m) |
 | Goals (14, on the 5 km inner ring, snapped to WHACS/CODEC) | `inputs/Goals/Okinawa_Goals.json` + `.gpkg` | `tmp/make_goals.py`, figure `tmp/goals.png` |
-| Offshore waves, WHACS 1979–2026 | `inputs/WHACS/processed/Okinawa_WHACS_goal.zarr` | `tmp/make_whacs.py` (CSIRO archive `/lustre/geocean/DATA/CSIRO/WHACS/global-smc`) |
+| Offshore waves, WHACS 1979–2026 | `inputs/WHACS/processed/Okinawa_WHACS_goal.zarr` | `tmp/make_whacs.py` (CSIRO archive) |
 | Water level, CODEC/GTSM 1979–2018 | `inputs/CODEC/processed/Okinawa_CODEC_goal.zarr` | `tmp/make_codec.py` |
-| Mesh (~205k nodes, 406k triangles) | `inputs/GRID/Okinawa_mesh.nc` | `tmp/make_mesh.py` (bluemesh2d, recipe of Balearic 02) |
+| Mesh | `inputs/GRID/Okinawa_mesh.nc` | `tmp/make_mesh.py` (bluemesh2d; ~40 min), figure `tmp/mesh.png` |
+| Gauges | `inputs/Observations/` | notebook 03 (`utils/okinawa_gauges.py`) |
 
 Mesh sizing (`utils/okinawa_mesh.py` + `tmp/make_mesh.py`, budget ≤ 300k
 nodes): 40 m over the reef flat/bay (the zones clipped to depth > −25 m),
 120 m bands in the strait in front of Naha and Nakagusuku Bay, depth rule
 250 m (coast) to 2500 m (Okinawa Trough).
 
-### Data decisions
+### Data decisions (review 2026-12-21, scripts in `tmp/data_check/`)
 
-- **Bathymetry**: GEBCO 2026 + GSHHS full-resolution coastlines. J-EGG500 was
-  considered and dropped: 500 m grid (no gain over GEBCO for the nearshore),
-  and the JODC file page is 404 (site reorganization).
-- **No ERA5**: the DestinE hub (`data.earthdatahub.destine.eu`) was refusing
-  authenticated requests (server-side). `tmp/make_era5.py` +
-  `tmp/run_era5.sh` are ready if it comes back; the case JSON has no ERA5
-  entry, so nothing waits on it.
-- **No wind** in the dynamic runs (wave-only forcing), per case decision.
-  Re-add later with `forcing.wind` (ERA5 via the EDH key in `~/.netrc`).
-- **CODEC ends 2018** → the dynamic runs / `wl="forcing"` reconstruction are
-  limited to 1979–2018 (WHACS itself goes to 2026).
+- **Bathymetry**: GEBCO 2026 only (J-EGG500 is a 500 m grid and its JODC
+  page is 404). GEBCO's source map: 0–20 m mostly measured (the reef flats and
+  bays: satellite-derived or national data), 20–200 m mostly interpolated
+  (e.g. west of Naha); 15″ cells smear the fringing reef edge. Deeper than
+  200 m GEBCO matches GMRT multibeam. The reef edge is the weakest input.
+- **Coastline: OSM, not GSHHS**. GSHHS misses the reclamations of the last
+  decades (Naha airport second runway, Naha / Urasoe ports, Itoman, Kin Bay,
+  Awase: 1–3 km), which were sea in the first mesh (`tmp/gshhs_version/`).
+- **Gauges** (NOWPHAS DWDM, GLOBES 1, UTC, 2-hourly, 1973–2024): `hs` is H1/3,
+  no Tp/Tm/spreading/spectra, the main direction in about half the records:
+  10a compares Hs; 11 does not apply. Naha's stated depth (51 m) is ~10 m
+  deeper than GEBCO at its position (interpolated there, or the coordinates
+  are in another datum); Nakagusuku agrees. The gauge/WHACS ratio is steady
+  1979–2024 (no instrument steps); Naha is partly sheltered.
+- **Offshore**: WHACS complete, typhoon peaks real (Man-yi 2007, Neoguri 2014,
+  ...); CODEC −1.4 to +1.6 m, a few isolated missing hours.
+- **No ERA5, no wind** (DestinE hub refusing requests; case decision).
+  `tmp/make_era5.py` + `tmp/run_era5.sh` are ready.
+- **CODEC ends 2018**: the dynamic run and `wl="forcing"` stop there; 10a
+  2019–2024 uses `wl = 0`.
 
-### Next steps (in order)
+### Runs
 
-1. **Mesh** ✅ done (2026-12-18): `inputs/GRID/Okinawa_mesh.nc` (205,578
-   nodes, 405,879 triangles; median −23.5 m, 1.4 % dry nodes) and
-   `tmp/mesh.png` — check the figure: 40 m flat zones hugging the reef,
-   120 m bands, coarse deep cells. Rebuild: `PYTHONPATH=. python
-   tmp/make_mesh.py` (~40 min); regenerate only the figure: `PYTHONPATH=.
-   python tmp/plot_mesh.py`.
-2. **03 · Observations**: edit the observations dict of
-   `03_Generate_Observations_Configuration.ipynb` with the two NOWPHAS gauges
-   (from `ExploreJapan/stations.csv`, rows 63–64):
-   - `Naha Port`: 127.6478, 26.2581, depth 51 m, recording 1973–2024 (type `validation`/`waves`)
-   - `Nakagusuku Bay Port`: 127.9653, 26.2422, depth 42.6 m, recording 1973–2024
-   Save to `inputs/Observations/Okinawa_observations.json` (the JSON key
-   `onshore_waves` already points at it), then run the output-sites part:
-   isobaths 5/10/20/50 m per `simulations.output_sites_config` (the two gauge
-   sites are included via `include_buoys: true`).
-3. **05 · Metamodel cases**: `05_Metamodel_Cases_Generation.ipynb` — 14 goals
-   × 1000 samples (`simulations.num_samples_per_goal`), SnapWave
-   (`simulations.model`, SLURM setup in `simulations.snapwave.slurm`; check
-   the module load first with `srun -n1 --pty bash -ic 'module load
-   snapwave/b663c81-wind2; which snapwave'`).
-4. **06 · Metamodel**: fit per goal (`metamodel` section: MDA candidates
-   50–450 min, PCA on hs/dir/spr), holdout check.
-5. **08 · Dynamic cases**: hourly reference runs with WHACS waves + CODEC
-   water level, no wind (`forcing` section) → period 1979–2018.
-6. **08b · Storm maps**, **09a · Breaking**, **09b · Linearity** of the
-   reconstruction.
-7. **10a · Validate vs the gauges** (`metamodel.validation.metrics_variables`),
-   **10b · Validate vs SWOT** (`swot` section; IMOS nadir screening),
-   **11 · Spectra**, **12 · Final plots** (`python -m hywaves publish Okinawa/`).
-8. Optional: **07b · Satellite calibration** (IMOS altimeter,
-   `satellite` section) if the WHACS offshore bias looks off.
+SnapWave, WHACS_cal (07b), 1,600 samples per goal, MDA up to 800, 08 in 2018
+(typhoons Jongdari, Trami, Kong-rey; both gauges nearly complete), CODEC water
+level. Chains (logs in `logs/`):
 
-### Logs and rebuild
+1. `tmp/run_chain.sh`: 03 → 07b (cluster copies of the IMOS/SWOT stores, JSON
+   restored after) → `tmp/set_bounds.py` → 05 (SLURM) → postprocess → 08
+   submit → 06 (75 % of the login node) → 08 postprocess.
+2. `tmp/run_after06.sh`: reconstruction 2018 → 08b, 09a, 09b → 10a 2019–2024
+   (`wl = 0`, `tmp/run_10a_period.py`) and 1979–2018 → 10b → 12 → publish.
 
-All runners print to a log in `/tmp` (pattern: `nohup ... > /tmp/<name>.log
-2>&1 &`); they are idempotent — re-running overwrites the outputs.
+Both chains done and published on 2026-12-21 (`portal/`). Known limits: Naha
+reads high in small seas under E/SE offshore seas (SnapWave's lee excess, as at
+Balearic's Cala Millor AWAC); dynamic-run sites shallower than ~2 m in the mesh
+reach unphysical Hs/h in typhoons (SnapWave stored energy; the depth cap corrects
+the reconstruction).
+
 `python -m hywaves validate Okinawa/` (from the HyGloW root) lists what is
 still missing at any point.
 

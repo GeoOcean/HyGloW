@@ -35,6 +35,7 @@ REGIONS = {
     "Samoa": "Samoan archipelago, Pacific",
     "Balearic": "Balearic Islands, western Mediterranean",
     "DeltaEbro": "Ebro delta, Catalan coast",
+    "Okinawa": "Okinawa Island and the Keramas, Ryukyu Islands",
     "NorthCarolina": "Outer Banks, US Atlantic coast",
 }
 HYGLOW_MODEL = "Spectral metamodel"

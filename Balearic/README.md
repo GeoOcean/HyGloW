@@ -89,9 +89,21 @@ Run with SnapWave; dynamic year 2020 (storm Gloria).
   sum has the better scatter and correlation. The low bias fits the out-of-sector energy the
   reconstruction drops (above); `WHACS_cal` beats `WHACS` throughout. The same reading closes 09b,
   10a and 10b (a closing markdown cell; `run_10a_period.py` rewrites the 2019-2026 copy without it).
-- Published 2026-12-15 (`portal/`; GUI catalog and deck entries added): this state, before any
-  sector change. The AWAC per-sector table (`outputs/buoy_validation/CalaMillor_AWAC_by_sector_*.csv`)
-  is in the book (10a section 8), not a portal layer. Snapshot `portal/` before re-publishing a retrained case.
+- Published 2026-12-15 with SnapWave, kept as the snapshot `portal_snapwave/` (its outputs and
+  notebooks in `tmp/outputs_snapwave/`, `tmp/notebooks_snapwave/`). The AWAC per-sector table
+  (`outputs/buoy_validation/CalaMillor_AWAC_by_sector_*.csv`) is in the book (10a section 8), not a
+  portal layer.
+- **SWAN version (2026-12-21, the current `portal/`; `simulations.model = "swan"`)**: the same
+  cases, sectors, calibration and MDA 800 as SnapWave; only `tp` is predicted (PCA + GP) instead of
+  `"raw"`. Chains `tmp/run_swan.sh` and `tmp/run_swan_resume.sh` (the training cases >= 10000 re-run
+  after the `PROJECT` number fix); comparison `tmp/compare_swan_snapwave.py` ->
+  `logs/swan_vs_snapwave.txt`. SWAN keeps Cala Millor in the lee (the Known limit above is gone) and
+  its sum matches its own dynamic run except at Mahón, where the energy past goal 10's sector edge is
+  real (`tmp/mahon_check.py`). Every third hour of 2020 scores the buoys like the full year. SWAN
+  reads lower than SnapWave and SWOT on the isobaths (no wind sea: `tmp/run_swan_wind.py`, ERA5 wind
+  on 320 hours of 2020, closes the AWAC deficit under N-W seas, not at the deep buoys). Depth cap:
+  the boundary-Tp bands hold with SWAN (`tmp/cap_consistency.py`). Both versions are in the GUI
+  dropdown. Snapshot `portal/` before re-publishing a retrained case.
 - Training bounds (`tmp/set_bounds.py`, from `WHACS` and `WHACS_cal` at the goals,
   1979-2026): `hs` to 1.05 x the largest Hs (0.5 m steps); `tp` from the 0.1 % to the
   99.99 % quantile (0.5 / 1 s steps, 1-25 s); `max_steepness` = the steepest storm hour
