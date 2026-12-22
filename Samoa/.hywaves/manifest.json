@@ -1,27 +1,26 @@
 {
-  "created": "2026-07-16T10:35:17+00:00",
   "hywaves_version": "0.19.0",
-  "schema_version": 1,
   "source": "hywaves-template@0.19.0",
-  "updated": "2026-12-11T12:52:07+00:00",
+  "created": "2026-07-16T10:35:17+00:00",
+  "updated": "2026-12-22T10:28:32+00:00",
+  "bluemath_tk": {
+    "version": "1.3.dev49",
+    "commit": "2e232167f06f726642bd28f0d10bf3e8c8086b0e",
+    "branch": "develop",
+    "dirty": false
+  },
   "engine_files": {
     "utils/__init__.py": "e67e21b00a58c9bd83407d426a468e1ff02a1f52888d47a4488e8cd97fb3361b",
     "utils/breaking.py": "a8dc011dcdbff8ed1dd795a1852e2b3bfe122fde6554ed15ce290321f30ae10a",
-    "utils/calibration.py": "b570c310c4c233ed4ae128611f1af5a8186741549b17cd1dc629572642c9c12e",
+    "utils/calibration.py": "c80995b0660a925c361c09384d048337dcbf7ad7302e9294b1c9eff1e382a840",
     "utils/config.py": "e0712f222f97c4a4a3a8a20ffe589b88ad5f4abe908f25ae1ed83e1d4167e695",
     "utils/geometry.py": "af1883c8cc8ec50621f8659b45fddb833794fb58f1a1a718b043ba690b8f11a5",
-    "utils/metamodel.py": "5d117447503eb4277d3fbb8c5a5cf0eab84e08d76cbb4d8aa2ef90c03a777d09",
+    "utils/metamodel.py": "dff0d49b9bd26a10976de7b5143287c52894e1b90185b5823be2ed355a481635",
     "utils/onshore_sites.py": "8d4afa06663bcbde06c85a7b68877c5ed2530232bea644565fe85152771554ca",
-    "utils/simulation.py": "837c6299431df117974867bc932a7b7998825ccbdca16cc3ec874b84df84f0eb",
+    "utils/simulation.py": "16fc9360a774f4ec1c3f8554fd17084aa58983c1e3cbfaa51e61858a977487d5",
     "utils/swot.py": "d254a64cc13e7caea1b25f8621589f331dcb5db0b832d199aa9de8aafdc0ecee",
     "utils/validation.py": "d451006ea031fb6a99b538d6c1564899b419fbc814c04ee8cdf67f324912f314",
-    "utils/viz.py": "60ab3687521e5c170507bedef7320938033f629a4fb0e44c643c5204af4cb1bc",
+    "utils/viz.py": "cbf738a07b0a0316786962c19da5e8822e07b3e10dd876f5a4422494dc18f3a4",
     "utils/whacs.py": "ca89e97719213b2203ef81ce1fe844d40d90ee44a41e6d362e5b1941c790b515"
-  },
-  "bluemath_tk": {
-    "version": "1.3.dev49",
-    "commit": "c723a5cb882e3cb4d6d4cbc84121993a9807f837",
-    "branch": "feature/hywaves-swot",
-    "dirty": false
   }
 }

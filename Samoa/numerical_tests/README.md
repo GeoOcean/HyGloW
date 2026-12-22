@@ -187,8 +187,9 @@ offshore Hs there.
 
 Still open:
 
-- `b663c81-wind2` is the module default since 2026-11-16; report the issues upstream
-  (draft: `/lustre/geocean/WORK/users/javiert/software/snapwave/upstream_issue.md`).
+- `b663c81-wind2` is the module default since 2026-11-16; the per-point direction is upstream
+  PR #16, the other points are drafted, not posted (state:
+  `/lustre/geocean/WORK/users/javiert/software/snapwave/CURRENT.md`).
 - The dynamic reference cannot take partitions in SnapWave (one spectrum per boundary
   point): the clean reference for the spectral sum is a SWAN dynamic run with partition
   spectra at the goals, or the buoys.

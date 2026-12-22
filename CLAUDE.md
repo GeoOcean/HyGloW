@@ -44,11 +44,9 @@ and water level) validate the sum. No wind in the reconstruction.
   partition `geocean` only: that build dies with "Illegal instruction" on the `sci` nodes. The
   `PROJECT` number takes 4 characters (templates write `case_num % 10000`): longer, SWAN stops at
   once with no output while SLURM reports COMPLETED; check `output_sites.tab` before postprocessing.
-  SnapWave: module `snapwave/b663c81-wind2` (boundary spectra centred on each point's
-  direction; the default since 2026-11-16), loaded by name in the case JSON. Upstream
-  (danoroelvink/SnapWave), in `/lustre/geocean/WORK/users/javiert/software/snapwave/`: the
-  PR `upstream/` branch `perpoint-boundary-direction` (text `pr_perpoint_direction.md`, tests
-  `pr_tests/`) and the follow-up issue `upstream_issue.md`.
+  SnapWave: module `snapwave/b663c81-wind2`, loaded by `simulations.snapwave.slurm.setup` in
+  the template and every case JSON; what it is, the upstream PR and the issue: "SnapWave: build,
+  PR, issue" below.
 - bluemesh2d 0.2.1 (case meshes) is installed with `pip install --no-deps`: a plain install
   upgrades numpy and breaks the environment.
 - `/lustre/geocean/WORK` has two pools; if writes fail with a full disk, check `lfs df` and
@@ -271,7 +269,7 @@ Book, git-ignored, copied to the server by hand), `manifest.json` (`hywaves_vers
 `bluemath_tk`, `case`, `model`, `published_at`, `skipped`, `files`, `sources`). Missing
 sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case manifest
 `.hywaves/manifest.json`: `hywaves_version`, `source`, `created`/`updated`, `bluemath_tk
-{version, commit, branch, dirty}`, `notebooks`, `engine_files` (hashes of `utils/`). Cases
+{version, commit, branch, dirty}`, `engine_files` (hashes of `utils/`; only these keys, `common.MANIFEST_KEYS`). Cases
 carry no `tests/`.
 
 ## Where we are (2026-12-22)
@@ -295,6 +293,24 @@ Cases (details, chains and known limits in each case README; all published, `por
 | DeltaEbro | SnapWave, 2017 | 4 buoys | small seas too high at deep Tarragona; NW offshore-wind sea missing |
 | Okinawa | SnapWave, 2018 | 2 NOWPHAS seabed gauges (H1/3 only) | Naha high in small E/SE seas (SnapWave lee; SWAN the test) |
 
+### SnapWave: build, PR, issue
+
+Upstream: `danoroelvink/SnapWave` (Dano Roelvink; no releases, versioned by commit). Our side:
+`/lustre/geocean/WORK/users/javiert/software/snapwave/` (`CURRENT.md`: the state, the folder, the tests).
+
+| | What | Where |
+| --- | --- | --- |
+| **Build HyGloW runs** | `snapwave/b663c81-wind2` = upstream `b663c81` + GeoOcean wind fixes (`wind1`; upstream since #11 and #13) + each boundary spectrum centred on its own point's direction. Default `module load snapwave` since 2026-11-16 | `/nfs/software/geocean/models/snapwave/` (`VERSIONS.md`, `patches/`) |
+| **PR #16** (the per-point direction, upstream) | Fork `tausiaj/SnapWave`, branch `perpoint-boundary-direction`, commit 5afb281 on upstream `main` 269327e: per-point direction + strict sector check (warns and runs at 360 when a point falls outside the sector). Same results as `wind2` at `sector = 360` | text `pr_perpoint_direction.md`, tests `pr_tests/` |
+| **Issue** (follow-up) | Six points the PR does not change: 1 directional seam with `upwindref = 1`; 2 `cos^ms` inverts above 57.3°; 3 `sector = 180` default drops refracted energy; 4 one period without wind; 5 `gammax` does not cap the stored energy without wind; 6 his file labels the mean direction as peak | `upstream_issue.md` (follow-up to #16; kept to discuss with Dano, not posted) |
+
+State 2026-12-22: PR #16 open (https://github.com/danoroelvink/SnapWave/pull/16), issue drafted, not posted (to discuss with Dano after Christmas). Upstream `main` is
+still 269327e; #15 (SFINCS SnapWave improvements) may touch the same routine (rebase then). Until the merge,
+users off the cluster build the fork branch (`README.md`, Install). After the merge: a module
+from the merged commit (`VERSIONS.md`, "Adding a new revision"), checked against `wind2` on one
+case, then the `setup` line in the template and the case being worked on (published cases keep
+`wind2` through their JSON).
+
 Cross-case facts still in force:
 
 - **Breaking** (2026-12-03): the Tp-band cap stays (Settled decisions); `09a_Breaking` is the check.
@@ -305,12 +321,9 @@ Cross-case facts still in force:
   (Balearic's AWAC, Okinawa's Naha): a model limit, not the method's; SWAN is the referee.
 - **Out-of-sector seas**: `valid_timesteps` drops goal-hours outside the goal's `angles`; on a closed
   ring part of that energy is real within ~30° of the edge (plan in `hywaves/README.md`).
-- **SnapWave upstream** (PR pushed 2026-12-02, per-point boundary direction + strict sector check,
-  commit 5afb281): same results as `b663c81-wind2` at `sector = 360`. Next: open the issue
-  (`upstream_issue.md`, six points); after the merge, a module from the merged commit, then the
-  `setup` line in the template and case JSONs. With `upwindref = 1` the directional grid is not
-  periodic at `sector = 360` (seam at the mean direction + 180°): it pulls down the dynamic run, not
-  the sum (`software/snapwave/pr_tests/seam_sweep.py`).
+- **SnapWave seam**: with `upwindref = 1` the directional grid is not periodic at `sector = 360`
+  (seam at the mean direction + 180°): it pulls down the dynamic run, not the sum
+  (`software/snapwave/pr_tests/seam_sweep.py`; point 1 of the issue below).
 - **Goals off the coast**: WHACS at nodes near the coast can read half the altimeter Hs and 07b then
   doubles it (steepness up to 0.24, DeltaEbro): keep the goals in open water (DeltaEbro >= 40 km).
 - Chains wait on the whole SLURM queue of the user: one case's SLURM work at a time.

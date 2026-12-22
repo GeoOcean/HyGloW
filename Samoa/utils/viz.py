@@ -654,10 +654,17 @@ def plot_dynamic_case(case_dir: str | Path, **kwargs: Any) -> Figure:
 
 
 def storm_triangulation(case_dir: str | Path) -> Any:
-    """Triangulation of the mesh from a SnapWave map (``output_map.nc``) of *case_dir*."""
+    """Triangulation of the mesh of a dynamic case: its SnapWave map (``output_map.nc``) or SWAN grid (``fort.14``)."""
+    case_dir = Path(case_dir)
+    if not (case_dir / "output_map.nc").is_file():
+        import matplotlib.tri as mtri
+        from bluemath_tk.wrappers.swan.swan_utils import read_adcirc_grid
+
+        grid = read_adcirc_grid(str(case_dir / "fort.14"))
+        return mtri.Triangulation(grid["vertices"][:, 0], grid["vertices"][:, 1], grid["triangles"])
     from bluemath_tk.wrappers.snapwave.snapwave_plots import map_triangulation
 
-    with xr.open_dataset(Path(case_dir) / "output_map.nc") as ds:
+    with xr.open_dataset(case_dir / "output_map.nc") as ds:
         return map_triangulation(ds[["mesh2d_node_x", "mesh2d_node_y", "mesh2d_face_nodes"]].load())
 
 

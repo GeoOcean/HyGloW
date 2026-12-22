@@ -990,6 +990,11 @@ def _store_name(
     )
 
 
+def _key_wl(wl: WaterLevel) -> str | float:
+    """The water level as the store key records it: ``0`` and ``0.0`` are one setup."""
+    return wl if isinstance(wl, str) else float(wl)
+
+
 def reconstruction_store(
     n: int,
     *,
@@ -1023,7 +1028,7 @@ def reconstruction_store(
         "n": int(n),
         "spectral": bool(spectral),
         "goals": goals,
-        "wl": wl,
+        "wl": _key_wl(wl),
         "variables": variables,
         "config": {k: METAMODEL.get(k) for k in ("mda_inputs", "vars_to_predict", "site_filter", "pca_preprocessing")},
     }

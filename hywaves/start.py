@@ -143,18 +143,15 @@ def start_case(
         if src.is_dir():
             shutil.copytree(src, target / dirname, ignore=_IGNORE)
 
-    copied_notebooks: list[str] = []
     if notebooks:
         if from_case:
             # Clone mode: strip outputs from the source case's notebooks.
             for nb_path in sorted(source.glob("[0-9][0-9]*_*.ipynb")):
                 _strip_notebook(nb_path, target / nb_path.name)
-                copied_notebooks.append(nb_path.name)
         else:
             # Template notebooks are stored agnostic and already stripped.
             for nb_path in sorted((TEMPLATE_DIR / "notebooks").glob("*.ipynb")):
                 shutil.copy2(nb_path, target / nb_path.name)
-                copied_notebooks.append(nb_path.name)
 
     _render_template("case.json", target / f"{name}.json", name)
     _render_template("README.md", target / "README.md", name)
@@ -172,7 +169,6 @@ def start_case(
         source=source.name if from_case else f"hywaves-template@{__version__}",
         created=now(),
         bluemath_tk=bluemath_tk_revision(),
-        notebooks=copied_notebooks,
         engine_files=file_hashes(target, ENGINE_DIRS),
     )
     return target

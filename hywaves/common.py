@@ -26,6 +26,7 @@ TEMPLATE_DIR = Path(__file__).resolve().parent / "template"
 #: Vendored into every case, hashed in its manifest and kept in sync by ``update``.
 ENGINE_DIRS = ("utils",)
 MANIFEST_REL = Path(".hywaves") / "manifest.json"
+MANIFEST_KEYS = ("hywaves_version", "source", "created", "updated", "bluemath_tk", "engine_files")
 
 
 def find_case_config(case_dir: Path) -> Path | None:
@@ -106,8 +107,12 @@ def read_manifest(case_dir: Path) -> dict[str, Any] | None:
 
 
 def write_manifest(case_dir: Path, **fields: Any) -> dict[str, Any]:
-    """Merge *fields* into the case manifest (created if missing) and return it."""
-    manifest = {**(read_manifest(case_dir) or {}), **fields}
+    """Merge *fields* into the case manifest (created if missing) and return it.
+
+    Only :data:`MANIFEST_KEYS` are kept: keys an older hywaves wrote are dropped.
+    """
+    merged = {**(read_manifest(case_dir) or {}), **fields}
+    manifest = {key: merged[key] for key in MANIFEST_KEYS if key in merged}
     path = case_dir / MANIFEST_REL
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

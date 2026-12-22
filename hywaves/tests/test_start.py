@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from hywaves.common import ENGINE_DIRS, TEMPLATE_DIR, file_hashes
+from hywaves.common import ENGINE_DIRS, MANIFEST_KEYS, TEMPLATE_DIR, file_hashes, write_manifest
 from hywaves.start import SUPPORT_DIRS, StartError, start_case
 
 
@@ -71,8 +71,14 @@ class TestStartCase(unittest.TestCase):
         target = start_case("Barrier", self.dest, notebooks=False)
         self.assertEqual(list(target.glob("*.ipynb")), [])
 
-        manifest = json.loads((target / ".hywaves" / "manifest.json").read_text())
-        self.assertEqual(manifest["notebooks"], [])
+    def test_manifest_holds_only_its_keys(self) -> None:
+        target = start_case("Spit", self.dest)
+        manifest_path = target / ".hywaves" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        self.assertEqual(set(manifest), set(MANIFEST_KEYS) - {"updated"})
+
+        manifest_path.write_text(json.dumps({**manifest, "notebooks": [], "schema_version": 1}))
+        self.assertEqual(set(write_manifest(target, updated="now")), set(MANIFEST_KEYS))
 
     def test_manifest_engine_hashes_match_template(self) -> None:
         target = start_case("Lagoon", self.dest)
