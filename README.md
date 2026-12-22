@@ -63,7 +63,8 @@ own repository and add it to `GUI/catalog/cases.yaml`.
 | Path | |
 | --- | --- |
 | `hywaves/` | The method, the case template and the command line |
-| `Netherlands/`, `NewSouthWales/`, `Samoa/` | Cases |
+| `Netherlands/`, `NewSouthWales/`, `Samoa/` | The paper cases |
+| `Balearic/`, `DeltaEbro/`, `Okinawa/`, `NorthCarolina/` | More cases (each README says its state) |
 | `GUI/` | Results explorer |
 | `deck/` | Slides, published on GitHub Pages |
 

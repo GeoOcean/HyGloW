@@ -49,6 +49,8 @@ and water level) validate the sum. No wind in the reconstruction.
   (danoroelvink/SnapWave), in `/lustre/geocean/WORK/users/javiert/software/snapwave/`: the
   PR `upstream/` branch `perpoint-boundary-direction` (text `pr_perpoint_direction.md`, tests
   `pr_tests/`) and the follow-up issue `upstream_issue.md`.
+- bluemesh2d 0.2.1 (case meshes) is installed with `pip install --no-deps`: a plain install
+  upgrades numpy and breaks the environment.
 - `/lustre/geocean/WORK` has two pools; if writes fail with a full disk, check `lfs df` and
   `lfs getstripe -d` (NorthCarolina README).
 - **bluemath-312 library versions** (bit of a mishmash — check before assuming the API):
@@ -272,98 +274,48 @@ sources skip a layer. Snapshots `portal_<tag>/` are never re-published. Case man
 {version, commit, branch, dirty}`, `notebooks`, `engine_files` (hashes of `utils/`). Cases
 carry no `tests/`.
 
-## Where we are (2026-12-18)
+## Where we are (2026-12-22)
 
-hywaves **0.19.0** merged into `main` (PR #15); bluemath_tk `feature/hywaves-swot` merged into
-`develop` (PR #173), including the GP prediction with the fit's Cholesky jitter
-(`CHOLESKY_JITTER`: fixed NorthCarolina's holdout at MDA 800; bit-identical where the plain
-Cholesky works) and `read_his_file` relabelling SnapWave's `tp`/`dir` (its his file calls the
-mean direction and the boundary-mean Tp "peak"; the existing case files were relabelled in place
-2026-12-12, data and mtimes unchanged).
+hywaves **0.19.0** on `main`. bluemath_tk `develop` holds everything the cases use: PR #173
+(`feature/hywaves-swot`: SWOT, the GP prediction with the fit's Cholesky jitter `CHOLESKY_JITTER`,
+`read_his_file` relabelling SnapWave's `tp`/`dir`: its his file calls the mean direction and the
+boundary-mean Tp "peak") and `fix/hywaves-land-crop` (merged 2026-12-22: `prepare_case_hindcasts`
+clips the world land to the box, `waves.globes`, `topo_bathy.mesh_domain`, SLURM arrays in `OFFSET`
+blocks for SWAN and SnapWave). Case manifests record the bluemath_tk commit they ran on.
 
-- **Netherlands and Samoa**: re-runs done and published (wind2, sector 360, spreading clip, per-goal
-  `WHACS_cal`, new training bounds, `dw`); notebooks 09a/09b/10a/10b; snapshots `portal_sector180/`,
-  `portal_2026-09/`. Samoa: the four USGS 2015 ADCPs are buoys (Hs only); 10a also over 2019-2026
-  with `wl=0` (`tmp/run_10a_period.py`, notebook in `logs/`); 11 compares every buoy with spectra.
-  Old runs deleted 2026-12-08 (Samoa and NewSouthWales; portal snapshots kept); evidence runs
-  kept: Samoa `*_wind1-gita2018`, `tmp/linearity_test`, NorthCarolina `tmp/dano_check`.
-- **Breaking settled (2026-12-03)**: the Tp-band cap stays (Settled decisions); `09a_Breaking`
-  is the check (`utils/breaking.py`; `dw` in the joined case files, `POINT_VARS`). On Samoa's reef
-  flats the training cases reach Hs/h far above SnapWave's own limit: without wind SnapWave limits
-  only the energy used for dissipation, not the stored node energy (point 5 of `upstream_issue.md`).
-  Kept as is: the cap already corrects the sum where it matters.
-- **SnapWave upstream PR pushed (2026-12-02)** (per-point boundary direction + strict sector
-  check, commit 5afb281; text and tests above). Same results as the `b663c81-wind2` module at
-  `sector = 360` (that module = upstream without #14 + the two lines). Next: open the issue
-  (`upstream_issue.md`, six points); after the merge, a module from the merged commit (keep wind2),
-  then the `setup` line in the template and case JSONs. With `upwindref = 1` the directional grid
-  is not periodic at `sector = 360` (seam at the mean direction + 180°): it pulls down the
-  all-goals (dynamic) run, not the sum (`software/snapwave/pr_tests/seam_sweep.py`); in Samoa the
-  buoys are the referee. The Netherlands boundary comes from one side (seam behind the waves).
-- **NewSouthWales and NorthCarolina done and published (2026-12-05/08)**, chains in each case's
-  `tmp/` (README): NewSouthWales re-trained (Tp 2.5-25 s, `max_steepness` 0.07: 19,890 cases),
-  08 in 2016, 10a also 2019-2026 (`wl=0`), 0.9.0 portal kept as `portal_v0-9-0/`, no ERA5 wind
-  (`EDH_API_KEY`). NorthCarolina (not a paper case) migrated to 0.19 on the 14,770 cases of
-  2026-11-16, 08 in 2018; compared with the delivered `snapwave_NC_his.nc` (13a-13d, 2026-12-11:
-  its boundary is daily means and its Tp a mean period; case README); 11 waits for the CDIP spectra. 10b skips the buoy comparison when no buoy has Hs in the SWOT period
-  (`validation.buoys_with_hs`; NewSouthWales has only Collaroy5 there).
+Cases (details, chains and known limits in each case README; all published, `portal/` committed):
+
+| Case | Model, dynamic year | Observations | Open |
+| --- | --- | --- | --- |
+| Netherlands | SnapWave, 2013 | 38 buoys | reference case; snapshots `portal_sector180/`, `portal_hs1/` |
+| Samoa | SnapWave, 2018 | 2 CDIP buoys (spectra) + 4 USGS ADCPs (2015, Hs) | reef flats: SnapWave stored energy (cap corrects the sum); snapshot `portal_2026-09/` |
+| NewSouthWales | SnapWave, 2016 | 35 buoys (spectra at 2) | no ERA5 wind; snapshot `portal_v0-9-0/` |
+| NorthCarolina | SnapWave, 2018 | buoys | not a paper case; 11 waits for the CDIP spectra |
+| Balearic | **SWAN** (`portal_snapwave/` = SnapWave), 2020 | 3 deep buoys + Cala Millor AWAC | sector margin (user, not now); SWAN low vs SWOT (no wind sea) |
+| DeltaEbro | SnapWave, 2017 | 4 buoys | small seas too high at deep Tarragona; NW offshore-wind sea missing |
+| Okinawa | SnapWave, 2018 | 2 NOWPHAS seabed gauges (H1/3 only) | Naha high in small E/SE seas (SnapWave lee; SWAN the test) |
+
+Cross-case facts still in force:
+
+- **Breaking** (2026-12-03): the Tp-band cap stays (Settled decisions); `09a_Breaking` is the check.
+  Where the mesh is very shallow (Samoa's reef flats, Okinawa's sites under ~2 m) SnapWave's
+  training cases and dynamic runs reach Hs/h far above its own limit: without wind it limits only
+  the energy used for dissipation, not the stored node energy (point 5 of `upstream_issue.md`).
+- **SnapWave lee excess**: SnapWave carries boundary energy into lees that SWAN keeps sheltered
+  (Balearic's AWAC, Okinawa's Naha): a model limit, not the method's; SWAN is the referee.
+- **Out-of-sector seas**: `valid_timesteps` drops goal-hours outside the goal's `angles`; on a closed
+  ring part of that energy is real within ~30° of the edge (plan in `hywaves/README.md`).
+- **SnapWave upstream** (PR pushed 2026-12-02, per-point boundary direction + strict sector check,
+  commit 5afb281): same results as `b663c81-wind2` at `sector = 360`. Next: open the issue
+  (`upstream_issue.md`, six points); after the merge, a module from the merged commit, then the
+  `setup` line in the template and case JSONs. With `upwindref = 1` the directional grid is not
+  periodic at `sector = 360` (seam at the mean direction + 180°): it pulls down the dynamic run, not
+  the sum (`software/snapwave/pr_tests/seam_sweep.py`).
+- **Goals off the coast**: WHACS at nodes near the coast can read half the altimeter Hs and 07b then
+  doubles it (steepness up to 0.24, DeltaEbro): keep the goals in open water (DeltaEbro >= 40 km).
 - Chains wait on the whole SLURM queue of the user: one case's SLURM work at a time.
-- **Balearic started (2026-12-13)**, branch `feature/balearic`: one closed ring around the archipelago,
-  sandbar-scale mesh at Cala Millor (20 m, `utils/balearic_mesh.py`), 08 in 2020 (Gloria, `wl=0`).
-  01 merged GEBCO 2025 + GSHHS coastline, EMODnet 2024 (LAT, -0.157 m) and the SOCIB Cala Millor
-  survey of 2023-06-15 (later surveys read 12-17 % shallow below 4 m; case README). bluemesh2d 0.2.1
-  installed `--no-deps` (a plain install upgrades numpy). 02: 170,625 nodes (20 m bay, 50 m band). 03:
-  4 buoys (hs, tp, dir; no spectra; the Puertos del Estado ones from GLOBES 1, `/lustre/geocean/DATA/GLOBES`:
-  PORTUS data plus depths and 2023-2026), Cala Millor polygon `fraction` 0.25, isobaths `smooth_m` 100.
-  04: 20 goals at 30 km (bluemath_tk branch `fix/hywaves-land-crop`: `prepare_case_hindcasts` clips
-  the world land to the box; with `waves.globes` and `topo_bathy.mesh_domain`, committed 2026-12-15, PR to `develop` pending). 2026-12-14 night: `tmp/run_night.sh` (07a, 07b, 07c
-  water level) then `tmp/run_night2.sh` (`set_bounds.py`, 05, 08 in 2020); 06 waits for the user.
-  2026-12-14: 07b failed overnight (no `WHACS_cal` entry yet); re-run with goal 11 at 15 km; 05 submitted
-  (17,580 cases), 06 (`tmp/run_06.sh`, 75 % of the machine) and 08 follow automatically.
-  06 done, MDA 800 for every set; `tmp/run_after06.sh` (reconstruction 2020, 08b-10b, 12; 11 not run).
-  The AWAC's excess under SW/W offshore seas is SnapWave's (SWAN on the same mesh and boundary
-  keeps the bay in the lee, `tmp/swan_test.py`; README Known limit): 10a scores the AWAC per sector.
-  2026-12-15: chain done and published (portal, GUI catalog, deck). The sum sits below the dynamic run and
-  SWOT because `valid_timesteps` drops goal-hours outside the goal's `angles`, which on a closed ring still
-  put energy in (`tmp/linearity_test.py`: exact sum of all goals = dynamic; `tmp/linearity_swan.py`: real
-  within ~30° past the edge, SnapWave artefact beyond).
-  **2026-12-18/21: SWAN version** (user: same cases, sectors, calibration and MDA 800 as SnapWave; only `tp`
-  predicted): `tmp/run_swan.sh` / `run_swan_resume.sh`, published (`portal/` = SWAN, `portal_snapwave/` = the
-  SnapWave version; both in the GUI dropdown); SnapWave outputs and notebooks in `tmp/outputs_snapwave/`,
-  `tmp/notebooks_snapwave/`; tables `logs/swan_vs_snapwave.txt`. SWAN fixes the lee excess and its sum matches
-  its dynamic run; every third hour of 2020 scores the buoys like the full year. Open (user, not now): a sector
-  margin (with SWAN the energy past the edge is real: Mahón, `tmp/mahon_check.py`); SWAN reads lower than SWOT
-  (no wind sea; `tmp/run_swan_wind.py`: ERA5 wind closes the AWAC deficit under N-W seas, not at the deep buoys).
-  Depth cap with SWAN: boundary-Tp bands kept (`tmp/cap_consistency.py`).
-- **DeltaEbro started (2026-12-14)**, same working tree: coast-normal box Altafulla-Alcossebre (laterals
-  are open boundary, NewSouthWales-style), 50 m mesh along the delta front, 08 in 2017 (January storm,
-  CODEC `wl`). 01 done: GEBCO 2025 + GSHHS under EMODnet 2024 (LAT, -0.166 m) under the ICGC
-  topobathymetric model v2r1 (1 m, 2022-2024, delta and both bays). 02 done: land = ICGC (> 0 m)
-  in its footprint, GSHHS south of the Sènia, sea split along the ICGC coastline (closes the Ebro mouth
-  and the La Banya salt pans); 50 m to 10 m depth and 100 m to 15 m around the delta (bays in): 126,908
-  nodes. 03: 4 buoys (GLOBES Tarragona and Costera de Tarragona; ICATMAR ERDDAP Cap de Tortosa and Tarragona, recent
-  only, Tp = `VGTPK_WAVE`), DeltaFront sites `fraction` 0.06. 04: 5 goals >= 40 km off the mainland (user: coastal goals had WHACS
-  at half the altimeter Hs and 07b doubled them, steepness up to 0.24). Mesh helpers for both:
-  `bluemath_tk.topo_bathy.mesh_domain` (`sea_domain`, `cap_size_function`). 2026-12-14: `tmp/run_chain.sh`
-  (07a, 07b, 07c wl, `set_bounds.py`, 05, 08 in 2017; stops before 06; `tmp/guard_bounds.sh`
-  stops it if WHACS_cal storm steepness > 0.1). `calibration.buoy_check` drops buoys without shared hours.
-  2026-12-14 evening: 07a-07c, bounds, 05 (3,155 cases) done; 08 2017 on SLURM; 06 (`tmp/run_06.sh`, 75 %)
-  stopped by the user until Balearic's after-06 chain ends. 06 (631 cases/goal) still improving at MDA 450:
-  2026-12-15 `tmp/run_extend.sh`: 1,600 samples/goal on top of the built cases (+1,955), MDA up to 800,
-  first fit kept in `tmp/06_631cases/`. 06 done, MDA 800 for every set; `tmp/run_after06.sh` (reconstruction 2017,
-  08b-10b, 12, publish; 10a 1992-2018 CODEC and 2019-2026 `wl=0`; 12 on Costera de Tarragona). Open: at the deep
-  Tarragona buoy small seas come out too high (absolute-Hs metamodel, few small training seas; hywaves README plan), and the
-  NW offshore-wind sea is missing (no wind in the reconstruction).
-- **Okinawa published (2026-12-21)**, branch `feature/okinawa`, inputs built with scripts in `tmp/`
-  (case README: inputs table and resume order): closed ring (592 km) around Okinawa Island + Keramas +
-  Ie/Izena + Kume; GEBCO 2026 with the **OSM coastline** (`tmp/make_coastline.py`: GSHHS misses the
-  reclamations of Naha, Itoman, Kin Bay, Awase, 1-3 km); 14 goals on the 5 km inner ring; mesh 210 k
-  nodes (40 m reef flat/bay zones clipped to depth > -25 m, 120 m strait bands; cap by depth, not by
-  box). Observations: the two NOWPHAS seabed gauges from GLOBES (`utils/okinawa_gauges.py`: H1/3, no
-  Tp/spreading/spectra; 10a compares Hs, 11 not run). No ERA5, no wind (user). SnapWave, WHACS_cal,
-  1,018 cases/goal (14,252), MDA 800, 08 in 2018 (CODEC wl), 10a 1979-2018 (CODEC) and 2019-2024
-  (`wl=0`); chains `tmp/run_chain.sh`, `tmp/run_after06.sh`. 06 is slow: 2,089 sites, ~400 PCs/goal
-  (MDA 800 ~5.5 h per fit). Nakagusuku matches over 40 years; Naha is high in small seas under E/SE
-  offshore seas (the SnapWave lee excess of Balearic's AWAC; SWAN would be the test). Shallow sites
-  with mesh depth < 2 m reach Hs/h ~7 in the dynamic run (SnapWave stored energy, upstream point 5; the
-  cap corrects the sum). The public Zarr URL was unreachable: 07b and 10b ran on the cluster copies.
+- The public Zarr URL (`geoocean.unican.es/zarr`) was unreachable 2026-12-20/22: 07b and 10b ran on
+  the cluster copies (`/lustre/geocean/DATA/IMOS/SRS/processed/`, `/lustre/geocean/DATA/NASA/SWOT/processed/`)
+  by swapping the JSON paths for the run and restoring them (`Okinawa/tmp/run_chain.sh`).
+- Evidence runs kept: Samoa `*_wind1-gita2018`, `tmp/linearity_test`; NorthCarolina `tmp/dano_check`;
+  Balearic `tmp/linearity_*.py`, `tmp/swan_test*`.

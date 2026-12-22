@@ -221,6 +221,14 @@ cached, November 2026 (peak memory not measured):
 | 512 polygon sites, one year, bulk / spectral | 3.5 min / 12 min |
 | 384 fits (16 goals x 3 sets x 8 MDA sizes, 1000 epochs), 36 processes | 3 h |
 
+Okinawa (14 goals), WHACS_cal, MDA 800, with water level, same node, nothing
+cached, December 2026:
+
+| Task | Time |
+| --- | --- |
+| 196 fits (14 goals x 2 sets x 7 MDA sizes, 2,089 isobath sites, ~400 PCs per goal), 36 processes | 5 h 40 min (one MDA 800 fit ~5.5 h) |
+| 2,091 sites, one year, bulk and spectral, both sets | 63 min |
+
 Fits: 30 fits (MDA 50, 30 epochs) and their MDA take 16 s in 30 processes.
 The proposal prints its own time estimate for each request (an order of
 magnitude on other machines).
